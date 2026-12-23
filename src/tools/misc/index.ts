@@ -36,9 +36,9 @@ export const miscTools: ToolDefinition[] = [
   {
     slug: 'generator-qr',
     title: 'Generator kodów QR',
-    description: 'Rysuje kod QR w przeglądarce. Obraz nie jest wysyłany na serwer.',
+    description: 'Rysuje kod QR w przeglądarce: URL, Wi-Fi, vCard, logo i eksport PNG/SVG. Obraz nie jest wysyłany na serwer.',
     category: 'generatory',
-    keywords: ['qr', 'kod', 'png'],
+    keywords: ['qr', 'kod', 'png', 'svg', 'wifi', 'vcard', 'logo'],
     component: () => import('./QrTool.vue'),
   },
   {

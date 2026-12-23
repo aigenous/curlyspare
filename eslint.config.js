@@ -20,6 +20,7 @@ export default tseslint.config(
         HTMLElement: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLSelectElement: 'readonly',
+        HTMLTextAreaElement: 'readonly',
         performance: 'readonly',
       },
     },
@@ -31,6 +32,16 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         parser: tseslint.parser,
+      },
+      globals: {
+        File: 'readonly',
+        FileReader: 'readonly',
+        Blob: 'readonly',
+        URL: 'readonly',
+        DragEvent: 'readonly',
+        ClipboardItem: 'readonly',
+        Image: 'readonly',
+        HTMLCanvasElement: 'readonly',
       },
     },
   },

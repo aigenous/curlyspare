@@ -4,9 +4,11 @@ import { RouterLink } from 'vue-router'
 import LiniaIcon from '../../../components/LiniaIcon.vue'
 import { PESEL_WEIGHTS, parsePesel, validatePesel } from '../../../lib/generators/pesel'
 import { takePaste } from '../../../lib/paste-handoff'
+import BulkValidatePanel from '../BulkValidatePanel.vue'
 
 const probe = ref('44051401359')
 const elapsed = ref('0,2')
+const bulkMode = ref<'single' | 'bulk'>('single')
 
 const digits = computed(() => probe.value.replace(/\D/g, '').slice(0, 11))
 const parsed = computed(() => parsePesel(digits.value))
@@ -77,31 +79,40 @@ onMounted(() => {
 
 <template>
   <div>
-    <section class="linia-card validator-input">
-      <label class="field-label">Numer PESEL</label>
-      <div class="validator-bar">
-        <div class="validator-field">
-          <input
-            v-model="probe"
-            aria-label="Numer PESEL"
-            inputmode="numeric"
-            autocomplete="off"
-            spellcheck="false"
-            maxlength="11"
+    <BulkValidatePanel
+      v-model:mode="bulkMode"
+      kind="pesel"
+      field-label="PESEL"
+    >
+      <section class="linia-card validator-input">
+        <label class="field-label">Numer PESEL</label>
+        <div class="validator-bar">
+          <div class="validator-field">
+            <input
+              v-model="probe"
+              aria-label="Numer PESEL"
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="11"
+            >
+            <span class="validator-count">{{ digits.length }}/11</span>
+          </div>
+          <button
+            class="btn-linia-primary"
+            type="button"
+            @click="measure"
           >
-          <span class="validator-count">{{ digits.length }}/11</span>
+            Sprawdź
+          </button>
         </div>
-        <button
-          class="btn-linia-primary"
-          type="button"
-          @click="measure"
-        >
-          Sprawdź
-        </button>
-      </div>
-    </section>
+      </section>
+    </BulkValidatePanel>
 
-    <div class="validator-split">
+    <div
+      v-if="bulkMode === 'single'"
+      class="validator-split"
+    >
       <section class="linia-card validator-result">
         <div
           v-if="validation.valid"

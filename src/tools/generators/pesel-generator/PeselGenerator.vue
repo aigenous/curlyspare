@@ -4,14 +4,19 @@ import { RouterLink } from 'vue-router'
 import LiniaIcon from '../../../components/LiniaIcon.vue'
 import {
   formatPolishDate,
+  generateInvalidPesels,
   generatePesels,
+  identifierRecords,
+  INVALID_FIXTURE_LABEL,
   parseIsoDate,
   validatePesel,
   type CalendarDate,
+  type InvalidFixtureKind,
   type PeselSex,
 } from '../../../lib/generators'
-import { downloadText } from '../download'
-import { COUNT_RANGE_ERROR, peselSexLabel, readCount } from '../messages'
+import BulkCount from '../BulkCount.vue'
+import BulkExportBar from '../BulkExportBar.vue'
+import { BULK_COUNT_RANGE_ERROR, BULK_PREVIEW_LIMIT, peselSexLabel, readBulkCount } from '../messages'
 
 interface GeneratedRow {
   pesel: string
@@ -25,10 +30,28 @@ const toDate = ref('31.12.2005')
 const exactDate = ref('01.01.1975')
 const sex = ref<'losowo' | PeselSex>('losowo')
 const count = ref(8)
+const invalidMode = ref(false)
+const invalidKind = ref<InvalidFixtureKind>('checksum')
 const rows = ref<GeneratedRow[]>([])
 const error = ref('')
 
-const resultLabel = computed(() => `${rows.value.length} numerów · test`)
+const previewRows = computed(() => rows.value.slice(0, BULK_PREVIEW_LIMIT))
+const exportRecordsList = computed(() =>
+  identifierRecords(
+    'pesel',
+    rows.value.map((row) => row.pesel),
+    invalidMode.value ? { niepoprawny: true, rodzaj_bledu: invalidKind.value } : {},
+  ).map((record, index) => ({
+    ...record,
+    data_urodzenia: rows.value[index]?.birthDate ?? '',
+    plec: rows.value[index]?.sex ?? '',
+  })),
+)
+const resultLabel = computed(() =>
+  invalidMode.value
+    ? `${rows.value.length} numerów · QA niepoprawne`
+    : `${rows.value.length} numerów · test`,
+)
 
 function parsePlDate(value: string): CalendarDate | null {
   const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value.trim())
@@ -38,13 +61,18 @@ function parsePlDate(value: string): CalendarDate | null {
 
 function generate() {
   error.value = ''
-  const parsedCount = readCount(count.value)
+  const parsedCount = readBulkCount(count.value)
   if (parsedCount === null) {
-    error.value = COUNT_RANGE_ERROR
+    error.value = BULK_COUNT_RANGE_ERROR
     return
   }
 
   try {
+    if (invalidMode.value) {
+      const values = generateInvalidPesels(parsedCount, invalidKind.value)
+      rows.value = values.map((pesel) => ({ pesel, birthDate: '—', sex: '—' }))
+      return
+    }
     let values: string[]
     if (dateMode.value === 'exact') {
       const date = parsePlDate(exactDate.value)
@@ -88,22 +116,6 @@ function copyAll() {
 
 function copyOne(pesel: string) {
   void navigator.clipboard.writeText(pesel)
-}
-
-function downloadCsv() {
-  const header = 'pesel,data_urodzenia,plec,dane_testowe'
-  const body = rows.value.map((row) => `${row.pesel},${row.birthDate},${row.sex},true`).join('\n')
-  downloadText('pesel.csv', `\uFEFF${header}\n${body}`, 'text/csv;charset=utf-8')
-}
-
-function downloadJson() {
-  const payload = rows.value.map((row) => ({
-    pesel: row.pesel,
-    data_urodzenia: row.birthDate,
-    plec: row.sex,
-    dane_testowe: true,
-  }))
-  downloadText('pesel.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8')
 }
 
 function onShortcut(event: KeyboardEvent) {
@@ -212,17 +224,42 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
             Losowo
           </button>
         </div>
+        <div style="margin-top: 14px">
+          <BulkCount v-model="count" />
+        </div>
         <label style="display: block; margin-top: 14px">
-          Liczba numerów (1–100)
           <input
-            v-model.number="count"
-            class="count-field"
-            type="number"
-            min="1"
-            max="100"
-            aria-label="Liczba numerów (1–100)"
+            v-model="invalidMode"
+            type="checkbox"
           >
+          Tryb niepoprawnych danych testowych (QA)
         </label>
+        <label
+          v-if="invalidMode"
+          style="display: block; margin-top: 8px"
+        >
+          Rodzaj błędu
+          <select
+            v-model="invalidKind"
+            class="input"
+          >
+            <option value="checksum">
+              Zła suma kontrolna
+            </option>
+            <option value="length">
+              Zła długość
+            </option>
+            <option value="date">
+              Nieistniejąca data
+            </option>
+          </select>
+        </label>
+        <p
+          v-if="invalidMode"
+          class="invalid-banner"
+        >
+          {{ INVALID_FIXTURE_LABEL }}
+        </p>
         <button
           class="btn-linia-primary generate-btn"
           type="button"
@@ -256,22 +293,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
               <LiniaIcon name="copy" />
               Kopiuj wszystkie
             </button>
-            <button
-              class="btn-linia"
-              type="button"
-              @click="downloadCsv"
-            >
-              Pobierz CSV
-              <LiniaIcon name="download" />
-            </button>
-            <button
-              class="btn-linia"
-              type="button"
-              @click="downloadJson"
-            >
-              Pobierz JSON
-              <LiniaIcon name="download" />
-            </button>
           </div>
         </div>
         <div class="table-scroll">
@@ -300,8 +321,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
             </thead>
             <tbody>
               <tr
-                v-for="(row, index) in rows"
-                :key="row.pesel"
+                v-for="(row, index) in previewRows"
+                :key="`${row.pesel}-${index}`"
               >
                 <td class="col-index">
                   {{ index + 1 }}
@@ -332,9 +353,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
             </tbody>
           </table>
         </div>
+        <p
+          v-if="rows.length > previewRows.length"
+          class="hint"
+        >
+          Podgląd pokazuje {{ previewRows.length }} z {{ rows.length }} rekordów. Eksport obejmuje całą paczkę.
+        </p>
+        <BulkExportBar
+          :records="exportRecordsList"
+          filename-stem="pesel"
+        />
         <p class="hint">
           <LiniaIcon name="info" />
-          Eksport CSV/JSON dodaje pole dane_testowe: true do każdego rekordu.
+          Eksport CSV/JSON/NDJSON/SQL dodaje pole dane_testowe: true do każdego rekordu.
         </p>
       </section>
     </div>

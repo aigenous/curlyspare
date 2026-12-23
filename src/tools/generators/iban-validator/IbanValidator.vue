@@ -1,32 +1,61 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
-import { formatIban, formatNrb, generateNrbs, validateIbanPl, validateNrb } from '../../../lib/generators'
+import {
+  formatIban,
+  formatNrb,
+  generateInvalidIbans,
+  generateNrbs,
+  identifierRecords,
+  INVALID_FIXTURE_LABEL,
+  validateIbanPl,
+  validateNrb,
+  type InvalidFixtureKind,
+} from '../../../lib/generators'
 import CheckResult from '../CheckResult.vue'
+import BulkCount from '../BulkCount.vue'
+import BulkExportBar from '../BulkExportBar.vue'
+import BulkValidatePanel from '../BulkValidatePanel.vue'
 import { presentIdNumber, stripTestPrefix } from '../id-document-copy'
-import { COUNT_RANGE_ERROR, readCount, validationMessage } from '../messages'
+import { BULK_COUNT_RANGE_ERROR, BULK_PREVIEW_LIMIT, readBulkCount, validationMessage } from '../messages'
 import { GENERATED_NUMBER_LABEL, VALID_NUMBER_LABEL } from '../verdicts'
 
 const count = ref(1)
 const bank = ref('')
+const invalidMode = ref(false)
+const invalidKind = ref<Exclude<InvalidFixtureKind, 'date'>>('checksum')
 const generated = ref('')
+const rows = ref<string[]>([])
 const error = ref('')
 const probe = ref('')
 const verdict = ref('')
 const verdictDetail = ref('')
 const verdictError = ref(false)
+const exportList = computed(() =>
+  identifierRecords(
+    'iban',
+    rows.value.map((value) => value.replace(/^\[TEST\]\s*/, '')),
+    invalidMode.value ? { niepoprawny: true, rodzaj_bledu: invalidKind.value } : {},
+  ),
+)
 
 function generate() {
   error.value = ''
   generated.value = ''
-  const parsedCount = readCount(count.value)
+  rows.value = []
+  const parsedCount = readBulkCount(count.value)
   if (parsedCount === null) {
-    error.value = COUNT_RANGE_ERROR
+    error.value = BULK_COUNT_RANGE_ERROR
     return
   }
   try {
-    const values = generateNrbs(parsedCount, { bank: bank.value.trim() === '' ? undefined : bank.value })
-    generated.value = values.map((value) => presentIdNumber(formatNrb(value))).join('\n')
+    if (invalidMode.value) {
+      rows.value = generateInvalidIbans(parsedCount, invalidKind.value).map((value) => presentIdNumber(value))
+    } else {
+      const values = generateNrbs(parsedCount, { bank: bank.value.trim() === '' ? undefined : bank.value })
+      rows.value = values.map((value) => presentIdNumber(formatNrb(value)))
+    }
+    generated.value = rows.value.slice(0, BULK_PREVIEW_LIMIT).join('\n')
   } catch {
     error.value = 'Numer rozliczeniowy musi mieć 8 cyfr i poprawną cyfrę kontrolną. Puste pole losuje fikcyjny numer.'
   }
@@ -89,16 +118,34 @@ function check() {
             placeholder="8 cyfr, opcjonalnie"
           >
         </label>
+        <BulkCount v-model="count" />
         <label>
-          Ile numerów
           <input
-            v-model.number="count"
-            class="input"
-            type="number"
-            min="1"
-            max="100"
+            v-model="invalidMode"
+            type="checkbox"
           >
+          Tryb niepoprawnych danych testowych (QA)
         </label>
+        <label v-if="invalidMode">
+          Rodzaj błędu
+          <select
+            v-model="invalidKind"
+            class="input"
+          >
+            <option value="checksum">
+              Zła suma kontrolna
+            </option>
+            <option value="length">
+              Zła długość
+            </option>
+          </select>
+        </label>
+        <p
+          v-if="invalidMode"
+          class="invalid-banner"
+        >
+          {{ INVALID_FIXTURE_LABEL }}
+        </p>
       </div>
       <button
         class="button"
@@ -118,7 +165,7 @@ function check() {
         v-if="generated"
         class="muted"
       >
-        {{ GENERATED_NUMBER_LABEL }}
+        {{ invalidMode ? INVALID_FIXTURE_LABEL : GENERATED_NUMBER_LABEL }}
       </p>
       <label v-if="generated">
         Wynik
@@ -131,33 +178,42 @@ function check() {
       </label>
       <CopyButton
         v-if="generated"
-        :text="generated"
+        :text="rows.join('\n')"
+      />
+      <BulkExportBar
+        :records="exportList"
+        filename-stem="iban"
       />
     </section>
     <section class="stack">
       <h2>Sprawdzanie</h2>
-      <label>
-        IBAN lub NRB
-        <input
-          v-model="probe"
-          class="input mono"
-          type="text"
-          autocomplete="off"
-          spellcheck="false"
-        >
-      </label>
-      <button
-        class="button"
-        type="button"
-        @click="check"
+      <BulkValidatePanel
+        kind="iban"
+        field-label="IBAN lub NRB"
       >
-        Sprawdź
-      </button>
-      <CheckResult
-        :message="verdict"
-        :error="verdictError"
-        :detail="verdictDetail"
-      />
+        <label>
+          IBAN lub NRB
+          <input
+            v-model="probe"
+            class="input mono"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </label>
+        <button
+          class="button"
+          type="button"
+          @click="check"
+        >
+          Sprawdź
+        </button>
+        <CheckResult
+          :message="verdict"
+          :error="verdictError"
+          :detail="verdictDetail"
+        />
+      </BulkValidatePanel>
     </section>
   </div>
 </template>
