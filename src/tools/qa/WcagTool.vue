@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { evaluateContrast, suggestPassingShades } from '../../lib/qa/wcag'
+
+const foreground = ref('#64748B')
+const background = ref('#FFFFFF')
+
+const report = computed(() => evaluateContrast(foreground.value, background.value))
+const suggestions = computed(() => suggestPassingShades(foreground.value, background.value))
+
+function swap() {
+  const current = foreground.value
+  foreground.value = background.value
+  background.value = current
+}
+
+function applySuggestion(target: 'foreground' | 'background', hex: string) {
+  if (target === 'foreground') foreground.value = hex
+  else background.value = hex
+}
+</script>
+
+<template>
+  <div class="stack qa-tool">
+    <p class="muted">
+      Kontrast liczony według WCAG 2.2. Kolory zostają w przeglądarce.
+    </p>
+    <div class="qa-swatch-row">
+      <label>
+        Kolor tekstu
+        <input
+          v-model="foreground"
+          class="input mono"
+          type="text"
+        >
+        <input
+          v-model="foreground"
+          type="color"
+          aria-label="Próbnik koloru tekstu"
+        >
+      </label>
+      <label>
+        Kolor tła
+        <input
+          v-model="background"
+          class="input mono"
+          type="text"
+        >
+        <input
+          v-model="background"
+          type="color"
+          aria-label="Próbnik koloru tła"
+        >
+      </label>
+      <button
+        class="button-ghost"
+        type="button"
+        @click="swap"
+      >
+        Zamień kolory
+      </button>
+    </div>
+    <p
+      v-if="!report"
+      class="message-error"
+      role="alert"
+    >
+      Podaj dwa kolory HEX, na przykład #0F172A i #FFFFFF.
+    </p>
+    <template v-else>
+      <div class="qa-kpis">
+        <div class="qa-kpi">
+          <strong>{{ report.ratioLabel }}</strong>
+          <span>współczynnik kontrastu</span>
+        </div>
+      </div>
+      <div
+        class="qa-preview-card"
+        :style="{ color: report.foreground, background: report.background }"
+      >
+        <p style="font-size: 1rem">
+          Zwykły tekst — zażółć gęślą jaźń.
+        </p>
+        <p style="font-size: 1.5rem; font-weight: 700">
+          Duży tekst — CurlySpare
+        </p>
+        <button
+          type="button"
+          :style="{ color: report.foreground, borderColor: report.foreground, background: 'transparent' }"
+        >
+          Przycisk UI
+        </button>
+      </div>
+      <div class="qa-checks">
+        <div
+          v-for="check in report.checks"
+          :key="check.id"
+          class="qa-check"
+        >
+          <span>{{ check.label }} ({{ check.required }}:1)</span>
+          <span
+            class="qa-badge"
+            :class="check.pass ? 'qa-badge--ok' : 'qa-badge--fail'"
+          >{{ check.pass ? 'zalicza' : 'nie zalicza' }}</span>
+        </div>
+      </div>
+      <div v-if="suggestions.length > 0">
+        <h2 class="h3">
+          Najbliższe odcienie spełniające AA dla zwykłego tekstu
+        </h2>
+        <div class="row">
+          <button
+            v-for="suggestion in suggestions"
+            :key="suggestion.hex + suggestion.target"
+            class="button-ghost"
+            type="button"
+            @click="applySuggestion(suggestion.target, suggestion.hex)"
+          >
+            {{ suggestion.label }} · {{ suggestion.ratio.toFixed(2) }}:1
+          </button>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped src="./qa.css"></style>

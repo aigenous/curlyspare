@@ -6,7 +6,7 @@ The shell is Vue 3, TypeScript, Vite, and vite-ssg, installed with pnpm. The too
 
 ## Tools
 
-Seventy-two tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`, then `devTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry. Categories are Walidatory, Generatory, Konwertery, Kalkulatory, Formatery, and Kodowanie i hashe.
+Seventy-eight tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`, then `devTools`, then `qaTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry. Categories are Walidatory, Generatory, Konwertery, Kalkulatory, Formatery, and Kodowanie i hashe.
 
 ### Generatory (`generatory`)
 
@@ -111,6 +111,17 @@ Seventy-two tools, in registry order (`generatorTools`, then `converterTools`, t
 | Generator robots.txt i meta tagów SEO | `generator-robots-seo` | Układa robots.txt oraz meta, Open Graph i Twitter Card z podglądem wyniku wyszukiwania i karty społecznościowej. |
 | Generator schematów Zod i JSON Schema | `generator-schematow-zod` | Z przykładowego JSON buduje interfejs TypeScript, schemat Zod oraz JSON Schema draft-07 albo 2020-12. |
 
+### QA i testerzy
+
+| Title | Slug | Description |
+| --- | --- | --- |
+| Generator wartości brzegowych i trudnych ciągów | `generator-wartosci-brzegowych` | Katalog liczb granicznych, długości napisów, Unicode, RTL, emoji, białych znaków i ciągów QA z kopiowaniem oraz eksportem JSON/CSV/TXT. |
+| Generator kombinacji Pairwise (All-Pairs) | `generator-pairwise` | Buduje minimalną macierz testów all-pairs z parametrów i wartości, pokazuje redukcję względem pełnego iloczynu i eksportuje CSV, Markdown oraz JSON. |
+| Lokalny analizator i oczyszczacz plików HAR | `analizator-har` | Wczytuje plik HAR w przeglądarce, pokazuje KPI, błędy i tabelę żądań oraz usuwa nagłówki Authorization, Cookie i tokeny Bearer. |
+| Generator zgłoszeń błędów i przypadków testowych | `generator-zgloszen-bledow` | Układa zgłoszenie QA po polsku i eksportuje Markdown, markup Jira oraz scenariusz Gherkin Given / When / Then. |
+| Tester selektorów CSS i XPath | `tester-selektorow` | Sprawdza selektory CSS i wyrażenia XPath na wklejonym HTML przez DOMParser, bez uruchamiania skryptów i bez wstrzykiwania kodu do strony. |
+| Kalkulator kontrastu WCAG 2.2 i pomocnik a11y | `kalkulator-kontrastu-wcag` | Liczy kontrast WCAG 2.2, pokazuje oceny AA/AAA dla tekstu i komponentów UI oraz podpowiada najbliższe odcienie spełniające próg. |
+
 ## Requirements
 
 - Node.js `>=22` (`engines` in `package.json`)
@@ -141,8 +152,8 @@ pnpm dev
 ## Project layout
 
 - `src/registry` — `ToolDefinition` and the `tools` array. Home, search, routes, and the sitemap read it.
-- `src/tools/generators`, `src/tools/converters`, `src/tools/misc`, `src/tools/dev` — tool screens, registered from each folder's `index.ts`.
-- `src/lib/generators`, `src/lib/converters`, `src/lib/misc`, `src/lib/dev` — logic used by those screens.
+- `src/tools/generators`, `src/tools/converters`, `src/tools/misc`, `src/tools/dev`, `src/tools/qa` — tool screens, registered from each folder's `index.ts`.
+- `src/lib/generators`, `src/lib/converters`, `src/lib/misc`, `src/lib/dev`, `src/lib/qa` — logic used by those screens.
 - `src/pages` — product landing (`/`), tool directory (`/narzedzia`), tool page, legal pages, 404.
 - `src/components`, `src/composables`, `src/router`, `src/styles` — shell, theme, routes, and tokens.
 - `src/site.ts`, `src/brand.ts`, `src/i18n.ts` — site name, operator data, shared disclaimer, and UI strings.
@@ -169,7 +180,7 @@ export interface ToolDefinition {
 ```
 
 1. Put pure logic in the matching `src/lib/...` folder and the screen in the matching `src/tools/...` folder.
-2. Append a `ToolDefinition` to `generatorTools`, `converterTools`, `miscTools`, or `devTools`. `src/registry/index.ts` spreads those arrays in that order.
+2. Append a `ToolDefinition` to `generatorTools`, `converterTools`, `miscTools`, `devTools`, or `qaTools`. `src/registry/index.ts` spreads those arrays in that order.
 3. `slug` is lowercase words separated by single hyphens, unique, and not `regulamin`, `polityka-prywatnosci`, `operator`, `licencje`, or `404`.
 4. `component` must resolve to a Vue module (`{ default: Component }`). The shell renders the title, description, and optional disclaimer, then the component.
 5. `keywords` feed search. No server calls and no analytics.

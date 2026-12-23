@@ -13,6 +13,7 @@ function registeredSlugs(): string[] {
     'src/tools/generators/index.ts',
     'src/tools/converters/index.ts',
     'src/tools/dev/index.ts',
+    'src/tools/qa/index.ts',
   ]
   return files.flatMap((file) =>
     [...readFileSync(resolve(file), 'utf8').matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1] ?? ''),

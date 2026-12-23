@@ -5,6 +5,7 @@
  * This module stays free of Vue imports so the Vite config can read it.
  */
 export const publishedSlugList = [
+  'analizator-har',
   'csv-na-markdown',
   'curl-na-fetch',
   'dekoder-jwt',
@@ -23,6 +24,7 @@ export const publishedSlugList = [
   'generator-jwt',
   'generator-krs',
   'generator-nip',
+  'generator-pairwise',
   'generator-pesel',
   'generator-qr',
   'generator-regon',
@@ -31,6 +33,8 @@ export const publishedSlugList = [
   'generator-sha256',
   'generator-slug',
   'generator-uuid',
+  'generator-wartosci-brzegowych',
+  'generator-zgloszen-bledow',
   'hex-na-rgb',
   'hex-na-tekst',
   'json-csv-na-sql',
@@ -40,6 +44,7 @@ export const publishedSlugList = [
   'kalkulator-bajtow',
   'kalkulator-chmod',
   'kalkulator-dni-roboczych',
+  'kalkulator-kontrastu-wcag',
   'kalkulator-podsieci',
   'kalkulator-procentow',
   'kalkulator-semver',
@@ -65,6 +70,7 @@ export const publishedSlugList = [
   'sortowanie-alfabetyczne',
   'tester-jsonpath',
   'tester-regex',
+  'tester-selektorow',
   'toml-na-json',
   'unix-timestamp',
   'walidator-email',
