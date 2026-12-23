@@ -8,7 +8,7 @@ import { shellPaths, visibleSlugs } from './src/registry/published-slugs'
 import { site } from './src/site'
 
 function registeredSlugs(): string[] {
-  const files = ['src/tools/misc/index.ts', 'src/tools/generators/index.ts', 'src/tools/converters/index.ts']
+  const files = ['src/tools/misc/index.ts', 'src/tools/generators/index.ts', 'src/tools/converters/index.ts', 'src/tools/qa/index.ts']
   return files.flatMap((file) =>
     [...readFileSync(resolve(file), 'utf8').matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1] ?? ''),
   )

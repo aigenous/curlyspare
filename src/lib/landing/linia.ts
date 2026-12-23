@@ -56,9 +56,9 @@ export const developerWorkflow = [
 
 export const testerWorkflow = [
   { slug: 'generator-pesel', title: 'Paczki danych testowych', description: 'Do 10 000 rekordów PESEL, NIP, REGON i osób testowych.' },
-  { slug: 'generator-nip', title: 'Dane negatywne', description: 'Poprawne i celowo błędne numery do scenariuszy walidacji.' },
-  { slug: 'walidator-pesel', title: 'Walidacja masowa', description: 'Wklej listę albo plik i zobacz, które wiersze odpadają.' },
-  { slug: 'walidator-iban', title: 'PESEL, NIP, REGON, IBAN', description: 'Format i suma kontrolna polskich identyfikatorów i rachunków.' },
+  { slug: 'generator-wartosci-brzegowych', title: 'Wartości brzegowe', description: 'Liczby graniczne, Unicode, RTL, emoji i ciągi QA.' },
+  { slug: 'generator-pairwise', title: 'Macierz pairwise', description: 'All-pairs zamiast pełnego iloczynu parametrów.' },
+  { slug: 'analizator-har', title: 'Analizator HAR', description: 'KPI, błędy i lokalne czyszczenie nagłówków z HAR.' },
 ] as const
 
 export function toolCountLabel(count: number): string {
