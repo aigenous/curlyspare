@@ -15,24 +15,39 @@ const library = useLibrary()
 const route = useRoute()
 const navOpen = ref(false)
 
+function closeNav() {
+  navOpen.value = false
+}
+
 function onKey(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     palette.show()
+  }
+  if (event.key === 'Escape' && navOpen.value) {
+    event.preventDefault()
+    closeNav()
   }
 }
 
 watch(
   () => route.fullPath,
   () => {
-    navOpen.value = false
+    closeNav()
     const slug = String(route.meta.slug ?? '')
     if (slug) library.remember(slug)
   },
 )
 
+watch(navOpen, (open) => {
+  document.body.style.overflow = open ? 'hidden' : ''
+})
+
 onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  document.body.style.overflow = ''
+})
 </script>
 
 <template>
@@ -46,11 +61,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     >{{ t('skip') }}</a>
     <div
       class="sidebar-backdrop"
-      @click="navOpen = false"
+      @click="closeNav"
     />
-    <AppSidebar @navigate="navOpen = false" />
+    <AppSidebar
+      :open="navOpen"
+      @navigate="closeNav"
+      @close="closeNav"
+    />
     <div class="app-main">
-      <AppTopbar @menu="navOpen = !navOpen" />
+      <AppTopbar
+        :nav-open="navOpen"
+        @menu="navOpen = !navOpen"
+      />
       <main
         id="tresc"
         class="app-content"

@@ -9,7 +9,8 @@ import type { ToolCategory } from '../registry/types'
 import LiniaIcon, { type LiniaIconName } from './LiniaIcon.vue'
 import { usePalette } from '../composables/usePalette'
 
-const emit = defineEmits<{ navigate: [] }>()
+defineProps<{ open?: boolean }>()
+const emit = defineEmits<{ navigate: []; close: [] }>()
 const route = useRoute()
 const palette = usePalette()
 const tools = publicTools()
@@ -42,20 +43,31 @@ function categoryActive(category: ToolCategory): boolean {
 
 <template>
   <aside
+    id="nawigacja-boczna"
     class="app-sidebar"
     aria-label="Nawigacja"
   >
-    <RouterLink
-      class="brand-lockup"
-      to="/"
-      :aria-label="`${brand.name}, strona główna`"
-      @click="emit('navigate')"
-    >
-      <span class="brand-tile">
-        <LiniaIcon name="code" />
-      </span>
-      <span>{{ brand.name }}</span>
-    </RouterLink>
+    <div class="sidebar-head">
+      <RouterLink
+        class="brand-lockup"
+        to="/"
+        :aria-label="`${brand.name}, strona główna`"
+        @click="emit('navigate')"
+      >
+        <span class="brand-tile">
+          <LiniaIcon name="code" />
+        </span>
+        <span>{{ brand.name }}</span>
+      </RouterLink>
+      <button
+        class="icon-btn sidebar-close"
+        type="button"
+        aria-label="Zamknij nawigację"
+        @click="emit('close')"
+      >
+        <LiniaIcon name="close" />
+      </button>
+    </div>
 
     <button
       class="sidebar-search"

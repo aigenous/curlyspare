@@ -1,0 +1,111 @@
+.data-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent),
+    linear-gradient(to left, var(--color-surface) 30%, transparent) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgb(15 23 42 / 0.18), transparent),
+    radial-gradient(farthest-side at 100% 50%, rgb(15 23 42 / 0.18), transparent) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 36px 100%, 36px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
+  background-color: var(--color-surface);
+}
+
+.data-table-wrap:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-surface-2);
+  padding: 10px 14px;
+  font: 600 12px/1.3 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-border-strong);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+.data-table--comfortable th,
+.data-table--comfortable td {
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.data-table--compact th,
+.data-table--compact td {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.data-table tbody tr:hover td,
+.data-table tbody tr:hover th {
+  background: var(--color-surface-2);
+}
+
+.data-table .is-numeric {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table .is-id {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.data-table .is-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.data-table-empty {
+  padding: 20px 14px;
+  color: var(--color-text-muted);
+}
+
+.data-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.data-table-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

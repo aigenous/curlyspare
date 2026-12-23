@@ -9,6 +9,7 @@ import { useTheme } from '../composables/useTheme'
 import { useToast } from '../composables/useToast'
 import LiniaIcon from './LiniaIcon.vue'
 
+const props = defineProps<{ navOpen?: boolean }>()
 const emit = defineEmits<{ menu: [] }>()
 const route = useRoute()
 const { theme, toggle } = useTheme()
@@ -56,9 +57,9 @@ const crumbs = computed(() => {
 async function copyLink() {
   try {
     await navigator.clipboard.writeText(window.location.href)
-    toast.show('Skopiowano link')
+    toast.show('Skopiowano link', 'ok')
   } catch {
-    toast.show('Nie udało się skopiować linku')
+    toast.show('Nie udało się skopiować linku', 'error')
   }
 }
 </script>
@@ -69,6 +70,8 @@ async function copyLink() {
       class="icon-btn menu-toggle"
       type="button"
       aria-label="Menu"
+      :aria-expanded="props.navOpen ? 'true' : 'false'"
+      aria-controls="nawigacja-boczna"
       @click="emit('menu')"
     >
       ☰
@@ -98,7 +101,7 @@ async function copyLink() {
           type="button"
           @click="library.toggleFavourite(tool.slug)"
         >
-          {{ library.isFavourite(tool.slug) ? 'W ulubionych' : 'Dodaj do ulubionych' }}
+          <span class="topbar-label">{{ library.isFavourite(tool.slug) ? 'W ulubionych' : 'Dodaj do ulubionych' }}</span>
           <LiniaIcon :name="library.isFavourite(tool.slug) ? 'starFilled' : 'star'" />
         </button>
         <button
@@ -106,7 +109,7 @@ async function copyLink() {
           type="button"
           @click="copyLink"
         >
-          Kopiuj link
+          <span class="topbar-label">Kopiuj link</span>
           <LiniaIcon name="ext" />
         </button>
       </template>
@@ -116,14 +119,16 @@ async function copyLink() {
           :href="issuesUrl"
           target="_blank"
           rel="noreferrer"
-        >Zgłoś pomysł</a>
+        >
+          <span class="topbar-label">Zgłoś pomysł</span>
+        </a>
         <a
           class="btn-linia"
           :href="repoUrl"
           target="_blank"
           rel="noreferrer"
         >
-          GitHub
+          <span class="topbar-label">GitHub</span>
           <LiniaIcon name="ext" />
         </a>
       </template>
@@ -134,7 +139,7 @@ async function copyLink() {
         :aria-pressed="theme === 'dark'"
         @click="toggle"
       >
-        <LiniaIcon name="moon" />
+        <LiniaIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
       </button>
     </div>
   </header>

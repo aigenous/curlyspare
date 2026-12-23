@@ -53,19 +53,29 @@ h2 {
   }
 }
 
-.panel .row,
-.stack .row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  align-items: end;
-}
-
-.hero .row,
-.card .row {
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  grid-template-columns: unset;
+  gap: 8px;
+}
+
+.row > label {
+  flex: 1 1 10rem;
+  min-width: min(100%, 10rem);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.stack > :is(button, .button, .button-ghost, .btn, .btn-linia, .btn-linia-primary, .btn-linia-ghost, .ui-btn):not(.generate-btn):not(.ui-btn--block):not(.btn--block) {
+  justify-self: start;
+  align-self: flex-start;
+  width: auto;
 }
 
 .prose h1 {

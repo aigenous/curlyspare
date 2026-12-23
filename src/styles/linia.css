@@ -3,6 +3,8 @@
 .linia-icon {
   display: block;
   flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .app-shell {
@@ -83,8 +85,20 @@
   height: 28px;
   border-radius: 7px;
   background: var(--color-primary);
+  color: var(--color-on-primary);
   display: grid;
   place-items: center;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sidebar-close {
+  display: none;
 }
 
 .sidebar-search {
@@ -248,15 +262,22 @@
 }
 
 .icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-control-border);
   border-radius: 8px;
   background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .menu-toggle {
@@ -517,11 +538,21 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.tool {
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
+.tool,
+.tool-workspace {
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.tool-head .lead,
+.tool-head .landing-lead {
+  display: block;
+}
+
+.tool-head-actions {
+  margin-top: 12px;
 }
 
 .tool-title {
@@ -533,11 +564,6 @@
 
 .tool-hero h1 {
   font: 600 28px/1.15 var(--font-body);
-}
-
-.tool-head .lead,
-.tool-head .landing-lead {
-  display: block;
 }
 
 .badge-test {
@@ -649,7 +675,7 @@
   padding-left: 10px;
 }
 
-.date-field img {
+.date-field .linia-icon {
   position: absolute;
   left: 10px;
   top: 12px;
@@ -897,7 +923,7 @@
   }
 
   .app-topbar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .crumbs {
@@ -905,9 +931,26 @@
   }
 
   .topbar-actions {
-    width: 100%;
-    margin-left: 0;
+    margin-left: auto;
     justify-content: flex-end;
+  }
+
+  .topbar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sidebar-close {
+    display: grid;
+  }
+
+  .tool,
+  .tool-workspace {
+    padding: 16px;
   }
 
   .pesel-table {

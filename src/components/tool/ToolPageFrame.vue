@@ -41,10 +41,16 @@ const testBadge = computed(() => props.tool.slug === 'generator-pesel' || Boolea
       <p class="lead landing-lead">
         {{ tool.description }}
       </p>
+      <div
+        v-if="$slots.actions"
+        class="tool-head-actions"
+      >
+        <slot name="actions" />
+      </div>
     </header>
 
     <div class="tool-body stack stack--lg">
-      <section class="tool">
+      <section class="tool tool-workspace">
         <slot />
       </section>
       <ToolNotice

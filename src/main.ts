@@ -9,6 +9,10 @@ import './styles/shell.css'
 import './styles/linia.css'
 import './styles/stage-a.css'
 import './styles/stage-b.css'
+import './styles/button.css'
+import './styles/table.css'
+import './styles/forms.css'
+import './styles/banner.css'
 
 export const createApp = ViteSSG(App, { routes, scrollBehavior: () => ({ top: 0 }) }, () => {}, {
   hydration: true,
