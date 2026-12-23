@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { generateSchemas, type JsonSchemaDraft } from '../../lib/dev/schema-from-json'
 
 const source = ref('{\n  "id": 1,\n  "name": "Ala",\n  "tags": ["dev"]\n}\n')
@@ -9,6 +11,12 @@ const strict = ref(true)
 const optional = ref(false)
 const draft = ref<JsonSchemaDraft>('2020-12')
 const tab = ref<'typescript' | 'zod' | 'jsonSchema'>('zod')
+
+const tabOptions = [
+  { value: 'typescript', label: 'TypeScript' },
+  { value: 'zod', label: 'Zod' },
+  { value: 'jsonSchema', label: 'JSON Schema' },
+] as const
 
 const result = computed(() =>
   generateSchemas(source.value, {
@@ -35,6 +43,18 @@ const output = computed(() => {
     }
   }
 })
+
+function setTab(value: string): void {
+  switch (value) {
+    case 'typescript':
+    case 'zod':
+    case 'jsonSchema':
+      tab.value = value
+      return
+    default:
+      return
+  }
+}
 </script>
 
 <template>
@@ -47,7 +67,7 @@ const output = computed(() => {
         Nazwa głównego typu
         <input
           v-model="rootName"
-          class="input"
+          class="ui-input"
           type="text"
         >
       </label>
@@ -55,7 +75,7 @@ const output = computed(() => {
         JSON Schema
         <select
           v-model="draft"
-          class="input dev-narrow"
+          class="ui-select dev-narrow"
         >
           <option value="draft-07">
             draft-07
@@ -65,11 +85,11 @@ const output = computed(() => {
           </option>
         </select>
       </label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="strict"
         type="checkbox"
       > strict</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="optional"
         type="checkbox"
       > pola opcjonalne</label>
@@ -78,43 +98,22 @@ const output = computed(() => {
       Przykładowy JSON
       <textarea
         v-model="source"
-        class="input dev-area"
+        class="ui-textarea dev-area"
         spellcheck="false"
       />
     </label>
-    <p
+    <ToolBanner
       v-if="!result.ok"
-      class="dev-message dev-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
-    <div class="dev-actions">
-      <button
-        class="button-ghost"
-        type="button"
-        :aria-pressed="tab === 'typescript'"
-        @click="tab = 'typescript'"
-      >
-        TypeScript
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        :aria-pressed="tab === 'zod'"
-        @click="tab = 'zod'"
-      >
-        Zod
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        :aria-pressed="tab === 'jsonSchema'"
-        @click="tab = 'jsonSchema'"
-      >
-        JSON Schema
-      </button>
-    </div>
+    </ToolBanner>
+    <UiSegmented
+      :model-value="tab"
+      :options="tabOptions"
+      label="Format wyniku"
+      @update:model-value="setTab"
+    />
     <pre class="dev-code">{{ output }}</pre>
     <CopyButton :text="output" />
   </div>

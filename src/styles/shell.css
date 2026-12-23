@@ -72,7 +72,7 @@ h2 {
   gap: 12px;
 }
 
-.stack > :is(button, .button, .button-ghost, .btn, .btn-linia, .btn-linia-primary, .btn-linia-ghost, .ui-btn):not(.generate-btn):not(.ui-btn--block):not(.btn--block) {
+.stack > :is(button, .ui-btn):not(.generate-btn):not(.ui-btn--block):not(.btn--block) {
   justify-self: start;
   align-self: flex-start;
   width: auto;

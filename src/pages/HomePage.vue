@@ -5,6 +5,7 @@ import { brand } from '../brand'
 import CommandPalette from '../components/CommandPalette.vue'
 import LandingPreview from '../components/landing/LandingPreview.vue'
 import LiniaIcon, { type LiniaIconName } from '../components/LiniaIcon.vue'
+import UiButton from '../components/ui/UiButton.vue'
 import { usePageMeta } from '../composables/usePageMeta'
 import { usePalette } from '../composables/usePalette'
 import { categoryLabel, categoryPath } from '../i18n'
@@ -78,21 +79,20 @@ onMounted(() => {
           {{ homeLead }}
         </p>
         <div class="landing-actions">
-          <RouterLink
-            class="btn-linia-primary"
+          <UiButton
+            as="RouterLink"
+            variant="primary"
             to="/narzedzia"
           >
             Przeglądaj wszystkie narzędzia
-          </RouterLink>
-          <button
-            class="btn-linia"
-            type="button"
+          </UiButton>
+          <UiButton
             aria-keyshortcuts="Control+K Meta+K"
             @click="palette.show()"
           >
             Szukaj narzędzi
             <kbd class="kbd-chip">Ctrl K</kbd>
-          </button>
+          </UiButton>
         </div>
         <div class="landing-search">
           <CommandPalette

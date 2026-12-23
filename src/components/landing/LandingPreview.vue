@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import UiButton from '../ui/UiButton.vue'
+import UiSegmented from '../ui/UiSegmented.vue'
 import { generateUuids } from '../../lib/converters/uuid'
 import { generatePesel } from '../../lib/generators/pesel'
 import { PESEL_EXAMPLE, previewPesel } from '../../lib/landing/pesel-preview'
@@ -12,6 +13,12 @@ const tab = ref<PreviewTab>('pesel')
 const pesel = ref(PESEL_EXAMPLE)
 const qrPayload = ref('https://curlyspare.example/narzedzia')
 const uuid = ref('3f1c0a6e-8b24-4d91-9c3a-7e5b2d1840af')
+
+const tabOptions = [
+  { value: 'pesel', label: 'PESEL' },
+  { value: 'qr', label: 'QR' },
+  { value: 'uuid', label: 'UUID' },
+] as const
 
 const peselPreview = computed(() => previewPesel(pesel.value))
 const qrSvg = computed(() => {
@@ -43,8 +50,16 @@ const toolLink = computed(() => {
   }
 })
 
-function selectTab(next: PreviewTab) {
-  tab.value = next
+function selectTab(value: string) {
+  switch (value) {
+    case 'pesel':
+    case 'qr':
+    case 'uuid':
+      tab.value = value
+      return
+    default:
+      return
+  }
 }
 
 function refreshPesel() {
@@ -75,36 +90,12 @@ function onPeselInput(event: Event) {
       <p>Liczone w tej karcie. Nic nie wychodzi na serwer.</p>
     </div>
 
-    <div
-      class="landing-preview__tabs"
-      role="tablist"
-      aria-label="Rodzaj podglądu"
-    >
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="tab === 'pesel'"
-        @click="selectTab('pesel')"
-      >
-        PESEL
-      </button>
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="tab === 'qr'"
-        @click="selectTab('qr')"
-      >
-        QR
-      </button>
-      <button
-        type="button"
-        role="tab"
-        :aria-selected="tab === 'uuid'"
-        @click="selectTab('uuid')"
-      >
-        UUID
-      </button>
-    </div>
+    <UiSegmented
+      :model-value="tab"
+      :options="tabOptions"
+      label="Rodzaj podglądu"
+      @update:model-value="selectTab"
+    />
 
     <div
       v-if="tab === 'pesel'"
@@ -117,7 +108,7 @@ function onPeselInput(event: Event) {
       >Numer PESEL</label>
       <input
         id="landing-pesel"
-        class="landing-preview__input"
+        class="ui-input"
         :value="pesel"
         inputmode="numeric"
         autocomplete="off"
@@ -131,13 +122,9 @@ function onPeselInput(event: Event) {
       >
         {{ peselPreview.headline }}
       </p>
-      <button
-        class="btn-linia"
-        type="button"
-        @click="refreshPesel"
-      >
+      <UiButton @click="refreshPesel">
         Losuj PESEL testowy
-      </button>
+      </UiButton>
     </div>
 
     <div
@@ -152,7 +139,7 @@ function onPeselInput(event: Event) {
       <input
         id="landing-qr"
         v-model="qrPayload"
-        class="landing-preview__input"
+        class="ui-input"
         autocomplete="off"
         spellcheck="false"
       >
@@ -176,20 +163,18 @@ function onPeselInput(event: Event) {
       <p class="landing-preview__uuid">
         {{ uuid }}
       </p>
-      <button
-        class="btn-linia"
-        type="button"
-        @click="refreshUuid"
-      >
+      <UiButton @click="refreshUuid">
         Losuj UUID
-      </button>
+      </UiButton>
     </div>
 
-    <RouterLink
-      class="btn-linia-primary landing-preview__jump"
+    <UiButton
+      class="landing-preview__jump"
+      as="RouterLink"
+      variant="primary"
       :to="toolLink.to"
     >
       {{ toolLink.label }}
-    </RouterLink>
+    </UiButton>
   </aside>
 </template>

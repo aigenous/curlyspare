@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import DataTable, { type DataTableColumn } from '../../components/ui/DataTable.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
 import {
   filterHarRows,
   formatBytes,
@@ -32,6 +36,26 @@ const visibleRows = computed(() => {
   if (!parsed.value) return []
   return filterHarRows(parsed.value.rows, query.value, status.value, type.value)
 })
+
+const columns: DataTableColumn[] = [
+  { key: 'method', label: 'Metoda', kind: 'id' },
+  { key: 'url', label: 'URL' },
+  { key: 'status', label: 'Status' },
+  { key: 'type', label: 'Typ' },
+  { key: 'size', label: 'Rozmiar', kind: 'numeric' },
+  { key: 'time', label: 'Czas', kind: 'numeric' },
+]
+
+const tableRows = computed(() =>
+  visibleRows.value.map((row) => ({
+    method: row.method,
+    url: row.url,
+    status: `${row.status} ${row.statusText}`.trim(),
+    type: row.resourceType,
+    size: formatBytes(row.size),
+    time: formatMs(row.time),
+  })),
+)
 
 async function readFile(file: File) {
   error.value = ''
@@ -89,31 +113,28 @@ function downloadSanitized() {
         class="muted"
       >Wczytano: {{ fileName }}</span>
     </div>
-    <p
+    <ToolBanner
       v-if="error || (analysis && !analysis.ok)"
-      class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ error || (analysis && !analysis.ok ? analysis.error : '') }}
-    </p>
+    </ToolBanner>
     <template v-if="parsed">
-      <div
+      <ToolBanner
         v-if="parsed.findings.length > 0"
-        class="alert alert--error"
-        role="alert"
+        tone="error"
       >
         Znaleziono {{ parsed.findings.length }} wrażliwych pól (Authorization, Cookie, Set-Cookie albo token Bearer).
         Przed udostępnieniem pliku usuń je lokalnie.
-      </div>
-      <div class="row">
-        <button
-          class="button"
-          type="button"
+      </ToolBanner>
+      <ActionBar>
+        <UiButton
+          variant="primary"
           @click="downloadSanitized"
         >
           Usuń wrażliwe nagłówki i pobierz oczyszczony HAR
-        </button>
-      </div>
+        </UiButton>
+      </ActionBar>
       <div class="qa-kpis">
         <div class="qa-kpi">
           <strong>{{ parsed.kpis.totalRequests }}</strong>
@@ -178,7 +199,7 @@ function downloadSanitized() {
           Filtr
           <input
             v-model="query"
-            class="input"
+            class="ui-input"
             type="search"
             placeholder="URL, metoda, status"
           >
@@ -187,7 +208,7 @@ function downloadSanitized() {
           Status
           <select
             v-model="status"
-            class="input"
+            class="ui-select"
           >
             <option value="">
               Wszystkie
@@ -210,7 +231,7 @@ function downloadSanitized() {
           Typ
           <select
             v-model="type"
-            class="input"
+            class="ui-select"
           >
             <option value="">
               Wszystkie
@@ -225,37 +246,12 @@ function downloadSanitized() {
           </select>
         </label>
       </div>
-      <div class="qa-table-wrap">
-        <table class="qa-table">
-          <thead>
-            <tr>
-              <th>Metoda</th>
-              <th>URL</th>
-              <th>Status</th>
-              <th>Typ</th>
-              <th>Rozmiar</th>
-              <th>Czas</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in visibleRows"
-              :key="row.index"
-            >
-              <td class="mono">
-                {{ row.method }}
-              </td>
-              <td class="mono">
-                {{ row.url }}
-              </td>
-              <td>{{ row.status }} {{ row.statusText }}</td>
-              <td>{{ row.resourceType }}</td>
-              <td>{{ formatBytes(row.size) }}</td>
-              <td>{{ formatMs(row.time) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        :columns="columns"
+        :rows="tableRows"
+        caption="Żądania z pliku HAR"
+        :page-size="50"
+      />
     </template>
   </div>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import ClientOnly from '../../components/ClientOnly.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
 import { SELECTOR_CHEATSHEET, queryCss, queryXPath } from '../../lib/qa/selectors'
 
 const html = ref(`<main>
@@ -27,7 +28,7 @@ const xpathResult = computed(() => queryXPath(html.value, xpath.value))
       HTML
       <textarea
         v-model="html"
-        class="input mono"
+        class="ui-textarea mono"
         rows="10"
         spellcheck="false"
       />
@@ -37,7 +38,7 @@ const xpathResult = computed(() => queryXPath(html.value, xpath.value))
         Selektor CSS
         <input
           v-model="css"
-          class="input mono"
+          class="ui-input mono"
           type="text"
           spellcheck="false"
         >
@@ -46,7 +47,7 @@ const xpathResult = computed(() => queryXPath(html.value, xpath.value))
         Wyrażenie XPath
         <input
           v-model="xpath"
-          class="input mono"
+          class="ui-input mono"
           type="text"
           spellcheck="false"
         >
@@ -57,13 +58,12 @@ const xpathResult = computed(() => queryXPath(html.value, xpath.value))
         <h2 class="h3">
           Wynik CSS
         </h2>
-        <p
+        <ToolBanner
           v-if="!cssResult.ok"
-          class="message-error"
-          role="alert"
+          tone="error"
         >
           {{ cssResult.error }}
-        </p>
+        </ToolBanner>
         <template v-else>
           <p>Trafienia: {{ cssResult.count }}</p>
           <article
@@ -86,13 +86,12 @@ const xpathResult = computed(() => queryXPath(html.value, xpath.value))
         <h2 class="h3">
           Wynik XPath
         </h2>
-        <p
+        <ToolBanner
           v-if="!xpathResult.ok"
-          class="message-error"
-          role="alert"
+          tone="error"
         >
           {{ xpathResult.error }}
-        </p>
+        </ToolBanner>
         <template v-else>
           <p>Trafienia: {{ xpathResult.count }}</p>
           <article

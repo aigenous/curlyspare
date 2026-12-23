@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { dateSpan } from '../../lib/misc/dates'
 
 const from = ref('1990-05-15')
@@ -10,30 +12,36 @@ const result = computed(() => dateSpan(from.value, to.value))
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Data początkowa albo urodzenia
+      <UiField
+        v-slot="{ id }"
+        label="Data początkowa albo urodzenia"
+      >
         <input
+          :id="id"
           v-model="from"
-          class="input"
+          class="ui-input"
           type="date"
         >
-      </label>
-      <label>
-        Data końcowa
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Data końcowa"
+      >
         <input
+          :id="id"
           v-model="to"
-          class="input"
+          class="ui-input"
           type="date"
         >
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <template v-else>
       <p>{{ result.span.words }}</p>
       <dl class="stats">

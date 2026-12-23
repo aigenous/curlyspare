@@ -25,23 +25,6 @@
   height: auto;
 }
 
-.qr-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.qr-tabs button,
-.bulk-presets button {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.qr-tabs button[aria-pressed="true"],
 .bulk-presets button[aria-pressed="true"] {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
@@ -49,12 +32,17 @@
 }
 
 .bulk-presets,
-.bulk-export .row,
+.bulk-export,
 .qr-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: end;
+}
+
+.bulk-export {
+  display: grid;
+  align-items: stretch;
 }
 
 .color-row {

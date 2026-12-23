@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { buildUrl, encodeParams, parseAddress, type ParsedUrl, type QueryParam } from '../../../lib/converters/url-parts'
 
 const source = ref('')
@@ -53,11 +57,14 @@ function rebuild(): void {
 
 <template>
   <div class="stack">
-    <label>
-      Adres URL albo parametry
+    <UiField
+      v-slot="{ id }"
+      label="Adres URL albo parametry"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="4"
         spellcheck="false"
         autocomplete="off"
@@ -65,20 +72,21 @@ function rebuild(): void {
         @keydown.ctrl.enter.prevent="parse"
         @keydown.meta.enter.prevent="parse"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="parse"
-    >
-      Rozłóż
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="parse"
+      >
+        Rozłóż
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
+    </ToolBanner>
     <dl
       v-if="parts"
       class="stats"
@@ -107,65 +115,72 @@ function rebuild(): void {
     <div
       v-for="(param, index) in params"
       :key="index"
-      class="row"
+      class="form-grid cv-param-row"
     >
-      <label>
-        Nazwa
+      <UiField
+        v-slot="{ id }"
+        label="Nazwa"
+      >
         <input
+          :id="id"
           v-model="param.key"
-          class="input mono"
+          class="ui-input mono"
           type="text"
           spellcheck="false"
         >
-      </label>
-      <label>
-        Wartość
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Wartość"
+      >
         <input
+          :id="id"
           v-model="param.value"
-          class="input mono"
+          class="ui-input mono"
           type="text"
           spellcheck="false"
         >
-      </label>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="removeParam(index)"
-      >
+      </UiField>
+      <UiButton @click="removeParam(index)">
         Usuń
-      </button>
+      </UiButton>
     </div>
-    <div
-      v-if="kind"
-      class="row"
-    >
-      <button
-        class="button-ghost"
-        type="button"
-        @click="addParam"
-      >
+    <ActionBar v-if="kind">
+      <UiButton @click="addParam">
         Dodaj parametr
-      </button>
-      <button
-        class="button"
-        type="button"
+      </UiButton>
+      <UiButton
+        variant="primary"
         @click="rebuild"
       >
         Złóż adres
-      </button>
-    </div>
-    <label v-if="rebuilt">
-      Wynik
+      </UiButton>
+    </ActionBar>
+    <UiField
+      v-if="rebuilt"
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         readonly
         spellcheck="false"
         :value="rebuilt"
       >
-    </label>
-    <CopyButton
-      v-if="rebuilt"
-      :text="rebuilt"
-    />
+    </UiField>
+    <ActionBar v-if="rebuilt">
+      <CopyButton :text="rebuilt" />
+    </ActionBar>
   </div>
 </template>
+
+<style scoped>
+.cv-param-row {
+  align-items: end;
+}
+
+.cv-param-row .ui-btn {
+  min-height: 40px;
+}
+</style>

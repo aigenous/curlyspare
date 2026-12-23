@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 import { generateUuids, inspectUuid, type UuidVersion } from '../../../lib/converters/uuid'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 
 const version = ref<UuidVersion>(4)
 const count = ref(5)
@@ -39,7 +43,7 @@ function check(): void {
 
 <template>
   <div class="cv">
-    <div class="cv-options">
+    <div class="form-grid cv-options">
       <label class="cv-check">
         <input
           v-model="version"
@@ -58,18 +62,21 @@ function check(): void {
         >
         v7 — czas uniksowy
       </label>
-      <label class="cv-field">
-        Liczba
+      <UiField
+        v-slot="{ id }"
+        label="Liczba"
+      >
         <input
+          :id="id"
           v-model.number="count"
-          class="input cv-narrow"
+          class="ui-input cv-narrow"
           type="number"
           min="1"
           max="1000"
           step="1"
         >
-      </label>
-      <label class="cv-check">
+      </UiField>
+      <label class="ui-check">
         <input
           v-model="uppercase"
           type="checkbox"
@@ -77,62 +84,61 @@ function check(): void {
         Wielkie litery
       </label>
     </div>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="generate"
       >
         Generuj
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label class="cv-field">
-      Identyfikatory
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Identyfikatory"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="output" />
-    </div>
+    </ActionBar>
     <h2>Sprawdzenie</h2>
-    <label class="cv-field">
-      UUID
+    <UiField
+      v-slot="{ id }"
+      label="UUID"
+    >
       <input
+        :id="id"
         v-model="probe"
-        class="input"
+        class="ui-input"
         type="text"
         spellcheck="false"
         autocomplete="off"
         @keydown.enter.prevent="check"
       >
-    </label>
-    <div class="cv-actions">
-      <button
-        class="button-ghost"
-        type="button"
-        @click="check"
-      >
+    </UiField>
+    <ActionBar>
+      <UiButton @click="check">
         Sprawdź
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="info"
-      class="cv-message cv-ok"
-      role="status"
+      tone="ok"
     >
       {{ info }}
-    </p>
+    </ToolBanner>
   </div>
 </template>
 

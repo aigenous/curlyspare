@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import ClientOnly from '../../components/ClientOnly.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { explainCron } from '../../lib/misc/cron'
 
 const expression = ref('*/15 9-17 * * 1-5')
@@ -9,26 +11,29 @@ const result = computed(() => explainCron(expression.value))
 
 <template>
   <div class="stack">
-    <label>
-      Wyrażenie cron
+    <UiField
+      v-slot="{ id }"
+      label="Wyrażenie cron"
+    >
       <input
+        :id="id"
         v-model="expression"
-        class="input mono"
+        class="ui-input mono"
         spellcheck="false"
         placeholder="*/15 9-17 * * 1-5"
       >
-    </label>
+    </UiField>
     <p class="hint">
       Pięć pól, czas Europe/Warsaw. Gdy podane są i dzień miesiąca, i dzień tygodnia, wystarczy jedno z nich.
     </p>
     <ClientOnly>
-      <p
+      <ToolBanner
         v-if="!result.ok"
         class="message-error"
-        role="alert"
+        tone="error"
       >
         {{ result.error }}
-      </p>
+      </ToolBanner>
       <template v-else>
         <p>{{ result.summary }}</p>
         <ol class="match-list">

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { hmacText, isHmacAlgorithm, type HmacAlgorithm } from '../../../lib/converters/hmac'
 
 const algorithm = ref<HmacAlgorithm>('SHA-256')
@@ -34,10 +38,13 @@ async function run(): Promise<void> {
     <p class="hint">
       HMAC liczy się lokalnie w przeglądarce. Klucz i wiadomość nie są wysyłane ani zapisywane.
     </p>
-    <label>
-      Algorytm
+    <UiField
+      v-slot="{ id }"
+      label="Algorytm"
+    >
       <select
-        class="input"
+        :id="id"
+        class="ui-select"
         :value="algorithm"
         @change="onAlgorithm"
       >
@@ -48,63 +55,80 @@ async function run(): Promise<void> {
           SHA-512
         </option>
       </select>
-    </label>
-    <label>
-      Klucz
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Klucz"
+    >
       <textarea
+        :id="id"
         v-model="key"
-        class="input mono"
+        class="ui-textarea mono"
         rows="3"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <label>
-      Wiadomość
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Wiadomość"
+    >
       <textarea
+        :id="id"
         v-model="message"
-        class="input mono"
+        class="ui-textarea mono"
         rows="6"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Policz HMAC
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Policz HMAC
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Szesnastkowo
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Szesnastkowo"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="4"
         readonly
         spellcheck="false"
         :value="hex"
       />
-    </label>
-    <CopyButton :text="hex" />
-    <label>
-      Base64
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="hex" />
+    </ActionBar>
+    <UiField
+      v-slot="{ id }"
+      label="Base64"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="3"
         readonly
         spellcheck="false"
         :value="encoded"
       />
-    </label>
-    <CopyButton :text="encoded" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="encoded" />
+    </ActionBar>
   </div>
 </template>

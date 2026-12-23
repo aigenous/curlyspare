@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import {
   escapeUnicode,
   formatCodePoints,
@@ -41,20 +45,26 @@ function unescape(): void {
 
 <template>
   <div class="stack">
-    <label>
-      Tekst
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="6"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <label>
-      Zapis ucieczki
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Zapis ucieczki"
+    >
       <select
-        class="input"
+        :id="id"
+        class="ui-select"
         :value="style"
         @change="onStyle"
       >
@@ -65,59 +75,67 @@ function unescape(): void {
           \u{punkt kodowy}
         </option>
       </select>
-    </label>
-    <div class="row">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="escape"
       >
         Ucieknij
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="unescape"
-      >
+      </UiButton>
+      <UiButton @click="unescape">
         Odczytaj
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="5"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
-    <label>
-      Punkty kodowe (U+, liczba, bajty UTF-8, znak)
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
+    <UiField
+      v-slot="{ id }"
+      label="Punkty kodowe (U+, liczba, bajty UTF-8, znak)"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="6"
         readonly
         spellcheck="false"
         :value="points"
       />
-    </label>
-    <label>
-      Cały tekst jako bajty UTF-8
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Cały tekst jako bajty UTF-8"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         readonly
         spellcheck="false"
         :value="utf8"
       >
-    </label>
-    <CopyButton :text="utf8" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="utf8" />
+    </ActionBar>
   </div>
 </template>

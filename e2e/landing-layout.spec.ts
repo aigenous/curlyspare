@@ -38,9 +38,9 @@ test('landing shows the product pitch, pillars and a live preview', async ({ pag
   await saveShot(page, 'landing-390')
 
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.getByRole('tab', { name: 'QR' }).click()
+  await page.getByRole('button', { name: 'QR' }).click()
   await expect(page.getByRole('img', { name: 'Wygenerowany kod QR' })).toBeVisible()
-  await page.getByRole('tab', { name: 'UUID' }).click()
+  await page.getByRole('button', { name: 'UUID' }).click()
   await page.getByRole('button', { name: 'Losuj UUID' }).click()
   await expect(page.getByRole('link', { name: 'Otwórz generator UUID' })).toBeVisible()
 })

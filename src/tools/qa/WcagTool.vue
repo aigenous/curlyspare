@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
 import { evaluateContrast, suggestPassingShades } from '../../lib/qa/wcag'
 
 const foreground = ref('#64748B')
@@ -30,7 +33,7 @@ function applySuggestion(target: 'foreground' | 'background', hex: string) {
         Kolor tekstu
         <input
           v-model="foreground"
-          class="input mono"
+          class="ui-input mono"
           type="text"
         >
         <input
@@ -43,7 +46,7 @@ function applySuggestion(target: 'foreground' | 'background', hex: string) {
         Kolor tła
         <input
           v-model="background"
-          class="input mono"
+          class="ui-input mono"
           type="text"
         >
         <input
@@ -52,21 +55,16 @@ function applySuggestion(target: 'foreground' | 'background', hex: string) {
           aria-label="Próbnik koloru tła"
         >
       </label>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="swap"
-      >
+      <UiButton @click="swap">
         Zamień kolory
-      </button>
+      </UiButton>
     </div>
-    <p
+    <ToolBanner
       v-if="!report"
-      class="message-error"
-      role="alert"
+      tone="error"
     >
       Podaj dwa kolory HEX, na przykład #0F172A i #FFFFFF.
-    </p>
+    </ToolBanner>
     <template v-else>
       <div class="qa-kpis">
         <div class="qa-kpi">
@@ -78,10 +76,10 @@ function applySuggestion(target: 'foreground' | 'background', hex: string) {
         class="qa-preview-card"
         :style="{ color: report.foreground, background: report.background }"
       >
-        <p style="font-size: 1rem">
+        <p class="qa-preview-text">
           Zwykły tekst — zażółć gęślą jaźń.
         </p>
-        <p style="font-size: 1.5rem; font-weight: 700">
+        <p class="qa-preview-large">
           Duży tekst — CurlySpare
         </p>
         <button
@@ -108,17 +106,15 @@ function applySuggestion(target: 'foreground' | 'background', hex: string) {
         <h2 class="h3">
           Najbliższe odcienie spełniające AA dla zwykłego tekstu
         </h2>
-        <div class="row">
-          <button
+        <ActionBar>
+          <UiButton
             v-for="suggestion in suggestions"
             :key="suggestion.hex + suggestion.target"
-            class="button-ghost"
-            type="button"
             @click="applySuggestion(suggestion.target, suggestion.hex)"
           >
             {{ suggestion.label }} · {{ suggestion.ratio.toFixed(2) }}:1
-          </button>
-        </div>
+          </UiButton>
+        </ActionBar>
       </div>
     </template>
   </div>

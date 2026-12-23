@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
 import { bumpSemVer, compareSemVerStrings, parseSemVer, satisfiesSemVer, type BumpKind } from '../../lib/dev/semver'
 
 const version = ref('1.2.3')
@@ -28,61 +31,47 @@ function compareLabel(value: number): string {
       Wersja
       <input
         v-model="version"
-        class="input"
+        class="ui-input"
         type="text"
         autocomplete="off"
         spellcheck="false"
       >
     </label>
-    <p
+    <ToolBanner
       v-if="!parsed.ok"
-      class="dev-message dev-error"
-      role="alert"
+      tone="error"
     >
       {{ parsed.error }}
-    </p>
-    <p
+    </ToolBanner>
+    <ToolBanner
       v-else
-      class="dev-message dev-ok"
+      tone="ok"
     >
       Poprawny SemVer: {{ parsed.value.major }}.{{ parsed.value.minor }}.{{ parsed.value.patch }}
-    </p>
-    <div class="dev-actions">
-      <button
-        class="button"
-        type="button"
+    </ToolBanner>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="bump('major')"
       >
         major
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="bump('minor')"
-      >
+      </UiButton>
+      <UiButton @click="bump('minor')">
         minor
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="bump('patch')"
-      >
+      </UiButton>
+      <UiButton @click="bump('patch')">
         patch
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="bump('prerelease')"
-      >
+      </UiButton>
+      <UiButton @click="bump('prerelease')">
         prerelease
-      </button>
-    </div>
+      </UiButton>
+    </ActionBar>
     <div class="dev-split">
       <label class="dev-field">
         Porównaj z
         <input
           v-model="other"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -91,7 +80,7 @@ function compareLabel(value: number): string {
         Zakres
         <input
           v-model="range"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -100,21 +89,21 @@ function compareLabel(value: number): string {
     <p v-if="compared.ok">
       {{ compareLabel(compared.value) }}
     </p>
-    <p
+    <ToolBanner
       v-else
-      class="dev-message dev-error"
+      tone="error"
     >
       {{ compared.error }}
-    </p>
+    </ToolBanner>
     <p v-if="matched.ok">
       {{ matched.value ? 'Wersja spełnia zakres.' : 'Wersja nie spełnia zakresu.' }}
     </p>
-    <p
+    <ToolBanner
       v-else
-      class="dev-message dev-error"
+      tone="error"
     >
       {{ matched.error }}
-    </p>
+    </ToolBanner>
   </div>
 </template>
 

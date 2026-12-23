@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { validateEmail } from '../../lib/misc/email'
 import { takePaste } from '../../lib/paste-handoff'
 
@@ -14,23 +16,26 @@ onMounted(() => {
 
 <template>
   <div class="stack">
-    <label>
-      Adres e-mail
+    <UiField
+      v-slot="{ id }"
+      label="Adres e-mail"
+    >
       <input
+        :id="id"
         v-model="value"
-        class="input"
+        class="ui-input"
         type="email"
         autocomplete="off"
         spellcheck="false"
       >
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="value"
-      :class="result.valid ? 'muted' : 'message-error'"
-      role="status"
+      :class="result.valid ? undefined : 'message-error'"
+      :tone="result.valid ? 'ok' : 'error'"
     >
       {{ result.reason }}
-    </p>
+    </ToolBanner>
     <dl
       v-if="result.valid"
       class="stats"

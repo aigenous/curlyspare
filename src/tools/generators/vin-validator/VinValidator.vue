@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { validateVin } from '../../../lib/generators'
 import CheckResult from '../CheckResult.vue'
 import { validationMessage } from '../messages'
@@ -24,24 +27,28 @@ function check() {
       Sprawdza format VIN (ISO 3779). Cyfrę kontrolną sprawdza tylko dla numerów z rynku północnoamerykańskiego.
       Litery I, O i Q są niedozwolone.
     </p>
-    <label>
-      VIN
+    <UiField
+      v-slot="{ id }"
+      label="VIN"
+    >
       <input
+        :id="id"
         v-model="probe"
-        class="input mono"
+        class="ui-input mono"
         type="text"
         autocomplete="off"
         spellcheck="false"
         maxlength="24"
       >
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="check"
-    >
-      Sprawdź
-    </button>
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="check"
+      >
+        Sprawdź
+      </UiButton>
+    </ActionBar>
     <CheckResult
       :message="verdict"
       :error="verdictError"

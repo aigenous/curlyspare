@@ -32,62 +32,62 @@ const output = computed(() => exportSecurityHeaders(options, format.value))
     <div class="dev-grid">
       <label class="dev-field">default-src <input
         v-model="options.csp.defaultSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">script-src <input
         v-model="options.csp.scriptSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">style-src <input
         v-model="options.csp.styleSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">img-src <input
         v-model="options.csp.imgSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">font-src <input
         v-model="options.csp.fontSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">connect-src <input
         v-model="options.csp.connectSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">frame-src <input
         v-model="options.csp.frameSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">object-src <input
         v-model="options.csp.objectSrc"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">base-uri <input
         v-model="options.csp.baseUri"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">form-action <input
         v-model="options.csp.formAction"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">frame-ancestors <input
         v-model="options.csp.frameAncestors"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
     </div>
     <div class="dev-options">
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.hsts"
         type="checkbox"
       > HSTS</label>
@@ -95,16 +95,16 @@ const output = computed(() => exportSecurityHeaders(options, format.value))
         max-age
         <input
           v-model.number="options.hstsMaxAge"
-          class="input dev-narrow"
+          class="ui-input dev-narrow"
           type="number"
           min="0"
         >
       </label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.hstsIncludeSubDomains"
         type="checkbox"
       > includeSubDomains</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.hstsPreload"
         type="checkbox"
       > preload</label>
@@ -114,7 +114,7 @@ const output = computed(() => exportSecurityHeaders(options, format.value))
         X-Frame-Options
         <select
           v-model="options.frameOptions"
-          class="input"
+          class="ui-select"
         >
           <option value="DENY">DENY</option>
           <option value="SAMEORIGIN">SAMEORIGIN</option>
@@ -125,7 +125,7 @@ const output = computed(() => exportSecurityHeaders(options, format.value))
         Referrer-Policy
         <select
           v-model="options.referrerPolicy"
-          class="input"
+          class="ui-select"
         >
           <option value="no-referrer">no-referrer</option>
           <option value="strict-origin-when-cross-origin">strict-origin-when-cross-origin</option>
@@ -138,7 +138,7 @@ const output = computed(() => exportSecurityHeaders(options, format.value))
       Permissions-Policy
       <input
         v-model="options.permissionsPolicy"
-        class="input"
+        class="ui-input"
         type="text"
       >
     </label>
@@ -146,7 +146,7 @@ const output = computed(() => exportSecurityHeaders(options, format.value))
       Format eksportu
       <select
         v-model="format"
-        class="input dev-narrow"
+        class="ui-select dev-narrow"
       >
         <option value="vercel">
           vercel.json

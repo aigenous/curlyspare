@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import ActionBar from '../components/ui/ActionBar.vue'
+import UiButton from '../components/ui/UiButton.vue'
 import { usePageMeta } from '../composables/usePageMeta'
 import { usePalette } from '../composables/usePalette'
 import { brand } from '../brand'
@@ -40,9 +41,8 @@ usePageMeta({
     <p class="lead">
       {{ t('notFoundBody') }}
     </p>
-    <button
+    <UiButton
       class="search-trigger search-trigger--lg"
-      type="button"
       aria-keyshortcuts="Control+K Meta+K"
       @click="palette.show()"
     >
@@ -63,14 +63,15 @@ usePageMeta({
         class="kbd"
         aria-hidden="true"
       >Ctrl/⌘ K</kbd>
-    </button>
-    <div class="row">
-      <RouterLink
-        class="btn btn--primary"
+    </UiButton>
+    <ActionBar>
+      <UiButton
+        as="RouterLink"
+        variant="primary"
         to="/narzedzia"
       >
         Otwórz spis narzędzi
-      </RouterLink>
-    </div>
+      </UiButton>
+    </ActionBar>
   </div>
 </template>

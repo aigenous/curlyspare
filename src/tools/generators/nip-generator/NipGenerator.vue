@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import {
   generateInvalidNips,
   generateNips,
@@ -14,7 +18,7 @@ import CheckResult from '../CheckResult.vue'
 import BulkCount from '../BulkCount.vue'
 import BulkExportBar from '../BulkExportBar.vue'
 import BulkValidatePanel from '../BulkValidatePanel.vue'
-import { BULK_COUNT_RANGE_ERROR, BULK_PREVIEW_LIMIT, readBulkCount, validationMessage } from '../messages'
+import { BULK_COUNT_RANGE_ERROR, readBulkCount, validationMessage } from '../messages'
 import { GENERATED_NUMBER_LABEL, VALID_NUMBER_LABEL } from '../verdicts'
 
 const count = ref(1)
@@ -50,7 +54,7 @@ function generate() {
     ? generateInvalidNips(parsedCount, invalidKind.value)
     : generateNips(parsedCount)
   rows.value = values.map(present)
-  generated.value = rows.value.slice(0, BULK_PREVIEW_LIMIT).join('\n')
+  generated.value = rows.value.join('\n')
 }
 
 function check() {
@@ -70,27 +74,31 @@ function check() {
   <div class="stack">
     <section class="stack">
       <h2>Generowanie</h2>
-      <div class="row">
+      <div class="form-grid">
         <BulkCount v-model="count" />
-        <label>
+        <label class="ui-check">
           <input
             v-model="grouped"
             type="checkbox"
           >
           Z myślnikami
         </label>
-        <label>
+        <label class="ui-check">
           <input
             v-model="invalidMode"
             type="checkbox"
           >
           Tryb niepoprawnych danych testowych (QA)
         </label>
-        <label v-if="invalidMode">
-          Rodzaj błędu
+        <UiField
+          v-if="invalidMode"
+          v-slot="{ id }"
+          label="Rodzaj błędu"
+        >
           <select
+            :id="id"
             v-model="invalidKind"
-            class="input"
+            class="ui-select"
           >
             <option value="checksum">
               Zła suma kontrolna
@@ -99,55 +107,50 @@ function check() {
               Zła długość
             </option>
           </select>
-        </label>
-        <p
-          v-if="invalidMode"
-          class="invalid-banner"
-        >
-          {{ INVALID_FIXTURE_LABEL }}
-        </p>
+        </UiField>
       </div>
-      <button
-        class="button"
-        type="button"
-        @click="generate"
+      <ToolBanner
+        v-if="invalidMode"
+        tone="warn"
       >
-        Generuj
-      </button>
-      <p
+        {{ INVALID_FIXTURE_LABEL }}
+      </ToolBanner>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="generate"
+        >
+          Generuj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
         v-if="error"
-        class="message-error"
-        role="alert"
+        tone="error"
       >
         {{ error }}
-      </p>
+      </ToolBanner>
       <p
         v-if="generated"
         class="muted"
       >
         {{ invalidMode ? INVALID_FIXTURE_LABEL : GENERATED_NUMBER_LABEL }}
       </p>
-      <p
-        v-if="rows.length > BULK_PREVIEW_LIMIT"
-        class="muted"
+      <UiField
+        v-if="generated"
+        v-slot="{ id }"
+        label="Wynik"
       >
-        Podgląd pokazuje {{ BULK_PREVIEW_LIMIT }} z {{ rows.length }} rekordów.
-      </p>
-      <label v-if="generated">
-        Wynik
         <textarea
-          class="input mono"
+          :id="id"
+          class="ui-textarea mono"
           rows="6"
           readonly
           :value="generated"
         />
-      </label>
-      <div
-        v-if="generated"
-        class="row"
-      >
+      </UiField>
+      <ActionBar v-if="generated">
         <CopyButton :text="rows.join('\n')" />
-      </div>
+      </ActionBar>
       <BulkExportBar
         :records="exportList"
         filename-stem="nip"
@@ -159,24 +162,28 @@ function check() {
         kind="nip"
         field-label="NIP"
       >
-        <label>
-          Numer NIP
+        <UiField
+          v-slot="{ id }"
+          label="Numer NIP"
+        >
           <input
+            :id="id"
             v-model="probe"
-            class="input mono"
+            class="ui-input mono"
             type="text"
             inputmode="numeric"
             autocomplete="off"
             spellcheck="false"
           >
-        </label>
-        <button
-          class="button"
-          type="button"
-          @click="check"
-        >
-          Sprawdź
-        </button>
+        </UiField>
+        <ActionBar>
+          <UiButton
+            variant="primary"
+            @click="check"
+          >
+            Sprawdź
+          </UiButton>
+        </ActionBar>
         <CheckResult
           :message="verdict"
           :error="verdictError"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { formatHtml } from '../../../lib/misc/html-format'
 import { takePaste } from '../../../lib/paste-handoff'
 
@@ -14,30 +16,36 @@ onMounted(() => {
 
 <template>
   <div class="stack">
-    <label>
-      HTML
+    <UiField
+      v-slot="{ id }"
+      label="HTML"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
       />
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="!result.ok"
-      class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
-    <label v-else>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-else
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="10"
         readonly
         :value="result.html"
       />
-    </label>
+    </UiField>
   </div>
 </template>

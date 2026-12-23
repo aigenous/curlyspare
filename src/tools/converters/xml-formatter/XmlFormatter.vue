@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { formatXml, minifyXml, validateXml } from '../../../lib/converters/xml'
 
 const source = ref('')
@@ -28,61 +32,60 @@ function show(result: { ok: true; value: string } | { ok: false; error: string }
 
 <template>
   <div class="stack">
-    <label>
-      Dokument XML
+    <UiField
+      v-slot="{ id }"
+      label="Dokument XML"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="10"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <div class="row">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="show(formatXml(source))"
       >
         Formatuj
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="show(minifyXml(source))"
-      >
+      </UiButton>
+      <UiButton @click="show(minifyXml(source))">
         Minimalizuj
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="show(validateXml(source), true)"
-      >
+      </UiButton>
+      <UiButton @click="show(validateXml(source), true)">
         Sprawdź
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <p
+    </ToolBanner>
+    <ToolBanner
       v-if="status"
-      class="hint"
+      tone="ok"
     >
       {{ status }}
-    </p>
-    <label>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="10"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

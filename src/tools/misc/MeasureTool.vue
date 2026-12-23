@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { convertMeasure, measureUnits } from '../../lib/misc/measure'
 
 const amount = ref('1')
@@ -11,19 +13,25 @@ const result = computed(() => convertMeasure(amount.value, from.value, to.value)
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Wartość
+      <UiField
+        v-slot="{ id }"
+        label="Wartość"
+      >
         <input
+          :id="id"
           v-model="amount"
-          class="input mono"
+          class="ui-input mono"
           inputmode="decimal"
         >
-      </label>
-      <label>
-        Z
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Z"
+      >
         <select
+          :id="id"
           v-model="from"
-          class="input"
+          class="ui-select"
         >
           <option
             v-for="unit in measureUnits"
@@ -33,12 +41,15 @@ const result = computed(() => convertMeasure(amount.value, from.value, to.value)
             {{ unit.label }} ({{ unit.id }})
           </option>
         </select>
-      </label>
-      <label>
-        Na
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Na"
+      >
         <select
+          :id="id"
           v-model="to"
-          class="input"
+          class="ui-select"
         >
           <option
             v-for="unit in measureUnits"
@@ -48,15 +59,15 @@ const result = computed(() => convertMeasure(amount.value, from.value, to.value)
             {{ unit.label }} ({{ unit.id }})
           </option>
         </select>
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <p
       v-else
       class="mono"

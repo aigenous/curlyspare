@@ -52,7 +52,7 @@ function termKey(calc: PeselPreviewCalc, index: number): string {
       >Numer PESEL</label>
       <input
         id="demo-pesel"
-        class="input input--mono"
+        class="ui-input mono"
         :value="value"
         inputmode="numeric"
         autocomplete="off"

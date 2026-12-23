@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
 import LiniaIcon from '../../../components/LiniaIcon.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { PESEL_WEIGHTS, parsePesel, validatePesel } from '../../../lib/generators/pesel'
 import { takePaste } from '../../../lib/paste-handoff'
 import BulkValidatePanel from '../BulkValidatePanel.vue'
@@ -85,27 +88,34 @@ onMounted(() => {
       field-label="PESEL"
     >
       <section class="linia-card validator-input">
-        <label class="field-label">Numer PESEL</label>
-        <div class="validator-bar">
-          <div class="validator-field">
-            <input
-              v-model="probe"
-              aria-label="Numer PESEL"
-              inputmode="numeric"
-              autocomplete="off"
-              spellcheck="false"
-              maxlength="11"
-            >
-            <span class="validator-count">{{ digits.length }}/11</span>
+        <UiField
+          v-slot="{ id }"
+          label="Numer PESEL"
+        >
+          <div class="validator-bar">
+            <div class="validator-field">
+              <input
+                :id="id"
+                v-model="probe"
+                class="ui-input"
+                aria-label="Numer PESEL"
+                inputmode="numeric"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="11"
+              >
+              <span class="validator-count">{{ digits.length }}/11</span>
+            </div>
+            <ActionBar>
+              <UiButton
+                variant="primary"
+                @click="measure"
+              >
+                Sprawdź
+              </UiButton>
+            </ActionBar>
           </div>
-          <button
-            class="btn-linia-primary"
-            type="button"
-            @click="measure"
-          >
-            Sprawdź
-          </button>
-        </div>
+        </UiField>
       </section>
     </BulkValidatePanel>
 
@@ -114,26 +124,26 @@ onMounted(() => {
       class="validator-split"
     >
       <section class="linia-card validator-result">
-        <div
+        <ToolBanner
           v-if="validation.valid"
-          class="result-ok"
+          tone="ok"
         >
           <strong>
             <LiniaIcon name="ccheckActive" />
             PESEL poprawny
           </strong>
           <span>Sprawdzono lokalnie · {{ elapsed }} ms</span>
-        </div>
-        <div
+        </ToolBanner>
+        <ToolBanner
           v-else-if="digits.length === 11"
-          class="result-bad"
+          tone="error"
         >
           <strong>PESEL niepoprawny</strong>
           <span v-if="parsed.expected !== undefined && parsed.checksumOk === false">
             Niepoprawna cyfra kontrolna: wpisano {{ digits[10] }}, oczekiwano {{ parsed.expected }}.
           </span>
           <span v-else>Sprawdź format, datę urodzenia i cyfrę kontrolną.</span>
-        </div>
+        </ToolBanner>
         <p
           v-else
           class="hint"
@@ -160,10 +170,7 @@ onMounted(() => {
           </div>
         </template>
 
-        <h2
-          class="h3"
-          style="margin-top: 16px"
-        >
+        <h2 class="h3 calc-heading">
           Wyliczenie cyfry kontrolnej
         </h2>
         <div class="table-scroll">
@@ -219,58 +226,24 @@ onMounted(() => {
             <LiniaIcon name="close" />
             Przykład błędu
           </strong>
-          <p
-            class="mono"
-            style="margin: 10px 0; color: var(--color-text); font-family: var(--font-mono)"
-          >
+          <p class="mono example-pesel">
             44051401358
           </p>
           <p>Niepoprawna cyfra kontrolna: wpisano 8, oczekiwano 9. Sprawdź, czy nie zamieniono cyfr miejscami.</p>
-        </section>
-        <section
-          class="linia-card"
-          style="margin-top: 16px"
-        >
-          <h2
-            class="h3"
-            style="padding: 14px 16px 0"
-          >
-            Powiązane narzędzia
-          </h2>
-          <div class="related-list">
-            <RouterLink
-              class="related-row"
-              to="/generator-pesel"
-            >
-              <span>
-                <strong>Generator PESEL</strong>
-                <span>Dane testowe z cyfrą kontrolną</span>
-              </span>
-              <LiniaIcon name="chevR" />
-            </RouterLink>
-            <RouterLink
-              class="related-row"
-              to="/generator-nip"
-            >
-              <span>
-                <strong>Walidator NIP</strong>
-                <span>Suma kontrolna NIP</span>
-              </span>
-              <LiniaIcon name="chevR" />
-            </RouterLink>
-            <RouterLink
-              class="related-row"
-              to="/walidator-iban"
-            >
-              <span>
-                <strong>Walidator IBAN</strong>
-                <span>Rachunki PL i UE</span>
-              </span>
-              <LiniaIcon name="chevR" />
-            </RouterLink>
-          </div>
         </section>
       </aside>
     </div>
   </div>
 </template>
+
+<style scoped>
+.calc-heading {
+  margin-top: 16px;
+}
+
+.example-pesel {
+  margin: 10px 0;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+}
+</style>

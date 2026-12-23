@@ -14,7 +14,7 @@ withDefaults(
 <template>
   <div
     class="tool-banner"
-    :class="`tool-banner--${tone}`"
+    :class="[`tool-banner--${tone}`, { 'message-error': tone === 'error' }]"
     :role="tone === 'error' ? 'alert' : 'status'"
   >
     <div>

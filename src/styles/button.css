@@ -1,11 +1,6 @@
-/* Shared button metrics for UiButton and the legacy .button / .btn-linia bridge. */
+/* Shared button metrics for UiButton. */
 
-.ui-btn,
-.button,
-.button-ghost,
-.btn-linia,
-.btn-linia-primary,
-.btn-linia-ghost {
+.ui-btn {
   --_btn-h: 40px;
   --_btn-px: 14px;
   --_btn-gap: 8px;
@@ -25,9 +20,6 @@
   text-decoration: none;
   cursor: pointer;
   box-sizing: border-box;
-}
-
-.ui-btn {
   position: relative;
   background: var(--color-surface);
   color: var(--color-text);
@@ -39,46 +31,31 @@
   background: var(--color-surface-2);
 }
 
-.ui-btn--primary,
-.button,
-.btn-linia-primary {
+.ui-btn--primary {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
 
-.ui-btn--primary:hover:not(:disabled):not([aria-disabled='true']),
-.button:hover,
-.btn-linia-primary:hover {
+.ui-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
   color: var(--color-on-primary);
 }
 
-.ui-btn--secondary,
-.button-ghost,
-.btn-linia {
+.ui-btn--secondary {
   background: var(--color-surface);
   border-color: var(--color-control-border);
   color: var(--color-text);
 }
 
-.button-ghost:hover,
-.btn-linia:hover {
-  border-color: var(--color-control-border-hover);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-.ui-btn--ghost,
-.btn-linia-ghost {
+.ui-btn--ghost {
   background: transparent;
   border-color: transparent;
   color: var(--color-text);
 }
 
-.ui-btn--ghost:hover:not(:disabled):not([aria-disabled='true']),
-.btn-linia-ghost:hover {
+.ui-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--color-surface-2);
   border-color: transparent;
 }
@@ -117,11 +94,6 @@
 }
 
 .ui-btn:focus-visible,
-.button:focus-visible,
-.button-ghost:focus-visible,
-.btn-linia:focus-visible,
-.btn-linia-primary:focus-visible,
-.btn-linia-ghost:focus-visible,
 .icon-btn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -205,12 +177,7 @@
 }
 
 @media (max-width: 767px) {
-  .ui-btn,
-  .button,
-  .button-ghost,
-  .btn-linia,
-  .btn-linia-primary,
-  .btn-linia-ghost {
+  .ui-btn {
     --_btn-h: 44px;
     --_btn-fs: 16px;
   }
@@ -236,9 +203,7 @@
     align-items: stretch;
   }
 
-  .action-bar--stack-mobile .ui-btn,
-  .action-bar--stack-mobile .button,
-  .action-bar--stack-mobile .button-ghost {
+  .action-bar--stack-mobile .ui-btn {
     width: 100%;
   }
 }

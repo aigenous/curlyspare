@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import {
   calculateVat,
   isVatBasis,
@@ -34,19 +36,25 @@ function onBasis(event: Event) {
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Kwota
+      <UiField
+        v-slot="{ id }"
+        label="Kwota"
+      >
         <input
+          :id="id"
           v-model="input"
-          class="input mono"
+          class="ui-input mono"
           inputmode="decimal"
           spellcheck="false"
         >
-      </label>
-      <label>
-        Stawka
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Stawka"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="rate"
           @change="onRate"
         >
@@ -58,11 +66,14 @@ function onBasis(event: Event) {
             {{ item }}%
           </option>
         </select>
-      </label>
-      <label>
-        Podana kwota to
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Podana kwota to"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="basis"
           @change="onBasis"
         >
@@ -74,15 +85,15 @@ function onBasis(event: Event) {
             {{ basisLabel[item] }}
           </option>
         </select>
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <dl
       v-else
       class="stats"

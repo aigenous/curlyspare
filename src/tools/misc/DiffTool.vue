@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import UiField from '../../components/ui/UiField.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { diffModes, diffText, isDiffMode, type DiffMode } from '../../lib/misc/diff'
 
 const before = ref('ala\nma\nkota')
@@ -12,8 +14,12 @@ const modeLabel: Record<DiffMode, string> = {
   word: 'Słowa',
 }
 
-function onMode(event: Event) {
-  const value = (event.target as HTMLSelectElement).value
+const modeOptions = diffModes.map((item) => ({
+  value: item,
+  label: modeLabel[item],
+}))
+
+function onMode(value: string) {
   if (isDiffMode(value)) mode.value = value
 }
 </script>
@@ -21,41 +27,40 @@ function onMode(event: Event) {
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Było
-        <textarea
-          v-model="before"
-          class="input"
-          rows="8"
-          spellcheck="false"
-        />
-      </label>
-      <label>
-        Jest
-        <textarea
-          v-model="after"
-          class="input"
-          rows="8"
-          spellcheck="false"
-        />
-      </label>
-    </div>
-    <label>
-      Tryb
-      <select
-        class="input"
-        :value="mode"
-        @change="onMode"
+      <UiField
+        v-slot="{ id }"
+        label="Było"
       >
-        <option
-          v-for="item in diffModes"
-          :key="item"
-          :value="item"
-        >
-          {{ modeLabel[item] }}
-        </option>
-      </select>
-    </label>
+        <textarea
+          :id="id"
+          v-model="before"
+          class="ui-textarea"
+          rows="8"
+          spellcheck="false"
+        />
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Jest"
+      >
+        <textarea
+          :id="id"
+          v-model="after"
+          class="ui-textarea"
+          rows="8"
+          spellcheck="false"
+        />
+      </UiField>
+    </div>
+    <p class="hint">
+      Tryb
+    </p>
+    <UiSegmented
+      :model-value="mode"
+      :options="modeOptions"
+      label="Tryb"
+      @update:model-value="onMode"
+    />
     <div
       class="preview"
       aria-live="polite"

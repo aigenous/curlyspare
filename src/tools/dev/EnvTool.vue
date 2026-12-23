@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
 import { diffEnv, envToExample, parseEnv } from '../../lib/dev/env'
 
 const source = ref('API_URL=https://example.com\nTOKEN=tajne\nTOKEN=duplikat\n')
@@ -20,7 +21,7 @@ const diff = computed(() => diffEnv(source.value, other.value))
         Plik .env
         <textarea
           v-model="source"
-          class="input dev-area"
+          class="ui-textarea dev-area"
           spellcheck="false"
         />
       </label>
@@ -28,7 +29,7 @@ const diff = computed(() => diffEnv(source.value, other.value))
         Drugi plik do porównania
         <textarea
           v-model="other"
-          class="input dev-area"
+          class="ui-textarea dev-area"
           spellcheck="false"
         />
       </label>
@@ -36,20 +37,19 @@ const diff = computed(() => diffEnv(source.value, other.value))
     <label class="dev-field">
       .env.example
       <textarea
-        class="input dev-area dev-output"
+        class="ui-textarea dev-area dev-output"
         readonly
         spellcheck="false"
         :value="example.ok ? example.value : ''"
       />
     </label>
     <CopyButton :text="example.ok ? example.value : ''" />
-    <p
+    <ToolBanner
       v-if="!example.ok"
-      class="dev-message dev-error"
-      role="alert"
+      tone="error"
     >
       {{ example.error }}
-    </p>
+    </ToolBanner>
     <h2>Problemy w pierwszym pliku</h2>
     <ul v-if="parsed.issues.length > 0">
       <li
@@ -59,12 +59,12 @@ const diff = computed(() => diffEnv(source.value, other.value))
         {{ issue.message }}
       </li>
     </ul>
-    <p
+    <ToolBanner
       v-else
-      class="dev-message dev-ok"
+      tone="ok"
     >
       Brak zduplikowanych kluczy i błędów formatu.
-    </p>
+    </ToolBanner>
     <h2>Porównanie kluczy</h2>
     <p>Wspólne: {{ diff.shared.join(', ') || 'brak' }}</p>
     <p>Brakuje w drugim pliku: {{ diff.missingInRight.join(', ') || 'brak' }}</p>

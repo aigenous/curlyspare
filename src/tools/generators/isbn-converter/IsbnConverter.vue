@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { validateIsbn } from '../../../lib/generators'
 import CheckResult from '../CheckResult.vue'
 import { validationMessage } from '../messages'
@@ -32,53 +35,63 @@ function check() {
 
 <template>
   <div class="stack">
-    <label>
-      ISBN
+    <UiField
+      v-slot="{ id }"
+      label="ISBN"
+    >
       <input
+        :id="id"
         v-model="probe"
-        class="input mono"
+        class="ui-input mono"
         type="text"
         autocomplete="off"
         spellcheck="false"
       >
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="check"
-    >
-      Sprawdź
-    </button>
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="check"
+      >
+        Sprawdź
+      </UiButton>
+    </ActionBar>
     <CheckResult
       :message="verdict"
       :error="verdictError"
       :detail="verdictDetail"
     />
-    <label v-if="isbn10">
-      ISBN-10
+    <UiField
+      v-if="isbn10"
+      v-slot="{ id }"
+      label="ISBN-10"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         type="text"
         readonly
         :value="isbn10"
       >
-    </label>
-    <CopyButton
-      v-if="isbn10"
-      :text="isbn10"
-    />
-    <label v-if="isbn13">
-      ISBN-13
+    </UiField>
+    <ActionBar v-if="isbn10">
+      <CopyButton :text="isbn10" />
+    </ActionBar>
+    <UiField
+      v-if="isbn13"
+      v-slot="{ id }"
+      label="ISBN-13"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         type="text"
         readonly
         :value="isbn13"
       >
-    </label>
-    <CopyButton
-      v-if="isbn13"
-      :text="isbn13"
-    />
+    </UiField>
+    <ActionBar v-if="isbn13">
+      <CopyButton :text="isbn13" />
+    </ActionBar>
   </div>
 </template>

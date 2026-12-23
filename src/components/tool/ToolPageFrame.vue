@@ -16,7 +16,7 @@ const props = defineProps<{
 
 const customPesel = computed(() => props.tool.slug === 'generator-pesel' || props.tool.slug === 'walidator-pesel')
 const structure = computed(() => (customPesel.value ? null : structureTableFor(props.tool.slug)))
-const related = computed(() => (customPesel.value ? [] : relatedInGroup(props.tool.slug, publicTools())))
+const related = computed(() => relatedInGroup(props.tool.slug, publicTools()))
 const testBadge = computed(() => props.tool.slug === 'generator-pesel' || Boolean(props.tool.disclaimer))
 </script>
 

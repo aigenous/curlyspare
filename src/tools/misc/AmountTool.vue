@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { amountToWords } from '../../lib/misc/amount'
 
 const input = ref('1234,56')
@@ -10,35 +13,43 @@ const words = computed(() => (result.value.ok ? result.value.words : ''))
 
 <template>
   <div class="stack">
-    <label>
-      Kwota PLN
+    <UiField
+      v-slot="{ id }"
+      label="Kwota PLN"
+    >
       <input
+        :id="id"
         v-model="input"
-        class="input mono"
+        class="ui-input mono"
         inputmode="decimal"
         spellcheck="false"
         placeholder="1234,56"
       >
-    </label>
+    </UiField>
     <p class="hint">
       Przecinek albo kropka z jedną albo dwiema cyframi rozdziela grosze. Kropki w grupach tysięcy są pomijane.
     </p>
-    <p
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
-    <label>
-      Słownie
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Słownie"
+    >
       <textarea
-        class="input"
+        :id="id"
+        class="ui-textarea"
         rows="4"
         readonly
         :value="words"
       />
-    </label>
-    <CopyButton :text="words" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="words" />
+    </ActionBar>
   </div>
 </template>

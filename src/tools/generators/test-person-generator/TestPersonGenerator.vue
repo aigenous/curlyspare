@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import {
   formatTestPersonCopyLine,
   generateTestPeople,
@@ -12,7 +16,7 @@ import {
 import BulkCount from '../BulkCount.vue'
 import BulkExportBar from '../BulkExportBar.vue'
 import { GENERATED_NUMBER_LABEL } from '../verdicts'
-import { BULK_COUNT_RANGE_ERROR, BULK_PREVIEW_LIMIT, peselSexLabel, readBulkCount } from '../messages'
+import { BULK_COUNT_RANGE_ERROR, peselSexLabel, readBulkCount } from '../messages'
 
 const birthDate = ref('')
 const sex = ref<'losowa' | PeselSex>('losowa')
@@ -20,7 +24,6 @@ const count = ref(1)
 const people = ref<TestPerson[]>([])
 const error = ref('')
 
-const preview = computed(() => people.value.slice(0, BULK_PREVIEW_LIMIT))
 const exportList = computed(() =>
   people.value.map((person) => ({
     imie: person.firstName,
@@ -72,7 +75,6 @@ function generate() {
 function line(person: TestPerson): string {
   return formatTestPersonCopyLine(person, peselSexLabel(person.sex))
 }
-
 </script>
 
 <template>
@@ -83,22 +85,28 @@ function line(person: TestPerson): string {
     </p>
     <section class="stack">
       <h2>Generowanie</h2>
-      <div class="row">
-        <label>
-          Data urodzenia
+      <div class="form-grid">
+        <UiField
+          v-slot="{ id }"
+          label="Data urodzenia"
+        >
           <input
+            :id="id"
             v-model="birthDate"
-            class="input"
+            class="ui-input"
             type="date"
             min="1800-01-01"
             max="2299-12-31"
           >
-        </label>
-        <label>
-          Płeć
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Płeć"
+        >
           <select
+            :id="id"
             v-model="sex"
-            class="input"
+            class="ui-select"
           >
             <option value="losowa">
               Losowa
@@ -110,50 +118,45 @@ function line(person: TestPerson): string {
               Mężczyzna
             </option>
           </select>
-        </label>
+        </UiField>
         <BulkCount v-model="count" />
       </div>
-      <button
-        class="button"
-        type="button"
-        @click="generate"
-      >
-        Generuj
-      </button>
-      <p
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="generate"
+        >
+          Generuj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
         v-if="error"
-        class="message-error"
-        role="alert"
+        tone="error"
       >
         {{ error }}
-      </p>
+      </ToolBanner>
       <p
         v-if="people.length > 0"
         class="muted"
       >
         {{ GENERATED_NUMBER_LABEL }}
       </p>
-      <p
-        v-if="people.length > preview.length"
-        class="muted"
+      <UiField
+        v-if="people.length > 0"
+        v-slot="{ id }"
+        label="Wynik"
       >
-        Podgląd pokazuje {{ preview.length }} z {{ people.length }} rekordów.
-      </p>
-      <label v-if="people.length > 0">
-        Wynik
         <textarea
-          class="input mono"
+          :id="id"
+          class="ui-textarea mono"
           rows="8"
           readonly
-          :value="preview.map(line).join('\n')"
+          :value="people.map(line).join('\n')"
         />
-      </label>
-      <div
-        v-if="people.length > 0"
-        class="row"
-      >
+      </UiField>
+      <ActionBar v-if="people.length > 0">
         <CopyButton :text="people.map(line).join('\n')" />
-      </div>
+      </ActionBar>
       <BulkExportBar
         :records="exportList"
         filename-stem="osoby-testowe"

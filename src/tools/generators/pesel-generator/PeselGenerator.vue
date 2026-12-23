@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import LiniaIcon from '../../../components/LiniaIcon.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import DataTable, { type DataTableColumn } from '../../../components/ui/DataTable.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiBadge from '../../../components/ui/UiBadge.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
+import UiSegmented from '../../../components/ui/UiSegmented.vue'
 import {
   formatPolishDate,
   generateInvalidPesels,
@@ -16,7 +22,7 @@ import {
 } from '../../../lib/generators'
 import BulkCount from '../BulkCount.vue'
 import BulkExportBar from '../BulkExportBar.vue'
-import { BULK_COUNT_RANGE_ERROR, BULK_PREVIEW_LIMIT, peselSexLabel, readBulkCount } from '../messages'
+import { BULK_COUNT_RANGE_ERROR, peselSexLabel, readBulkCount } from '../messages'
 
 interface GeneratedRow {
   pesel: string
@@ -35,7 +41,37 @@ const invalidKind = ref<InvalidFixtureKind>('checksum')
 const rows = ref<GeneratedRow[]>([])
 const error = ref('')
 
-const previewRows = computed(() => rows.value.slice(0, BULK_PREVIEW_LIMIT))
+const dateModeOptions = [
+  { value: 'range', label: 'Zakres dat' },
+  { value: 'exact', label: 'Konkretna data' },
+] as const
+
+const sexOptions = [
+  { value: 'kobieta', label: 'Kobieta' },
+  { value: 'mezczyzna', label: 'Mężczyzna' },
+  { value: 'losowo', label: 'Losowo' },
+] as const
+
+const columns: DataTableColumn[] = [
+  { key: 'index', label: '#', kind: 'numeric' },
+  { key: 'pesel', label: 'PESEL', kind: 'id' },
+  { key: 'birthDate', label: 'Data urodzenia' },
+  { key: 'sex', label: 'Płeć' },
+  { key: 'mark', label: 'Oznaczenie' },
+  { key: 'copy', label: 'Akcje', kind: 'action' },
+]
+
+const tableRows = computed(() =>
+  rows.value.map((row, index) => ({
+    index: index + 1,
+    pesel: row.pesel,
+    birthDate: row.birthDate,
+    sex: row.sex,
+    mark: 'TEST',
+    copy: row.pesel,
+  })),
+)
+
 const exportRecordsList = computed(() =>
   identifierRecords(
     'pesel',
@@ -135,31 +171,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
 <template>
   <div>
     <div class="pesel-layout">
-      <section class="linia-card pesel-options">
+      <section class="linia-card pesel-options stack">
         <h2>Opcje</h2>
         <p class="field-label">
           Data urodzenia
         </p>
-        <div class="segmented">
-          <button
-            type="button"
-            :aria-pressed="dateMode === 'range'"
-            @click="dateMode = 'range'"
-          >
-            Zakres dat
-          </button>
-          <button
-            type="button"
-            :aria-pressed="dateMode === 'exact'"
-            @click="dateMode = 'exact'"
-          >
-            Konkretna data
-          </button>
-        </div>
+        <UiSegmented
+          :model-value="dateMode"
+          :options="dateModeOptions"
+          label="Tryb daty urodzenia"
+          @update:model-value="dateMode = $event === 'exact' ? 'exact' : 'range'"
+        />
         <div
           v-if="dateMode === 'range'"
           class="date-grid"
-          style="margin-top: 12px"
         >
           <label>
             Od
@@ -167,6 +192,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
               <LiniaIcon name="calendar" />
               <input
                 v-model="fromDate"
+                class="ui-input"
                 aria-label="Od"
               >
             </span>
@@ -177,71 +203,49 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
               <LiniaIcon name="calendar" />
               <input
                 v-model="toDate"
+                class="ui-input"
                 aria-label="Do"
               >
             </span>
           </label>
         </div>
-        <label
-          v-else
-          style="display: block; margin-top: 12px"
-        >
+        <label v-else>
           Data
           <span class="date-field">
             <LiniaIcon name="calendar" />
             <input
               v-model="exactDate"
+              class="ui-input"
               aria-label="Data urodzenia"
             >
           </span>
         </label>
-        <p
-          class="field-label"
-          style="margin-top: 14px"
-        >
+        <p class="field-label">
           Płeć
         </p>
-        <div class="segmented">
-          <button
-            type="button"
-            :aria-pressed="sex === 'kobieta'"
-            @click="sex = 'kobieta'"
-          >
-            Kobieta
-          </button>
-          <button
-            type="button"
-            :aria-pressed="sex === 'mezczyzna'"
-            @click="sex = 'mezczyzna'"
-          >
-            Mężczyzna
-          </button>
-          <button
-            type="button"
-            :aria-pressed="sex === 'losowo'"
-            @click="sex = 'losowo'"
-          >
-            Losowo
-          </button>
-        </div>
-        <div style="margin-top: 14px">
-          <BulkCount v-model="count" />
-        </div>
-        <label style="display: block; margin-top: 14px">
+        <UiSegmented
+          :model-value="sex"
+          :options="sexOptions"
+          label="Płeć"
+          @update:model-value="sex = $event === 'kobieta' || $event === 'mezczyzna' ? $event : 'losowo'"
+        />
+        <BulkCount v-model="count" />
+        <label class="ui-check">
           <input
             v-model="invalidMode"
             type="checkbox"
           >
           Tryb niepoprawnych danych testowych (QA)
         </label>
-        <label
+        <UiField
           v-if="invalidMode"
-          style="display: block; margin-top: 8px"
+          v-slot="{ id }"
+          label="Rodzaj błędu"
         >
-          Rodzaj błędu
           <select
+            :id="id"
             v-model="invalidKind"
-            class="input"
+            class="ui-select"
           >
             <option value="checksum">
               Zła suma kontrolna
@@ -253,157 +257,81 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
               Nieistniejąca data
             </option>
           </select>
-        </label>
-        <p
+        </UiField>
+        <ToolBanner
           v-if="invalidMode"
-          class="invalid-banner"
+          tone="warn"
         >
           {{ INVALID_FIXTURE_LABEL }}
-        </p>
-        <button
-          class="btn-linia-primary generate-btn"
-          type="button"
+        </ToolBanner>
+        <UiButton
+          class="generate-btn"
+          variant="primary"
+          block
           @click="generate"
         >
           <LiniaIcon name="refresh" />
           Generuj
-        </button>
-        <p class="hint">
+        </UiButton>
+        <p class="hint hint--icon">
           Skrót: Ctrl + Enter
         </p>
-        <p
+        <ToolBanner
           v-if="error"
-          class="message-error"
-          role="alert"
+          tone="error"
         >
           {{ error }}
-        </p>
+        </ToolBanner>
       </section>
 
       <section class="linia-card pesel-results">
         <div class="results-head">
           <h2>Wyniki</h2>
-          <span class="badge-test">{{ resultLabel }}</span>
-          <div class="results-actions">
-            <button
-              class="btn-linia-primary"
-              type="button"
+          <UiBadge tone="info">
+            {{ resultLabel }}
+          </UiBadge>
+          <ActionBar
+            class="results-actions"
+            align="end"
+          >
+            <UiButton
+              variant="primary"
               @click="copyAll"
             >
               <LiniaIcon name="copy" />
               Kopiuj wszystkie
-            </button>
-          </div>
+            </UiButton>
+          </ActionBar>
         </div>
-        <div class="table-scroll">
-          <table class="pesel-table">
-            <thead>
-              <tr>
-                <th class="col-index">
-                  #
-                </th>
-                <th>
-                  PESEL
-                </th>
-                <th>
-                  <span class="wide-only">Data urodzenia</span>
-                  <span class="narrow-only">Data</span>
-                </th>
-                <th>
-                  Płeć
-                </th>
-                <th>
-                  <span class="wide-only">Oznaczenie</span>
-                  <span class="narrow-only">Test</span>
-                </th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(row, index) in previewRows"
-                :key="`${row.pesel}-${index}`"
-              >
-                <td class="col-index">
-                  {{ index + 1 }}
-                </td>
-                <td class="mono">
-                  {{ row.pesel }}
-                </td>
-                <td>
-                  {{ row.birthDate }}
-                </td>
-                <td>
-                  {{ row.sex }}
-                </td>
-                <td>
-                  <span class="badge-test">TEST</span>
-                </td>
-                <td>
-                  <button
-                    class="icon-btn"
-                    type="button"
-                    :aria-label="`Kopiuj ${row.pesel}`"
-                    @click="copyOne(row.pesel)"
-                  >
-                    <LiniaIcon name="copyRow" />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p
-          v-if="rows.length > previewRows.length"
-          class="hint"
+        <DataTable
+          :columns="columns"
+          :rows="tableRows"
+          caption="Wygenerowane numery PESEL"
+          :page-size="50"
         >
-          Podgląd pokazuje {{ previewRows.length }} z {{ rows.length }} rekordów. Eksport obejmuje całą paczkę.
-        </p>
+          <template #cell-mark>
+            <UiBadge>TEST</UiBadge>
+          </template>
+          <template #cell-copy="{ row }">
+            <UiButton
+              size="sm"
+              icon-only
+              :aria-label="`Kopiuj ${String(row.pesel)}`"
+              @click="copyOne(String(row.pesel))"
+            >
+              <LiniaIcon name="copyRow" />
+            </UiButton>
+          </template>
+        </DataTable>
         <BulkExportBar
           :records="exportRecordsList"
           filename-stem="pesel"
         />
-        <p class="hint">
+        <p class="hint hint--icon">
           <LiniaIcon name="info" />
           Eksport CSV/JSON/NDJSON/SQL dodaje pole dane_testowe: true do każdego rekordu.
         </p>
       </section>
     </div>
-
-    <section style="margin-top: 28px">
-      <h2 class="h3">
-        Powiązane narzędzia
-      </h2>
-      <div class="related-grid">
-        <RouterLink
-          class="linia-card related-card"
-          to="/generator-nip"
-        >
-          <strong>Walidator NIP</strong>
-          <span>Suma kontrolna NIP</span>
-        </RouterLink>
-        <RouterLink
-          class="linia-card related-card"
-          to="/generator-regon"
-        >
-          <strong>Generator REGON</strong>
-          <span>9 i 14 cyfr, dane testowe</span>
-        </RouterLink>
-        <RouterLink
-          class="linia-card related-card"
-          to="/walidator-iban"
-        >
-          <strong>Walidator IBAN</strong>
-          <span>Polskie i zagraniczne rachunki</span>
-        </RouterLink>
-        <RouterLink
-          class="linia-card related-card"
-          to="/generator-danych-testowych"
-        >
-          <strong>Generator danych osobowych</strong>
-          <span>Imiona, adresy, telefony</span>
-        </RouterLink>
-      </div>
-    </section>
   </div>
 </template>

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { brand } from '../brand'
 import ToolRow from '../components/ToolRow.vue'
+import UiSegmented from '../components/ui/UiSegmented.vue'
 import { useLibrary } from '../composables/useLibrary'
 import { usePageMeta } from '../composables/usePageMeta'
 import { categoryLabel, categoryPath } from '../i18n'
@@ -33,14 +34,21 @@ const filtered = computed(() => {
 
 const searching = computed(() => query.value.trim().length > 0 || category.value !== 'all')
 
+const categoryOptions = computed(() => [
+  { value: 'all', label: 'Wszystkie' },
+  ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
+])
+
 usePageMeta({
   title: `Wszystkie narzędzia — ${brand.name}`,
   description: directoryDescription,
   path: '/narzedzia',
 })
 
-function setCategory(next: ToolCategory | 'all') {
-  category.value = next
+function setCategory(next: string) {
+  if (next === 'all' || categories.includes(next as ToolCategory)) {
+    category.value = next as ToolCategory | 'all'
+  }
 }
 </script>
 
@@ -64,33 +72,18 @@ function setCategory(next: ToolCategory | 'all') {
         <input
           id="directory-query"
           v-model="query"
+          class="ui-input"
           type="search"
           autocomplete="off"
           placeholder="Nazwa, opis albo słowo kluczowe"
         >
       </label>
-      <div
-        class="directory-filters"
-        role="group"
-        aria-label="Filtr kategorii"
-      >
-        <button
-          type="button"
-          :aria-pressed="category === 'all'"
-          @click="setCategory('all')"
-        >
-          Wszystkie
-        </button>
-        <button
-          v-for="item in categories"
-          :key="item"
-          type="button"
-          :aria-pressed="category === item"
-          @click="setCategory(item)"
-        >
-          {{ categoryLabel(item) }}
-        </button>
-      </div>
+      <UiSegmented
+        :model-value="category"
+        :options="categoryOptions"
+        label="Filtr kategorii"
+        @update:model-value="setCategory"
+      />
     </div>
 
     <section v-if="!searching">

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import type { CsvDelimiter } from '../../lib/converters/csv'
 import { downloadText } from '../../lib/dev/download'
 import { generateSql, type SqlDialect, type SqlSourceKind } from '../../lib/dev/sql-from-data'
@@ -11,6 +15,11 @@ const sourceKind = ref<SqlSourceKind>('json')
 const tableName = ref('rekordy')
 const delimiter = ref<CsvDelimiter>(',')
 
+const sourceOptions = [
+  { value: 'json', label: 'JSON' },
+  { value: 'csv', label: 'CSV' },
+] as const
+
 const result = computed(() =>
   generateSql(source.value, {
     dialect: dialect.value,
@@ -19,6 +28,10 @@ const result = computed(() =>
     delimiter: delimiter.value,
   }),
 )
+
+function setSourceKind(value: string): void {
+  sourceKind.value = value === 'csv' ? 'csv' : 'json'
+}
 
 function download(): void {
   if (!result.value.ok) return
@@ -32,25 +45,20 @@ function download(): void {
       Typy kolumn są zgadywane z danych. Zapytanie powstaje lokalnie.
     </p>
     <div class="dev-options">
-      <label class="dev-field">
+      <div class="dev-field">
         Źródło
-        <select
-          v-model="sourceKind"
-          class="input dev-narrow"
-        >
-          <option value="json">
-            JSON
-          </option>
-          <option value="csv">
-            CSV
-          </option>
-        </select>
-      </label>
+        <UiSegmented
+          :model-value="sourceKind"
+          :options="sourceOptions"
+          label="Źródło"
+          @update:model-value="setSourceKind"
+        />
+      </div>
       <label class="dev-field">
         Dialekt
         <select
           v-model="dialect"
-          class="input dev-narrow"
+          class="ui-select dev-narrow"
         >
           <option value="postgresql">
             PostgreSQL
@@ -67,7 +75,7 @@ function download(): void {
         Nazwa tabeli
         <input
           v-model="tableName"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -79,7 +87,7 @@ function download(): void {
         Separator CSV
         <select
           v-model="delimiter"
-          class="input dev-narrow"
+          class="ui-select dev-narrow"
         >
           <option value=",">
             przecinek
@@ -97,37 +105,34 @@ function download(): void {
       Dane
       <textarea
         v-model="source"
-        class="input dev-area"
+        class="ui-textarea dev-area"
         spellcheck="false"
       />
     </label>
-    <p
+    <ToolBanner
       v-if="!result.ok"
-      class="dev-message dev-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <label class="dev-field">
       SQL
       <textarea
-        class="input dev-area"
+        class="ui-textarea dev-area"
         readonly
         spellcheck="false"
         :value="result.ok ? result.value : ''"
       />
     </label>
-    <div class="dev-actions">
+    <ActionBar>
       <CopyButton :text="result.ok ? result.value : ''" />
-      <button
-        class="button-ghost"
-        type="button"
+      <UiButton
         :disabled="!result.ok"
         @click="download"
       >
         Pobierz .sql
-      </button>
-    </div>
+      </UiButton>
+    </ActionBar>
   </div>
 </template>
 

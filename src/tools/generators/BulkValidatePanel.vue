@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import DataTable, { type DataTableColumn } from '../../components/ui/DataTable.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiField from '../../components/ui/UiField.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import {
   bulkResultsToRecords,
   exportRecords,
@@ -19,6 +25,27 @@ const fileError = ref('')
 const fileName = ref('')
 
 const result = computed(() => (bulkText.value.trim() ? validateBulk(props.kind, bulkText.value) : null))
+
+const columns: DataTableColumn[] = [
+  { key: 'line', label: '#', kind: 'numeric' },
+  { key: 'value', label: 'Wartość', kind: 'id' },
+  { key: 'result', label: 'Wynik' },
+  { key: 'reason', label: 'Powód' },
+]
+
+const tableRows = computed(() =>
+  (result.value?.rows ?? []).map((row) => ({
+    line: row.line,
+    value: row.value,
+    result: row.valid ? 'poprawne' : 'niepoprawne',
+    reason: row.reason,
+  })),
+)
+
+const modeOptions = [
+  { value: 'single', label: 'Pojedynczy' },
+  { value: 'bulk', label: 'Lista / plik' },
+] as const
 
 function onFile(event: Event) {
   fileError.value = ''
@@ -67,26 +94,12 @@ defineExpose({ mode })
 
 <template>
   <section class="stack bulk-validate">
-    <div
-      class="segmented"
-      role="group"
-      aria-label="Tryb sprawdzania"
-    >
-      <button
-        type="button"
-        :aria-pressed="mode === 'single'"
-        @click="mode = 'single'"
-      >
-        Pojedynczy
-      </button>
-      <button
-        type="button"
-        :aria-pressed="mode === 'bulk'"
-        @click="mode = 'bulk'"
-      >
-        Lista / plik
-      </button>
-    </div>
+    <UiSegmented
+      :model-value="mode"
+      :options="modeOptions"
+      label="Tryb sprawdzania"
+      @update:model-value="mode = $event === 'bulk' ? 'bulk' : 'single'"
+    />
 
     <div v-if="mode === 'single'">
       <slot />
@@ -96,16 +109,19 @@ defineExpose({ mode })
       v-else
       class="stack"
     >
-      <label>
-        Lista {{ fieldLabel }}
+      <UiField
+        v-slot="{ id }"
+        :label="`Lista ${fieldLabel}`"
+      >
         <textarea
+          :id="id"
           v-model="bulkText"
-          class="input mono"
+          class="ui-textarea mono"
           rows="8"
           :aria-label="`Lista ${fieldLabel}`"
           placeholder="Jeden numer w wierszu albo CSV"
         />
-      </label>
+      </UiField>
       <label
         class="drop-zone"
         @dragover.prevent
@@ -124,66 +140,33 @@ defineExpose({ mode })
         </span>
         <span class="hint">{{ fileName || 'Nie wybrano pliku' }}</span>
       </label>
-      <p
+      <ToolBanner
         v-if="fileError"
-        class="message-error"
-        role="alert"
+        tone="error"
       >
         {{ fileError }}
-      </p>
+      </ToolBanner>
       <p
         v-if="result"
         class="muted"
       >
         Poprawne: {{ result.validCount }} · Niepoprawne: {{ result.invalidCount }}
       </p>
-      <div
-        v-if="result"
-        class="row"
-      >
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="download('csv')"
-        >
+      <ActionBar v-if="result">
+        <UiButton @click="download('csv')">
           Eksport CSV wyników
-        </button>
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="download('json')"
-        >
+        </UiButton>
+        <UiButton @click="download('json')">
           Eksport JSON wyników
-        </button>
-      </div>
-      <div
+        </UiButton>
+      </ActionBar>
+      <DataTable
         v-if="result"
-        class="table-scroll"
-      >
-        <table class="pesel-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Wartość</th>
-              <th>Wynik</th>
-              <th>Powód</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in result.rows.slice(0, 200)"
-              :key="`${row.line}-${row.value}`"
-            >
-              <td>{{ row.line }}</td>
-              <td class="mono">
-                {{ row.value }}
-              </td>
-              <td>{{ row.valid ? 'poprawne' : 'niepoprawne' }}</td>
-              <td>{{ row.reason }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        :columns="columns"
+        :rows="tableRows"
+        caption="Wyniki walidacji listy"
+        :page-size="50"
+      />
     </div>
   </section>
 </template>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { downloadBytes, downloadText } from '../../lib/dev/download'
 import {
   defaultProjectOptions,
@@ -16,6 +19,11 @@ import { createZip } from '../../lib/dev/zip'
 const presets = Object.keys(presetLabels) as ProjectPreset[]
 const options = ref(defaultProjectOptions())
 const selected = ref('package.json')
+
+const presetOptions = presets.map((preset) => ({
+  value: preset,
+  label: presetLabels[preset],
+}))
 
 const files = computed(() => generateProjectFiles(options.value))
 const current = computed(() => files.value.find((file) => file.path === selected.value) ?? files.value[0] ?? null)
@@ -35,6 +43,12 @@ watch(files, (next) => {
   }
 })
 
+function setPreset(value: string): void {
+  if (presets.includes(value as ProjectPreset)) {
+    options.value.preset = value as ProjectPreset
+  }
+}
+
 function downloadCurrent(): void {
   const file = current.value
   if (!file) return
@@ -52,28 +66,18 @@ function downloadZip(): void {
     <p class="dev-note">
       Pliki powstają w przeglądarce. Nic nie jest wysyłane na serwer.
     </p>
-    <div
-      class="dev-presets"
-      role="group"
-      aria-label="Szablon projektu"
-    >
-      <button
-        v-for="preset in presets"
-        :key="preset"
-        class="button-ghost"
-        type="button"
-        :aria-pressed="options.preset === preset"
-        @click="options.preset = preset"
-      >
-        {{ presetLabels[preset] }}
-      </button>
-    </div>
+    <UiSegmented
+      :model-value="options.preset"
+      :options="presetOptions"
+      label="Szablon projektu"
+      @update:model-value="setPreset"
+    />
     <div class="dev-grid">
       <label class="dev-field">
         Nazwa projektu
         <input
           v-model="options.name"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -82,7 +86,7 @@ function downloadZip(): void {
         Wersja
         <input
           v-model="options.version"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -91,7 +95,7 @@ function downloadZip(): void {
         Licencja
         <input
           v-model="options.license"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -100,7 +104,7 @@ function downloadZip(): void {
         type w package.json
         <select
           v-model="options.packageType"
-          class="input"
+          class="ui-select"
         >
           <option value="module">
             module
@@ -114,7 +118,7 @@ function downloadZip(): void {
         Node.js
         <input
           v-model="options.nodeVersion"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -123,7 +127,7 @@ function downloadZip(): void {
         Python
         <input
           v-model="options.pythonVersion"
-          class="input"
+          class="ui-input"
           type="text"
           autocomplete="off"
         >
@@ -133,45 +137,45 @@ function downloadZip(): void {
       Skrypty (nazwa=polecenie)
       <textarea
         v-model="options.scriptsText"
-        class="input dev-area"
+        class="ui-textarea dev-area"
         rows="6"
         spellcheck="false"
       />
     </label>
     <div class="dev-options">
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.packageJson"
         type="checkbox"
       > package.json</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.tsconfig"
         type="checkbox"
       > tsconfig.json</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.eslint"
         type="checkbox"
       > eslint.config.mjs</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.prettier"
         type="checkbox"
       > .prettierrc</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.gitignore"
         type="checkbox"
       > .gitignore</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.editorconfig"
         type="checkbox"
       > .editorconfig</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.docker"
         type="checkbox"
       > Dockerfile</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.ci"
         type="checkbox"
       > CI GitHub Actions</label>
-      <label class="dev-check"><input
+      <label class="ui-check"><input
         v-model="options.files.pyproject"
         type="checkbox"
       > pyproject.toml</label>
@@ -196,25 +200,22 @@ function downloadZip(): void {
       </ul>
       <div>
         <pre class="dev-code">{{ current?.content ?? 'Zaznacz co najmniej jeden plik.' }}</pre>
-        <div class="dev-actions">
+        <ActionBar>
           <CopyButton :text="current?.content ?? ''" />
-          <button
-            class="button-ghost"
-            type="button"
+          <UiButton
             :disabled="!current"
             @click="downloadCurrent"
           >
             Pobierz plik
-          </button>
-          <button
-            class="button"
-            type="button"
+          </UiButton>
+          <UiButton
+            variant="primary"
             :disabled="files.length === 0"
             @click="downloadZip"
           >
             Pobierz paczkę ZIP
-          </button>
-        </div>
+          </UiButton>
+        </ActionBar>
       </div>
     </div>
   </div>

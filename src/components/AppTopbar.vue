@@ -8,6 +8,7 @@ import { useLibrary } from '../composables/useLibrary'
 import { useTheme } from '../composables/useTheme'
 import { useToast } from '../composables/useToast'
 import LiniaIcon from './LiniaIcon.vue'
+import UiButton from './ui/UiButton.vue'
 
 const props = defineProps<{ navOpen?: boolean }>()
 const emit = defineEmits<{ menu: [] }>()
@@ -96,41 +97,33 @@ async function copyLink() {
     </nav>
     <div class="topbar-actions">
       <template v-if="tool">
-        <button
-          class="btn-linia"
-          type="button"
-          @click="library.toggleFavourite(tool.slug)"
-        >
+        <UiButton @click="library.toggleFavourite(tool.slug)">
           <span class="topbar-label">{{ library.isFavourite(tool.slug) ? 'W ulubionych' : 'Dodaj do ulubionych' }}</span>
           <LiniaIcon :name="library.isFavourite(tool.slug) ? 'starFilled' : 'star'" />
-        </button>
-        <button
-          class="btn-linia"
-          type="button"
-          @click="copyLink"
-        >
+        </UiButton>
+        <UiButton @click="copyLink">
           <span class="topbar-label">Kopiuj link</span>
           <LiniaIcon name="ext" />
-        </button>
+        </UiButton>
       </template>
       <template v-else>
-        <a
-          class="btn-linia"
+        <UiButton
+          as="a"
           :href="issuesUrl"
           target="_blank"
           rel="noreferrer"
         >
           <span class="topbar-label">Zgłoś pomysł</span>
-        </a>
-        <a
-          class="btn-linia"
+        </UiButton>
+        <UiButton
+          as="a"
           :href="repoUrl"
           target="_blank"
           rel="noreferrer"
         >
           <span class="topbar-label">GitHub</span>
           <LiniaIcon name="ext" />
-        </a>
+        </UiButton>
       </template>
       <button
         class="icon-btn"

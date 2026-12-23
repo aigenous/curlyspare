@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import DataTable, { type DataTableColumn } from '../../components/ui/DataTable.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
 import { downloadText } from '../../lib/qa/download'
 import {
   PAIRWISE_PRESET,
@@ -32,6 +36,16 @@ const parameters = computed<PairwiseParameter[]>(() =>
 
 const result = computed(() => generatePairwise(parameters.value))
 
+const columns = computed<DataTableColumn[]>(() => {
+  if (!result.value.ok) return []
+  return result.value.parameters.map((parameter) => ({
+    key: parameter.name,
+    label: parameter.name,
+  }))
+})
+
+const tableRows = computed(() => (result.value.ok ? result.value.rows : []))
+
 function addParameter() {
   drafts.value = [...drafts.value, { name: '', valuesText: '' }]
 }
@@ -57,22 +71,17 @@ function download(format: 'csv' | 'markdown' | 'json') {
     <p class="muted">
       Dodaj parametry i wartości. Macierz all-pairs powstaje lokalnie w TypeScript i pokrywa każdą parę wartości.
     </p>
-    <div class="row">
-      <button
-        class="button"
-        type="button"
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="loadPreset"
       >
         Preset: przeglądarka × system × rola × płatność
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="addParameter"
-      >
+      </UiButton>
+      <UiButton @click="addParameter">
         Dodaj parametr
-      </button>
-    </div>
+      </UiButton>
+    </ActionBar>
     <div class="qa-params">
       <article
         v-for="(draft, index) in drafts"
@@ -83,7 +92,7 @@ function download(format: 'csv' | 'markdown' | 'json') {
           Nazwa parametru
           <input
             v-model="draft.name"
-            class="input"
+            class="ui-input"
             type="text"
           >
         </label>
@@ -91,26 +100,21 @@ function download(format: 'csv' | 'markdown' | 'json') {
           Wartości (jedna w linii)
           <textarea
             v-model="draft.valuesText"
-            class="input mono"
+            class="ui-textarea mono"
             rows="4"
           />
         </label>
-        <button
-          class="button-ghost"
-          type="button"
-          @click="removeParameter(index)"
-        >
+        <UiButton @click="removeParameter(index)">
           Usuń parametr
-        </button>
+        </UiButton>
       </article>
     </div>
-    <p
+    <ToolBanner
       v-if="!result.ok"
-      class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <template v-else>
       <div class="qa-kpis">
         <div class="qa-kpi">
@@ -126,57 +130,27 @@ function download(format: 'csv' | 'markdown' | 'json') {
           <span>redukcja</span>
         </div>
       </div>
-      <div class="qa-table-wrap">
-        <table class="qa-table">
-          <thead>
-            <tr>
-              <th
-                v-for="parameter in result.parameters"
-                :key="parameter.name"
-              >
-                {{ parameter.name }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(row, rowIndex) in result.rows"
-              :key="rowIndex"
-            >
-              <td
-                v-for="parameter in result.parameters"
-                :key="parameter.name"
-              >
-                {{ row[parameter.name] }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="row">
-        <button
-          class="button"
-          type="button"
+      <DataTable
+        :columns="columns"
+        :rows="tableRows"
+        caption="Macierz pairwise"
+        :page-size="50"
+      />
+      <ActionBar>
+        <UiButton
+          variant="primary"
           @click="download('csv')"
         >
           Pobierz CSV
-        </button>
-        <button
-          class="button-ghost"
-          type="button"
-          @click="download('markdown')"
-        >
+        </UiButton>
+        <UiButton @click="download('markdown')">
           Pobierz Markdown
-        </button>
-        <button
-          class="button-ghost"
-          type="button"
-          @click="download('json')"
-        >
+        </UiButton>
+        <UiButton @click="download('json')">
           Pobierz JSON
-        </button>
+        </UiButton>
         <CopyButton :text="exportPairwise(result, 'markdown')" />
-      </div>
+      </ActionBar>
     </template>
   </div>
 </template>

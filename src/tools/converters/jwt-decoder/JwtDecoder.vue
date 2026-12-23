@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 import { decodeJwt, JWT_NOTICE, type DecodedJwt, type JwtDate } from '../../../lib/converters/jwt'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 
 const token = ref('')
 const error = ref('')
@@ -29,11 +33,14 @@ function run(): void {
     <p class="cv-note">
       {{ JWT_NOTICE }}
     </p>
-    <label class="cv-field">
-      Token JWT
+    <UiField
+      v-slot="{ id }"
+      label="Token JWT"
+    >
       <textarea
+        :id="id"
         v-model="token"
-        class="input cv-area"
+        class="ui-textarea cv-area"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
@@ -41,23 +48,21 @@ function run(): void {
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="run"
       >
         Dekoduj
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
+    </ToolBanner>
     <template v-if="decoded">
       <dl class="cv-meta">
         <div>
@@ -93,7 +98,10 @@ function run(): void {
           </dd>
         </div>
         <div>
-          <dt id="jwt-podpis">Podpis</dt>
+          <dt
+            id="jwt-podpis"
+            v-text="'Podpis'"
+          />
           <dd aria-labelledby="jwt-podpis">
             nie zweryfikowano{{ decoded.signature ? `: ${decoded.signature}` : '' }}
           </dd>
@@ -103,28 +111,28 @@ function run(): void {
         Nagłówek
       </h2>
       <textarea
-        class="input cv-area cv-output"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         aria-labelledby="jwt-naglowek"
         :value="decoded.headerText"
       />
-      <div class="cv-actions">
+      <ActionBar>
         <CopyButton :text="decoded.headerText" />
-      </div>
+      </ActionBar>
       <h2 id="jwt-payload">
         Payload
       </h2>
       <textarea
-        class="input cv-area cv-output"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         aria-labelledby="jwt-payload"
         :value="decoded.payloadText"
       />
-      <div class="cv-actions">
+      <ActionBar>
         <CopyButton :text="decoded.payloadText" />
-      </div>
+      </ActionBar>
     </template>
   </div>
 </template>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiField from '../../components/ui/UiField.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { useToast } from '../../composables/useToast'
 import { hasPoorQrContrast } from '../../lib/misc/qr-contrast'
 import {
@@ -64,6 +69,11 @@ const svgMarkup = ref('')
 const error = ref('')
 const copied = ref(false)
 const toast = useToast()
+
+const payloadKindOptions = QR_PAYLOAD_KINDS.map((item) => ({
+  value: item.id,
+  label: item.label,
+}))
 
 const payloadFields = computed<QrPayloadFields>(() => {
   switch (kind.value) {
@@ -130,6 +140,14 @@ const errorTips: Record<'L' | 'M' | 'Q' | 'H', string> = {
   M: 'M (15%) — domyślny poziom, dobry kompromis.',
   Q: 'Q (25%) — wyższa odporność na uszkodzenia i zabrudzenia.',
   H: 'H (30%) — najwyższa korekcja, zalecana gdy wstawiasz logo.',
+}
+
+function isQrPayloadKind(value: string): value is QrPayloadKind {
+  return QR_PAYLOAD_KINDS.some((item) => item.id === value)
+}
+
+function onKind(value: string) {
+  if (isQrPayloadKind(value)) kind.value = value
 }
 
 async function generate() {
@@ -293,63 +311,70 @@ onMounted(() => {
   <div class="qr-layout">
     <section class="linia-card stack">
       <h2>Treść kodu</h2>
-      <div
-        class="qr-tabs"
-        role="tablist"
-        aria-label="Rodzaj danych QR"
-      >
-        <button
-          v-for="item in QR_PAYLOAD_KINDS"
-          :key="item.id"
-          type="button"
-          role="tab"
-          :aria-pressed="kind === item.id"
-          @click="kind = item.id"
-        >
-          {{ item.label }}
-        </button>
-      </div>
+      <UiSegmented
+        :model-value="kind"
+        :options="payloadKindOptions"
+        label="Rodzaj danych QR"
+        @update:model-value="onKind"
+      />
 
-      <label v-if="kind === 'text'">
-        Treść
+      <UiField
+        v-if="kind === 'text'"
+        v-slot="{ id }"
+        label="Treść"
+      >
         <textarea
+          :id="id"
           v-model="text"
-          class="input"
+          class="ui-textarea"
           rows="4"
         />
-      </label>
-      <label v-else-if="kind === 'url'">
-        Adres URL
+      </UiField>
+      <UiField
+        v-else-if="kind === 'url'"
+        v-slot="{ id }"
+        label="Adres URL"
+      >
         <input
+          :id="id"
           v-model="url"
-          class="input"
+          class="ui-input"
           type="text"
         >
-      </label>
+      </UiField>
       <div
         v-else-if="kind === 'wifi'"
         class="stack"
       >
-        <label>
-          SSID
+        <UiField
+          v-slot="{ id }"
+          label="SSID"
+        >
           <input
+            :id="id"
             v-model="wifiSsid"
-            class="input"
+            class="ui-input"
           >
-        </label>
-        <label>
-          Hasło
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Hasło"
+        >
           <input
+            :id="id"
             v-model="wifiPassword"
-            class="input"
+            class="ui-input"
             type="text"
           >
-        </label>
-        <label>
-          Szyfrowanie
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Szyfrowanie"
+        >
           <select
+            :id="id"
             v-model="wifiEncryption"
-            class="input"
+            class="ui-select"
           >
             <option value="WPA">
               WPA/WPA2
@@ -361,8 +386,8 @@ onMounted(() => {
               Brak
             </option>
           </select>
-        </label>
-        <label>
+        </UiField>
+        <label class="ui-check">
           <input
             v-model="wifiHidden"
             type="checkbox"
@@ -374,123 +399,246 @@ onMounted(() => {
         v-else-if="kind === 'vcard'"
         class="stack"
       >
-        <label>Imię <input
-          v-model="vcardFirst"
-          class="input"
-        ></label>
-        <label>Nazwisko <input
-          v-model="vcardLast"
-          class="input"
-        ></label>
-        <label>Firma <input
-          v-model="vcardOrg"
-          class="input"
-        ></label>
-        <label>Telefon <input
-          v-model="vcardPhone"
-          class="input"
-        ></label>
-        <label>E-mail <input
-          v-model="vcardEmail"
-          class="input"
-        ></label>
-        <label>Strona <input
-          v-model="vcardWebsite"
-          class="input"
-        ></label>
-        <label>Adres <input
-          v-model="vcardAddress"
-          class="input"
-        ></label>
+        <UiField
+          v-slot="{ id }"
+          label="Imię"
+        >
+          <input
+            :id="id"
+            v-model="vcardFirst"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Nazwisko"
+        >
+          <input
+            :id="id"
+            v-model="vcardLast"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Firma"
+        >
+          <input
+            :id="id"
+            v-model="vcardOrg"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Telefon"
+        >
+          <input
+            :id="id"
+            v-model="vcardPhone"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="E-mail"
+        >
+          <input
+            :id="id"
+            v-model="vcardEmail"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Strona"
+        >
+          <input
+            :id="id"
+            v-model="vcardWebsite"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Adres"
+        >
+          <input
+            :id="id"
+            v-model="vcardAddress"
+            class="ui-input"
+          >
+        </UiField>
       </div>
       <div
         v-else-if="kind === 'email'"
         class="stack"
       >
-        <label>Odbiorca <input
-          v-model="emailTo"
-          class="input"
-        ></label>
-        <label>Temat <input
-          v-model="emailSubject"
-          class="input"
-        ></label>
-        <label>Treść <textarea
-          v-model="emailBody"
-          class="input"
-          rows="3"
-        /></label>
+        <UiField
+          v-slot="{ id }"
+          label="Odbiorca"
+        >
+          <input
+            :id="id"
+            v-model="emailTo"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Temat"
+        >
+          <input
+            :id="id"
+            v-model="emailSubject"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Treść"
+        >
+          <textarea
+            :id="id"
+            v-model="emailBody"
+            class="ui-textarea"
+            rows="3"
+          />
+        </UiField>
       </div>
       <div
         v-else-if="kind === 'sms'"
         class="stack"
       >
-        <label>Numer <input
-          v-model="smsPhone"
-          class="input"
-        ></label>
-        <label>Treść <textarea
-          v-model="smsBody"
-          class="input"
-          rows="3"
-        /></label>
-      </div>
-      <label v-else-if="kind === 'phone'">
-        Numer telefonu
-        <input
-          v-model="phone"
-          class="input"
+        <UiField
+          v-slot="{ id }"
+          label="Numer"
         >
-      </label>
+          <input
+            :id="id"
+            v-model="smsPhone"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Treść"
+        >
+          <textarea
+            :id="id"
+            v-model="smsBody"
+            class="ui-textarea"
+            rows="3"
+          />
+        </UiField>
+      </div>
+      <UiField
+        v-else-if="kind === 'phone'"
+        v-slot="{ id }"
+        label="Numer telefonu"
+      >
+        <input
+          :id="id"
+          v-model="phone"
+          class="ui-input"
+        >
+      </UiField>
       <div
         v-else-if="kind === 'geo'"
         class="stack"
       >
-        <label>Szerokość <input
-          v-model="latitude"
-          class="input"
-        ></label>
-        <label>Długość <input
-          v-model="longitude"
-          class="input"
-        ></label>
+        <UiField
+          v-slot="{ id }"
+          label="Szerokość"
+        >
+          <input
+            :id="id"
+            v-model="latitude"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Długość"
+        >
+          <input
+            :id="id"
+            v-model="longitude"
+            class="ui-input"
+          >
+        </UiField>
       </div>
       <div
         v-else-if="kind === 'event'"
         class="stack"
       >
-        <label>Tytuł <input
-          v-model="eventTitle"
-          class="input"
-        ></label>
-        <label>Start <input
-          v-model="eventStart"
-          class="input"
-          type="datetime-local"
-        ></label>
-        <label>Koniec <input
-          v-model="eventEnd"
-          class="input"
-          type="datetime-local"
-        ></label>
-        <label>Lokalizacja <input
-          v-model="eventLocation"
-          class="input"
-        ></label>
-        <label>Opis <textarea
-          v-model="eventDescription"
-          class="input"
-          rows="3"
-        /></label>
+        <UiField
+          v-slot="{ id }"
+          label="Tytuł"
+        >
+          <input
+            :id="id"
+            v-model="eventTitle"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Start"
+        >
+          <input
+            :id="id"
+            v-model="eventStart"
+            class="ui-input"
+            type="datetime-local"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Koniec"
+        >
+          <input
+            :id="id"
+            v-model="eventEnd"
+            class="ui-input"
+            type="datetime-local"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Lokalizacja"
+        >
+          <input
+            :id="id"
+            v-model="eventLocation"
+            class="ui-input"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Opis"
+        >
+          <textarea
+            :id="id"
+            v-model="eventDescription"
+            class="ui-textarea"
+            rows="3"
+          />
+        </UiField>
       </div>
 
       <h2>Jakość i wygląd</h2>
-      <label>
-        Korekcja błędów
+      <UiField
+        v-slot="{ id, describedBy }"
+        label="Korekcja błędów"
+        :hint="errorTips[errorLevel]"
+      >
         <select
+          :id="id"
           v-model="errorLevel"
-          class="input"
+          class="ui-select"
           :title="errorTips[errorLevel]"
+          :aria-describedby="describedBy"
         >
           <option
             value="L"
@@ -517,10 +665,7 @@ onMounted(() => {
             H (30%)
           </option>
         </select>
-      </label>
-      <p class="hint">
-        {{ errorTips[errorLevel] }}
-      </p>
+      </UiField>
       <div class="color-row">
         <label>
           Kolor kodu
@@ -537,13 +682,12 @@ onMounted(() => {
           >
         </label>
       </div>
-      <p
+      <ToolBanner
         v-if="poorContrast"
-        class="contrast-warn"
-        role="status"
+        tone="warn"
       >
         Słaby kontrast kolorów — skaner może nie odczytać kodu.
-      </p>
+      </ToolBanner>
       <label>
         Margines (strefa ciszy): {{ marginModules }}
         <input
@@ -553,11 +697,14 @@ onMounted(() => {
           max="8"
         >
       </label>
-      <label>
-        Rozdzielczość
+      <UiField
+        v-slot="{ id }"
+        label="Rozdzielczość"
+      >
         <select
+          :id="id"
           v-model.number="size"
-          class="input"
+          class="ui-select"
         >
           <option :value="256">
             256 px
@@ -572,12 +719,15 @@ onMounted(() => {
             2048 px
           </option>
         </select>
-      </label>
-      <label>
-        Styl modułów
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Styl modułów"
+      >
         <select
+          :id="id"
           v-model="moduleStyle"
-          class="input"
+          class="ui-select"
         >
           <option value="square">
             Kwadraty
@@ -589,7 +739,7 @@ onMounted(() => {
             Kropki
           </option>
         </select>
-      </label>
+      </UiField>
 
       <h2>Logo</h2>
       <p class="hint">
@@ -627,18 +777,21 @@ onMounted(() => {
             max="8"
           >
         </label>
-        <label>
+        <label class="ui-check">
           <input
             v-model="logoCutout"
             type="checkbox"
           >
           Wytnij tło pod logo
         </label>
-        <label>
-          Kształt wycięcia
+        <UiField
+          v-slot="{ id }"
+          label="Kształt wycięcia"
+        >
           <select
+            :id="id"
             v-model="logoShape"
-            class="input"
+            class="ui-select"
           >
             <option value="square">
               Kwadrat
@@ -650,34 +803,35 @@ onMounted(() => {
               Koło
             </option>
           </select>
-        </label>
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="clearLogo"
-        >
-          Usuń logo
-        </button>
+        </UiField>
+        <ActionBar>
+          <UiButton
+            variant="ghost"
+            @click="clearLogo"
+          >
+            Usuń logo
+          </UiButton>
+        </ActionBar>
       </template>
 
-      <button
-        class="button"
-        type="button"
-        @click="generate"
-      >
-        Generuj kod QR
-      </button>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="generate"
+        >
+          Generuj kod QR
+        </UiButton>
+      </ActionBar>
     </section>
 
     <section class="linia-card stack">
       <h2>Podgląd na żywo</h2>
-      <p
+      <ToolBanner
         v-if="error"
-        class="message-error"
-        role="alert"
+        tone="error"
       >
         {{ error }}
-      </p>
+      </ToolBanner>
       <div class="qr-preview-frame">
         <img
           v-if="image"
@@ -686,44 +840,31 @@ onMounted(() => {
           alt="Wygenerowany kod QR"
         >
       </div>
-      <div
-        v-if="image"
-        class="qr-actions"
-      >
-        <a
+      <ActionBar v-if="image">
+        <UiButton
+          as="a"
+          variant="primary"
           :href="image"
           download="kod-qr.png"
         >
           Pobierz PNG
-        </a>
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="downloadSvg"
-        >
+        </UiButton>
+        <UiButton @click="downloadSvg">
           Pobierz SVG
-        </button>
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="downloadWebp"
-        >
+        </UiButton>
+        <UiButton @click="downloadWebp">
           Pobierz WebP
-        </button>
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="copyImage"
-        >
+        </UiButton>
+        <UiButton @click="copyImage">
           Kopiuj obraz
-        </button>
+        </UiButton>
         <span
           v-if="copied"
           class="copied-badge"
         >
           Skopiowano
         </span>
-      </div>
+      </ActionBar>
       <p class="hint">
         Obraz powstaje w tej przeglądarce. Plik logo nie jest wysyłany na serwer.
       </p>

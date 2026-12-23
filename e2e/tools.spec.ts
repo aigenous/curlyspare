@@ -13,7 +13,7 @@ test('every finished generator shows the disclaimer and every converter renders'
 test.describe('shell tools', () => {
   test('case tool converts Polish text to kebab-case', async ({ page }) => {
     await page.goto('/zmiana-wielkosci-liter')
-    await page.getByLabel('Wielkość').selectOption('kebab')
+    await page.getByRole('group', { name: 'Wielkość' }).getByRole('button', { name: 'kebab-case' }).click()
     await expect(page.getByLabel('Wynik')).toHaveValue('zażółć-gęślą-jaźń')
   })
 
@@ -83,7 +83,7 @@ test.describe('shell tools', () => {
     await expect(result).toHaveValue(/&lt;p&gt;/)
     await expect(result).toHaveValue(/&amp;/)
     await page.getByLabel('Tekst').fill('&lt;b&gt;łódź&lt;/b&gt;')
-    await page.getByLabel('Kierunek').selectOption('decode')
+    await page.getByRole('group', { name: 'Kierunek' }).getByRole('button', { name: 'Dekoduj' }).click()
     await expect(result).toHaveValue('<b>łódź</b>')
   })
 
@@ -91,7 +91,7 @@ test.describe('shell tools', () => {
     await page.goto('/porownanie-tekstu')
     await expect(page.locator('.diff-removed')).toContainText('ma')
     await expect(page.locator('.diff-added')).toContainText('nie ma')
-    await page.getByLabel('Tryb').selectOption('word')
+    await page.getByRole('group', { name: 'Tryb' }).getByRole('button', { name: 'Słowa' }).click()
     await expect(page.locator('.diff-added')).toContainText('nie')
   })
 

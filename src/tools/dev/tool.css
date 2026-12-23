@@ -12,7 +12,7 @@
 .dev-area {
   min-height: 12rem;
   resize: vertical;
-  font-family: var(--font-mono, var(--mono));
+  font-family: var(--font-mono);
   font-weight: 400;
   line-height: 1.45;
 }
@@ -50,18 +50,18 @@
 }
 
 .dev-error {
-  background: var(--color-error-soft, var(--danger-soft));
-  color: var(--color-error, var(--danger));
+  background: var(--color-error-soft);
+  color: var(--color-error);
 }
 
 .dev-ok {
-  background: var(--color-ok-soft, var(--primary-soft));
-  color: var(--color-text, var(--ink));
+  background: var(--color-ok-soft);
+  color: var(--color-text);
 }
 
 .dev-note {
   margin: 0;
-  color: var(--color-text-muted, var(--ink-muted));
+  color: var(--color-text-muted);
   font-weight: 400;
 }
 
@@ -82,18 +82,18 @@
 .dev-tree button {
   width: 100%;
   text-align: left;
-  border: 1px solid var(--color-border, var(--line));
-  background: var(--color-surface, var(--bg-elevated));
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   color: inherit;
   border-radius: 10px;
   padding: 0.45rem 0.7rem;
-  font-family: var(--font-mono, var(--mono));
+  font-family: var(--font-mono);
   cursor: pointer;
 }
 
 .dev-tree button[aria-current='true'] {
-  border-color: var(--color-primary, var(--primary));
-  background: var(--color-primary-soft, var(--primary-soft));
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .dev-code {
@@ -101,10 +101,10 @@
   padding: 0.85rem;
   overflow: auto;
   min-height: 16rem;
-  border: 1px solid var(--color-border, var(--line));
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--color-surface-2, var(--bg-elevated));
-  font-family: var(--font-mono, var(--mono));
+  background: var(--color-surface-2);
+  font-family: var(--font-mono);
   font-size: 0.85rem;
   line-height: 1.45;
   white-space: pre;
@@ -119,18 +119,18 @@
   display: grid;
   gap: 0.5rem;
   padding: 0.9rem;
-  border: 1px solid var(--color-border, var(--line));
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--color-surface, var(--bg-elevated));
+  background: var(--color-surface);
 }
 
 .dev-serp-url {
-  color: var(--color-ok, #15803d);
+  color: var(--color-ok);
   font-size: 0.85rem;
 }
 
 .dev-serp-title {
-  color: var(--color-primary, #1a0dab);
+  color: var(--color-primary);
   font-size: 1.15rem;
   font-weight: 600;
 }
@@ -139,8 +139,8 @@
   min-height: 8rem;
   display: grid;
   place-items: center;
-  background: var(--color-surface-2, #f8fafc);
-  color: var(--color-text-muted, var(--ink-muted));
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -156,8 +156,7 @@
   font-size: 1.05rem;
 }
 
-.dev .button:disabled,
-.dev .button-ghost:disabled {
+.dev :deep(.ui-btn:disabled) {
   opacity: 0.55;
   cursor: not-allowed;
 }

@@ -32,7 +32,7 @@ test.describe('identifier screens', () => {
 
     await page.getByLabel('Liczba rekordów (1–10 000)').fill('1')
     await page.getByRole('button', { name: 'Generuj' }).click()
-    const value = (await page.locator('.pesel-table tbody td.mono').first().innerText()).trim()
+    const value = (await page.locator('.data-table tbody td.is-id').first().innerText()).trim()
     expect(value).toMatch(/^\d{11}$/)
     expect(api.validatePesel(value).valid).toBe(true)
     await expect(page.locator('.badge-test').first()).toBeVisible()

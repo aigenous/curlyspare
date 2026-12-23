@@ -34,34 +34,34 @@ const host = computed(() => previewHost(seo.canonical))
     <div class="dev-grid">
       <label class="dev-field">Tytuł <input
         v-model="seo.title"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">Opis <input
         v-model="seo.description"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">Canonical <input
         v-model="seo.canonical"
-        class="input"
+        class="ui-input"
         type="url"
       ></label>
       <label class="dev-field">Nazwa serwisu <input
         v-model="seo.siteName"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">Obraz OG <input
         v-model="seo.image"
-        class="input"
+        class="ui-input"
         type="url"
       ></label>
       <label class="dev-field">
         robots
         <select
           v-model="seo.robots"
-          class="input"
+          class="ui-select"
         >
           <option value="index,follow">index,follow</option>
           <option value="noindex,follow">noindex,follow</option>
@@ -96,7 +96,7 @@ const host = computed(() => previewHost(seo.canonical))
     <label class="dev-field">
       HTML meta
       <textarea
-        class="input dev-area"
+        class="ui-textarea dev-area"
         readonly
         :value="html"
       />
@@ -106,27 +106,27 @@ const host = computed(() => previewHost(seo.canonical))
     <div class="dev-grid">
       <label class="dev-field">User-agent <input
         v-model="robots.userAgent"
-        class="input"
+        class="ui-input"
         type="text"
       ></label>
       <label class="dev-field">Sitemap <input
         v-model="robots.sitemap"
-        class="input"
+        class="ui-input"
         type="url"
       ></label>
       <label class="dev-field">Allow <textarea
         v-model="robots.allow"
-        class="input"
+        class="ui-textarea"
         rows="3"
       /></label>
       <label class="dev-field">Disallow <textarea
         v-model="robots.disallow"
-        class="input"
+        class="ui-textarea"
         rows="3"
       /></label>
     </div>
     <textarea
-      class="input dev-area dev-output"
+      class="ui-textarea dev-area dev-output"
       readonly
       :value="robotsTxt"
     />

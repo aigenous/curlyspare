@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { BUG_PRIORITIES, formatBugReport, type BugPriority } from '../../lib/qa/bug-report'
 
 const form = reactive({
@@ -16,6 +17,24 @@ const form = reactive({
 const tab = ref<'markdown' | 'jira' | 'gherkin'>('markdown')
 const output = computed(() => formatBugReport(form))
 const current = computed(() => output.value[tab.value])
+
+const tabOptions = [
+  { value: 'markdown', label: 'Markdown' },
+  { value: 'jira', label: 'Jira' },
+  { value: 'gherkin', label: 'Gherkin' },
+] as const
+
+function setTab(value: string): void {
+  switch (value) {
+    case 'markdown':
+    case 'jira':
+    case 'gherkin':
+      tab.value = value
+      return
+    default:
+      return
+  }
+}
 </script>
 
 <template>
@@ -27,7 +46,7 @@ const current = computed(() => output.value[tab.value])
       Tytuł
       <input
         v-model="form.title"
-        class="input"
+        class="ui-input"
         type="text"
       >
     </label>
@@ -36,7 +55,7 @@ const current = computed(() => output.value[tab.value])
         Środowisko
         <input
           v-model="form.environment"
-          class="input"
+          class="ui-input"
           type="text"
         >
       </label>
@@ -44,7 +63,7 @@ const current = computed(() => output.value[tab.value])
         Priorytet
         <select
           v-model="form.priority"
-          class="input"
+          class="ui-select"
         >
           <option
             v-for="priority in BUG_PRIORITIES"
@@ -60,7 +79,7 @@ const current = computed(() => output.value[tab.value])
       Warunki wstępne
       <textarea
         v-model="form.preconditions"
-        class="input"
+        class="ui-textarea"
         rows="3"
       />
     </label>
@@ -68,7 +87,7 @@ const current = computed(() => output.value[tab.value])
       Kroki reprodukcji
       <textarea
         v-model="form.steps"
-        class="input"
+        class="ui-textarea"
         rows="5"
       />
     </label>
@@ -76,7 +95,7 @@ const current = computed(() => output.value[tab.value])
       Wynik oczekiwany
       <textarea
         v-model="form.expected"
-        class="input"
+        class="ui-textarea"
         rows="3"
       />
     </label>
@@ -84,40 +103,20 @@ const current = computed(() => output.value[tab.value])
       Wynik aktualny
       <textarea
         v-model="form.actual"
-        class="input"
+        class="ui-textarea"
         rows="3"
       />
     </label>
-    <div class="row">
-      <button
-        class="button-ghost"
-        type="button"
-        :aria-pressed="tab === 'markdown'"
-        @click="tab = 'markdown'"
-      >
-        Markdown
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        :aria-pressed="tab === 'jira'"
-        @click="tab = 'jira'"
-      >
-        Jira
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        :aria-pressed="tab === 'gherkin'"
-        @click="tab = 'gherkin'"
-      >
-        Gherkin
-      </button>
-    </div>
+    <UiSegmented
+      :model-value="tab"
+      :options="tabOptions"
+      label="Format zgłoszenia"
+      @update:model-value="setTab"
+    />
     <label>
       Wynik
       <textarea
-        class="input mono"
+        class="ui-textarea mono"
         rows="14"
         readonly
         :value="current"

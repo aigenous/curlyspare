@@ -60,21 +60,42 @@ const classes = computed(() => [
     'is-loading': props.loading,
   },
 ])
+
+const hostAttrs = computed(() => {
+  switch (props.as) {
+    case 'button':
+      return {
+        type: props.type,
+        disabled: isDisabled.value,
+      }
+    case 'a':
+      return {
+        href: props.href,
+        target: props.target,
+        rel: props.rel,
+        'aria-disabled': isDisabled.value ? 'true' : undefined,
+        tabindex: isDisabled.value ? -1 : undefined,
+      }
+    case 'RouterLink':
+      return {
+        to: props.to,
+        'aria-disabled': isDisabled.value ? 'true' : undefined,
+        tabindex: isDisabled.value ? -1 : undefined,
+      }
+    default: {
+      const unreachable: never = props.as
+      return unreachable
+    }
+  }
+})
 </script>
 
 <template>
   <component
     :is="tag"
     :class="classes"
-    :type="as === 'button' ? type : undefined"
-    :href="as === 'a' ? href : undefined"
-    :to="as === 'RouterLink' ? to : undefined"
-    :target="as === 'a' ? target : undefined"
-    :rel="as === 'a' ? rel : undefined"
-    :disabled="as === 'button' ? isDisabled : undefined"
-    :aria-disabled="as !== 'button' && isDisabled ? 'true' : undefined"
+    v-bind="hostAttrs"
     :aria-busy="loading ? 'true' : undefined"
-    :tabindex="as !== 'button' && isDisabled ? -1 : undefined"
   >
     <span
       v-if="loading"
