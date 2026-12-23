@@ -67,7 +67,7 @@ usePageMeta({
     <div class="row">
       <RouterLink
         class="btn btn--primary"
-        to="/#narzedzia"
+        to="/narzedzia"
       >
         Otwórz spis narzędzi
       </RouterLink>

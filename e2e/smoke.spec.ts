@@ -3,7 +3,7 @@ import { idDocumentDocumentTitle } from '../src/tools/generators/id-document-cop
 import { tools } from '../src/registry'
 
 const shellPages = [
-  { path: '/', heading: 'Narzędzia, które pokazują obliczenia.', title: /Narzędzia dla programistów — CurlySpare/ },
+  { path: '/', heading: 'Narzędzia dla programistów', title: /Narzędzia dla programistów — CurlySpare/ },
   { path: '/regulamin', heading: 'Regulamin serwisu CurlySpare', title: /Regulamin — CurlySpare/ },
   { path: '/polityka-prywatnosci', heading: 'Polityka prywatności serwisu CurlySpare', title: /Polityka prywatności — CurlySpare/ },
   { path: '/operator', heading: 'Operator', title: /Operator — CurlySpare/ },
@@ -15,8 +15,9 @@ test('home is Polish and lists every registered tool', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
   await expect(page).toHaveTitle(shellPages[0].title)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(shellPages[0].heading)
+  await page.goto('/narzedzia')
   for (const tool of tools) {
-    await expect(page.locator(`a.toc__link[href="/${tool.slug}"]`).first()).toBeVisible()
+    await expect(page.locator(`a.tool-row[href="/${tool.slug}"]`).first()).toBeVisible()
   }
 })
 

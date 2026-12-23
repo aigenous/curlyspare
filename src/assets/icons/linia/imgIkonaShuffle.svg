@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ikona/shuffle" clip-path="url(#clip0_0_45)">
+<path id="Vector" d="M12 9.33333L14.6667 12L12 14.6667" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#475569"/>
+<path id="Vector_2" d="M12 1.33333L14.6667 4L12 6.66667" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#475569"/>
+<path id="Vector_3" d="M1.33333 12H2.64867C3.07966 12.0029 3.50495 11.9014 3.8881 11.704C4.27125 11.5066 4.60085 11.2193 4.84867 10.8667L8.48467 5.8C8.73248 5.44736 9.06208 5.16005 9.44523 4.96267C9.82839 4.76529 10.2537 4.66372 10.6847 4.66667H14.6667" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#475569"/>
+<path id="Vector_4" d="M1.33333 4H2.648C3.14497 3.99654 3.63302 4.13203 4.05709 4.39118C4.48116 4.65034 4.82437 5.02284 5.048 5.46667" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#475569"/>
+<path id="Vector_5" d="M14.6667 12H10.6393C10.2024 11.9955 9.77321 11.8838 9.38959 11.6745C9.00597 11.4653 8.67965 11.165 8.43933 10.8L8.2 10.5" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#475569"/>
+</g>
+<defs>
+<clipPath id="clip0_0_45">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

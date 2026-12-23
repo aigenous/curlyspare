@@ -2,7 +2,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { t } from '../i18n'
 import HomePage from './HomePage.vue'
 
 vi.mock('../composables/usePageMeta', () => ({
@@ -15,7 +14,7 @@ vi.mock('../registry/published', () => ({
 }))
 
 describe('home with an empty allowlist', () => {
-  it('shows an empty state instead of a tool grid', async () => {
+  it('still renders the Linia landing', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [{ path: '/', component: HomePage }],
@@ -29,10 +28,9 @@ describe('home with an empty allowlist', () => {
     app.mount(host)
     await nextTick()
 
-    expect(host.querySelector('h1')?.textContent).toContain('Narzędzia, które')
-    expect(host.textContent).toContain(t('homeEmpty'))
-    expect(host.querySelectorAll('.toc__link')).toHaveLength(0)
-    expect(host.querySelector('.tool-grid')).toBeNull()
+    expect(host.querySelector('h1')?.textContent).toContain('Narzędzia dla programistów')
+    expect(host.textContent).toContain('0 walidatorów')
+    expect(host.querySelectorAll('.category-card')).toHaveLength(6)
 
     app.unmount()
     host.remove()

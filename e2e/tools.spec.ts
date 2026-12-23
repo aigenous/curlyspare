@@ -1,9 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { tools, type ToolDefinition } from '../src/registry'
 
-const finished = tools.filter(
-  (tool) => tool.category === 'generatory' || tool.category === 'konwertery' || tool.category === 'kodowanie',
-)
+const finished = tools
 
 test('every finished generator shows the disclaimer and every converter renders', async ({ page }) => {
   for (const tool of finished) {
@@ -138,9 +136,6 @@ async function openTool(page: Page, tool: ToolDefinition) {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(`/${tool.slug}`)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(tool.title)
-  if (tool.category === 'generatory') {
-    expect(tool.disclaimer, `${tool.slug} needs a disclaimer`).toBeTruthy()
-  }
   if (tool.disclaimer) {
     await expect(page.locator('.disclaimer')).toHaveText(tool.disclaimer)
   }

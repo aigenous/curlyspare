@@ -17,14 +17,13 @@ for (const path of publishedPages) {
         await page.goto(path)
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
 
-        const button = page.locator('header .search-trigger')
-        await expect(button).toHaveAccessibleName('Szukaj')
-        await expect(button).not.toHaveAttribute('aria-label', /.*/)
-        await expect(button.locator('kbd')).toHaveAttribute('aria-hidden', 'true')
-
-        if (path === '/') {
-          await expect(page.locator('.hero kbd')).toHaveAttribute('aria-hidden', 'true')
+        if (width === 390) {
+          await page.getByRole('button', { name: 'Menu' }).click()
         }
+        const button = page.locator('.sidebar-search')
+        await expect(button).toBeVisible()
+        await expect(button).toHaveAccessibleName(/Szukaj/)
+
         if (path === '/404') {
           await expect(page.locator('main kbd')).toHaveAttribute('aria-hidden', 'true')
         }

@@ -8,45 +8,31 @@ usePageMeta({
   path: '/licencje',
 })
 
-const googleFontsCommit = '3e5667764ccfea32ce0c3d58a3a4756de890adc1'
-
 const families = [
   {
-    name: 'Poltawski Nowy',
-    copyright:
-      'Copyright 2020 The Poltawski Nowy Project Authors (https://github.com/kosmynkab/Poltawski-Nowy)',
-    upstream: 'https://github.com/kosmynkab/Poltawski-Nowy',
-    commit: '4d541846c51c5267937a06fd5da9ab7837be166f',
-    files: ['poltawski-nowy-700-latin.woff2', 'poltawski-nowy-700-latin-ext.woff2'],
-  },
-  {
-    name: 'Atkinson Hyperlegible Next',
-    copyright:
-      'Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)',
-    upstream: 'https://github.com/googlefonts/atkinson-hyperlegible-next',
-    commit: '7925f50f649b3813257faf2f4c0b381011f434f1',
+    name: 'Inter',
+    copyright: 'Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)',
+    upstream: 'https://github.com/rsms/inter',
     files: [
-      'atkinson-hyperlegible-next-400-latin.woff2',
-      'atkinson-hyperlegible-next-400-latin-ext.woff2',
-      'atkinson-hyperlegible-next-600-latin.woff2',
-      'atkinson-hyperlegible-next-600-latin-ext.woff2',
-      'atkinson-hyperlegible-next-700-latin.woff2',
-      'atkinson-hyperlegible-next-700-latin-ext.woff2',
-      'atkinson-hyperlegible-next-400-italic-latin.woff2',
-      'atkinson-hyperlegible-next-400-italic-latin-ext.woff2',
+      'inter-400-latin.woff2',
+      'inter-400-latin-ext.woff2',
+      'inter-500-latin.woff2',
+      'inter-500-latin-ext.woff2',
+      'inter-600-latin.woff2',
+      'inter-600-latin-ext.woff2',
     ],
   },
   {
-    name: 'Atkinson Hyperlegible Mono',
-    copyright:
-      'Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)',
-    upstream: 'https://github.com/googlefonts/atkinson-hyperlegible-next-mono',
-    commit: '154d50362016cc3e873eb21d242cd0772384c8f9',
+    name: 'JetBrains Mono',
+    copyright: 'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
+    upstream: 'https://github.com/JetBrains/JetBrainsMono',
     files: [
-      'atkinson-hyperlegible-mono-400-latin.woff2',
-      'atkinson-hyperlegible-mono-400-latin-ext.woff2',
-      'atkinson-hyperlegible-mono-700-latin.woff2',
-      'atkinson-hyperlegible-mono-700-latin-ext.woff2',
+      'jetbrains-mono-400-latin.woff2',
+      'jetbrains-mono-400-latin-ext.woff2',
+      'jetbrains-mono-500-latin.woff2',
+      'jetbrains-mono-500-latin-ext.woff2',
+      'jetbrains-mono-700-latin.woff2',
+      'jetbrains-mono-700-latin-ext.woff2',
     ],
   },
 ] as const
@@ -63,9 +49,7 @@ const families = [
       <a href="/THIRD-PARTY-LICENSES.txt">THIRD-PARTY-LICENSES.txt</a>.
     </p>
     <p>
-      Źródłowe pliki zmiennych pochodzą z
-      <a href="https://github.com/google/fonts">google/fonts</a>
-      w commicie {{ googleFontsCommit }}.
+      Pliki WOFF2 pochodzą z pakietów Fontsource 5.2.8 i są zapisane w repozytorium.
     </p>
     <section
       v-for="family in families"
@@ -78,7 +62,6 @@ const families = [
       <p>
         Upstream:
         <a :href="family.upstream">{{ family.upstream }}</a>
-        @ {{ family.commit }}
       </p>
       <ul>
         <li

@@ -11,6 +11,7 @@ export const publishedSlugList = [
   'edytor-markdown',
   'encje-html',
   'escape-unicode',
+  'formatowanie-html',
   'formatowanie-json',
   'formatowanie-sql',
   'formatowanie-xml',
@@ -43,6 +44,7 @@ export const publishedSlugList = [
   'kodowanie-url',
   'kompresja-gzip',
   'konwerter-isbn',
+  'konwerter-jednostek',
   'konwerter-stref-czasowych',
   'kwota-slownie',
   'licznik-znakow',
@@ -58,8 +60,10 @@ export const publishedSlugList = [
   'tester-regex',
   'toml-na-json',
   'unix-timestamp',
+  'walidator-email',
   'walidator-iban',
   'walidator-json-schema',
+  'walidator-pesel',
   'walidator-vat-ue',
   'walidator-vin',
   'wyrazenie-cron',
@@ -68,7 +72,22 @@ export const publishedSlugList = [
   'zmiana-wielkosci-liter',
 ] as const
 
-export const shellPaths = ['/', '/regulamin', '/polityka-prywatnosci', '/operator', '/licencje'] as const
+export const shellPaths = [
+  '/',
+  '/ulubione',
+  '/ostatnio-uzywane',
+  '/narzedzia',
+  '/kategoria/walidatory',
+  '/kategoria/generatory',
+  '/kategoria/konwertery',
+  '/kategoria/kalkulatory',
+  '/kategoria/formatery',
+  '/kategoria/kodowanie',
+  '/regulamin',
+  '/polityka-prywatnosci',
+  '/operator',
+  '/licencje',
+] as const
 
 export function visibleSlugs(registered: readonly string[], includeDrafts: boolean): string[] {
   if (includeDrafts) return [...registered]

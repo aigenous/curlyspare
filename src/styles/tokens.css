@@ -1,93 +1,93 @@
-/* CurlySpare — design tokens.
-   Direction: a grid notebook. Paper, ink, pen, highlighter.
-   Colours switch with native light-dark(): one definition per token.
-   A forced theme sets data-theme on <html>; otherwise the system decides. */
+/* CurlySpare — Linia design tokens.
+   Light app: white surfaces, slate text, indigo accent.
+   Dark theme keeps the same roles with inverted surfaces. */
 
 :root {
   color-scheme: light dark;
 
-  /* ── Colour: surfaces ────────────────────────────────── */
-  --color-bg:         light-dark(#F6F8FC, #0E1330); /* paper / night notebook */
-  --color-surface:    light-dark(#FFFFFF, #161C40); /* card, field */
-  --color-surface-2:  light-dark(#EDF1F9, #1E2653); /* fill: hover, kbd, code */
-  --color-grid:       light-dark(#DFE6F4, #1A2148); /* grid — decoration only */
-  --color-divider:    light-dark(#D5DCEC, #2B3569); /* decorative rule */
-  --color-border:     light-dark(#6E7BA3, #7481B3); /* control outline, at least 3:1 */
+  --color-bg:            light-dark(#FFFFFF, #0F172A);
+  --color-surface:       light-dark(#FFFFFF, #1E293B);
+  --color-surface-2:     light-dark(#F8FAFC, #162032);
+  --color-sidebar:       light-dark(#F8FAFC, #0B1220);
+  --color-grid:          light-dark(#E2E8F0, #334155);
+  --color-divider:       light-dark(#E2E8F0, #334155);
+  --color-border:        light-dark(#E2E8F0, #334155);
+  --color-border-strong: light-dark(#CBD5E1, #475569);
 
-  /* ── Colour: content ─────────────────────────────────── */
-  --color-text:       light-dark(#131A3A, #EEF1FB); /* ink */
-  --color-text-muted: light-dark(#4A5578, #AEB8DC); /* pencil */
+  --color-text:          light-dark(#0F172A, #F8FAFC);
+  --color-text-muted:    light-dark(#475569, #CBD5E1);
+  --color-text-subtle:   light-dark(#64748B, #94A3B8);
 
-  /* ── Colour: action (pen) ────────────────────────────── */
-  --color-primary:       light-dark(#1F3FCC, #A9B9FF);
-  --color-primary-hover: light-dark(#162E99, #C8D2FF);
-  --color-on-primary:    light-dark(#FFFFFF, #0E1330);
-  --color-primary-soft:  light-dark(#E4EAFF, #232D66);
-  --color-focus:         light-dark(#1F3FCC, #FFD83D);
+  --color-primary:       light-dark(#4F46E5, #818CF8);
+  --color-primary-hover: light-dark(#4338CA, #A5B4FC);
+  --color-on-primary:    light-dark(#FFFFFF, #0F172A);
+  --color-primary-soft:  light-dark(#EEF2FF, #1E1B4B);
+  --color-primary-text:  light-dark(#4338CA, #C7D2FE);
+  --color-primary-line:  light-dark(#C7D2FE, #4338CA);
+  --color-focus:         light-dark(#4F46E5, #818CF8);
 
-  /* ── Colour: highlighter (check digit, [TEST]) ───────── */
-  --color-mark:    #FFD83D;
-  --color-on-mark: #131A3A;
-  --color-mark-border: light-dark(#8A6700, #D9AB00); /* ochre, same hue as the highlighter (48°): ≥ 3:1 vs every surface in both themes */
+  --color-mark:          light-dark(#FEF3C7, #78350F);
+  --color-on-mark:       light-dark(#92400E, #FDE68A);
+  --color-mark-border:   light-dark(#F59E0B, #D97706);
 
-  /* ── Colour: states (always with an icon and text) ───── */
-  --color-ok:         light-dark(#0A6640, #62D6A4);
-  --color-ok-soft:    light-dark(#DFF4EA, #113A33);
-  --color-error:      light-dark(#B42318, #FF9A8C);
-  --color-error-soft: light-dark(#FDEBE9, #45202B);
-  --color-warn:       light-dark(#7A4B00, #F7C453);
-  --color-warn-soft:  light-dark(#FFF3CC, #3D3315);
+  --color-ok:            light-dark(#15803D, #4ADE80);
+  --color-ok-soft:       light-dark(#F0FDF4, #052E16);
+  --color-ok-border:     light-dark(#BBF7D0, #166534);
+  --color-error:         light-dark(#B91C1C, #FCA5A5);
+  --color-error-soft:    light-dark(#FEF2F2, #450A0A);
+  --color-warn:          light-dark(#92400E, #FBBF24);
+  --color-warn-soft:     light-dark(#FEF3C7, #451A03);
 
-  --color-backdrop: rgb(9 12 32 / .6);
+  --color-segment:       light-dark(#F1F5F9, #1E293B);
+  --color-backdrop:      rgb(15 23 42 / .45);
 
-  /* ── Typography ──────────────────────────────────────── */
-  --font-display: "Poltawski Nowy", "Iowan Old Style", Georgia, serif; /* h1, h2, and the logo only */
-  --font-body:    "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --font-mono:    "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-body:    "Inter", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  --text-xs:  .8125rem;  /* 13 — brace labels, kbd */
-  --text-sm:  .875rem;   /* 14 — hints */
-  --text-md:  1rem;      /* 16 — body */
-  --text-lg:  1.125rem;  /* 18 — lead */
-  --text-xl:  1.375rem;  /* 22 — h3, tool h1 on a phone */
-  --text-2xl: 1.75rem;   /* 28 — h2 */
-  --text-3xl: clamp(2rem, 1.5rem + 2.2vw, 2.75rem);    /* inner-page h1 */
-  --text-4xl: clamp(2.5rem, 1.4rem + 4.8vw, 4.5rem);   /* home h1 */
+  --text-xs:  .6875rem;  /* 11 */
+  --text-sm:  .8125rem;  /* 13 */
+  --text-md:  .875rem;   /* 14 */
+  --text-lg:  1rem;      /* 16 */
+  --text-xl:  1.125rem;  /* 18 */
+  --text-2xl: 1.75rem;   /* 28 */
+  --text-3xl: 1.75rem;
+  --text-4xl: 1.875rem;  /* 30 */
 
-  --leading-tight: 1.05;
+  --leading-tight: 1.15;
   --leading-snug:  1.3;
-  --leading-body:  1.55;
+  --leading-body:  1.5;
 
-  /* ── Spacing: the 24 px grid and its fractions ───────── */
-  --grid-size: 1.5rem;
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
   --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4.5rem;
-  --space-9: 6rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
 
-  --control-h: 2.75rem;   /* 44 px — minimum tap target */
-  --wrap:      72rem;
-  --measure:   68ch;
+  --control-h: 2.5rem;
+  --sidebar-w: 264px;
+  --wrap: 72rem;
+  --measure: 68ch;
 
-  /* ── Radii ───────────────────────────────────────────── */
-  --radius-cell:    3px;   /* digit cell */
-  --radius-control: 6px;   /* button, field */
-  --radius-panel:   10px;  /* card, dialog */
+  --radius-kbd:     5px;
+  --radius-nav:     7px;
+  --radius-control: 8px;
+  --radius-segment: 9px;
+  --radius-info:    10px;
+  --radius-panel:   12px;
+  --radius-cell:    8px;
   --radius-pill:    999px;
 
-  /* ── Shadows: only for layers above the page ─────────── */
-  --shadow-raise:   0 1px 2px rgb(9 12 32 / .08), 0 4px 14px rgb(9 12 32 / .08);
-  --shadow-overlay: 0 16px 48px rgb(9 12 32 / .28);
+  --shadow-raise:   0 1px 2px #0f172a1f;
+  --shadow-overlay: 0 12px 32px #0f172a14;
 
-  /* ── Motion ──────────────────────────────────────────── */
   --dur-fast: 120ms;
   --dur:      200ms;
-  --dur-slow: 360ms;  /* highlighter swipe */
+  --dur-slow: 360ms;
   --ease:     cubic-bezier(.2, .7, .2, 1);
 }
 

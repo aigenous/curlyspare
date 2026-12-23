@@ -4,16 +4,16 @@ const messages = {
   skip: 'Przejdź do treści',
   search: 'Szukaj',
   searchLabel: 'Szukaj narzędzia',
-  searchPlaceholder: 'Szukaj narzędzia…',
+  searchPlaceholder: 'Szukaj narzędzi…',
   theme: 'Przełącz motyw',
   paletteLabel: 'Szybkie wyszukiwanie',
-  palettePlaceholder: 'Narzędzie, słowo kluczowe…',
+  palettePlaceholder: 'Szukaj narzędzi…',
   paletteEmpty: 'Nic nie znaleziono.',
   paletteClose: 'Zamknij',
   homeKicker: '100% w przeglądarce',
-  homeTitle: 'Krótkie narzędzia na co dzień',
+  homeTitle: 'Narzędzia dla programistów',
   homeLede:
-    'Formatery, identyfikatory i polskie dane testowe. Wpisane i wygenerowane wartości nie opuszczają tej przeglądarki.',
+    'Walidatory, generatory, konwertery i kalkulatory. Za darmo, bez logowania, liczone lokalnie w przeglądarce.',
   homeEmpty: 'Żadne narzędzie nie jest jeszcze opublikowane.',
   homeNoResults: 'Nie znaleziono pasujących narzędzi.',
   draftBadge: 'Wersja robocza',
@@ -36,12 +36,12 @@ const messages = {
 export type MessageKey = keyof typeof messages
 
 const categories: Record<ToolCategory, string> = {
+  walidatory: 'Walidatory',
   generatory: 'Generatory',
   konwertery: 'Konwertery',
-  kodowanie: 'Kodowanie',
-  tekst: 'Tekst',
-  siec: 'Sieć',
-  inne: 'Inne',
+  kalkulatory: 'Kalkulatory',
+  formatery: 'Formatery',
+  kodowanie: 'Kodowanie i hashe',
 }
 
 export function t(key: MessageKey): string {
@@ -50,4 +50,8 @@ export function t(key: MessageKey): string {
 
 export function categoryLabel(category: ToolCategory): string {
   return categories[category]
+}
+
+export function categoryPath(category: ToolCategory): string {
+  return `/kategoria/${category}`
 }

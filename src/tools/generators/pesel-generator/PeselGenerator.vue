@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import CopyButton from '../../../components/CopyButton.vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import LiniaIcon from '../../../components/LiniaIcon.vue'
 import {
   formatPolishDate,
   generatePesels,
@@ -9,211 +10,369 @@ import {
   type CalendarDate,
   type PeselSex,
 } from '../../../lib/generators'
-import CheckResult from '../CheckResult.vue'
-import { identifiersToCsv, identifiersToJson, downloadText } from '../download'
-import { COUNT_RANGE_ERROR, peselSexLabel, readCount, validationMessage } from '../messages'
-import { GENERATED_NUMBER_LABEL, VALID_NUMBER_LABEL } from '../verdicts'
+import { downloadText } from '../download'
+import { COUNT_RANGE_ERROR, peselSexLabel, readCount } from '../messages'
 
-const birthDate = ref('')
-const sex = ref<'losowa' | PeselSex>('losowa')
-const count = ref(1)
-const generated = ref('')
-const rows = ref<string[]>([])
-const note = ref('')
+interface GeneratedRow {
+  pesel: string
+  birthDate: string
+  sex: string
+}
+
+const dateMode = ref<'range' | 'exact'>('range')
+const fromDate = ref('01.01.1975')
+const toDate = ref('31.12.2005')
+const exactDate = ref('01.01.1975')
+const sex = ref<'losowo' | PeselSex>('losowo')
+const count = ref(8)
+const rows = ref<GeneratedRow[]>([])
 const error = ref('')
-const probe = ref('')
-const verdict = ref('')
-const verdictDetail = ref('')
-const verdictError = ref(false)
+
+const resultLabel = computed(() => `${rows.value.length} numerów · test`)
+
+function parsePlDate(value: string): CalendarDate | null {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value.trim())
+  if (!match) return parseIsoDate(value)
+  return parseIsoDate(`${match[3]}-${match[2]}-${match[1]}`)
+}
 
 function generate() {
   error.value = ''
-  note.value = ''
-  generated.value = ''
-  rows.value = []
   const parsedCount = readCount(count.value)
   if (parsedCount === null) {
     error.value = COUNT_RANGE_ERROR
     return
   }
 
-  let date: CalendarDate | undefined
-  if (birthDate.value) {
-    const parsed = parseIsoDate(birthDate.value)
-    if (parsed === null || parsed.year < 1800 || parsed.year > 2299) {
-      error.value = 'Data musi być prawdziwym dniem z lat 1800–2299.'
-      return
-    }
-    date = parsed
-  }
-
   try {
-    const values = generatePesels(parsedCount, {
-      birthDate: date,
-      sex: sex.value === 'losowa' ? undefined : sex.value,
-    })
-    rows.value = values
-    generated.value = values.join('\n')
-    const only = values[0]
-    if (values.length === 1 && only !== undefined) {
-      const result = validatePesel(only)
-      if (result.valid) {
-        note.value = `${formatPolishDate(result.birthDate)}, ${peselSexLabel(result.sex)}`
+    let values: string[]
+    if (dateMode.value === 'exact') {
+      const date = parsePlDate(exactDate.value)
+      if (!date) {
+        error.value = 'Data musi być prawdziwym dniem w formacie DD.MM.RRRR.'
+        return
       }
+      values = generatePesels(parsedCount, {
+        birthDate: date,
+        sex: sex.value === 'losowo' ? undefined : sex.value,
+      })
+    } else {
+      const from = parsePlDate(fromDate.value)
+      const to = parsePlDate(toDate.value)
+      if (!from || !to) {
+        error.value = 'Zakres dat musi być w formacie DD.MM.RRRR.'
+        return
+      }
+      values = generatePesels(parsedCount, {
+        from,
+        to,
+        sex: sex.value === 'losowo' ? undefined : sex.value,
+      })
     }
+    rows.value = values.map((pesel) => {
+      const result = validatePesel(pesel)
+      return {
+        pesel,
+        birthDate: result.valid ? formatPolishDate(result.birthDate) : '',
+        sex: result.valid ? peselSexLabel(result.sex) : '',
+      }
+    })
   } catch {
     error.value = 'Nie udało się wygenerować numerów dla tych danych.'
   }
 }
 
+function copyAll() {
+  void navigator.clipboard.writeText(rows.value.map((row) => row.pesel).join('\n'))
+}
+
+function copyOne(pesel: string) {
+  void navigator.clipboard.writeText(pesel)
+}
+
 function downloadCsv() {
-  downloadText('pesel.csv', `\uFEFF${identifiersToCsv('pesel', rows.value)}`, 'text/csv;charset=utf-8')
+  const header = 'pesel,data_urodzenia,plec,dane_testowe'
+  const body = rows.value.map((row) => `${row.pesel},${row.birthDate},${row.sex},true`).join('\n')
+  downloadText('pesel.csv', `\uFEFF${header}\n${body}`, 'text/csv;charset=utf-8')
 }
 
 function downloadJson() {
-  downloadText('pesel.json', identifiersToJson(rows.value), 'application/json;charset=utf-8')
+  const payload = rows.value.map((row) => ({
+    pesel: row.pesel,
+    data_urodzenia: row.birthDate,
+    plec: row.sex,
+    dane_testowe: true,
+  }))
+  downloadText('pesel.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8')
 }
 
-function check() {
-  verdictDetail.value = ''
-  const result = validatePesel(probe.value)
-  verdictError.value = !result.valid
-  if (!result.valid) {
-    verdict.value = validationMessage(result.error)
-    return
+function onShortcut(event: KeyboardEvent) {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault()
+    generate()
   }
-  verdict.value = VALID_NUMBER_LABEL
-  verdictDetail.value = `Data urodzenia: ${formatPolishDate(result.birthDate)}. Płeć: ${peselSexLabel(result.sex)}.`
 }
+
+onMounted(() => {
+  window.addEventListener('keydown', onShortcut)
+  generate()
+})
+onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
 </script>
 
 <template>
-  <div class="stack">
-    <section class="stack">
-      <h2>Generowanie</h2>
-      <div class="row">
-        <label>
+  <div>
+    <div class="pesel-layout">
+      <section class="linia-card pesel-options">
+        <h2>Opcje</h2>
+        <p class="field-label">
           Data urodzenia
-          <input
-            v-model="birthDate"
-            class="input"
-            type="date"
-            min="1800-01-01"
-            max="2299-12-31"
+        </p>
+        <div class="segmented">
+          <button
+            type="button"
+            :aria-pressed="dateMode === 'range'"
+            @click="dateMode = 'range'"
           >
+            Zakres dat
+          </button>
+          <button
+            type="button"
+            :aria-pressed="dateMode === 'exact'"
+            @click="dateMode = 'exact'"
+          >
+            Konkretna data
+          </button>
+        </div>
+        <div
+          v-if="dateMode === 'range'"
+          class="date-grid"
+          style="margin-top: 12px"
+        >
+          <label>
+            Od
+            <span class="date-field">
+              <LiniaIcon name="calendar" />
+              <input
+                v-model="fromDate"
+                aria-label="Od"
+              >
+            </span>
+          </label>
+          <label>
+            Do
+            <span class="date-field">
+              <LiniaIcon name="calendar" />
+              <input
+                v-model="toDate"
+                aria-label="Do"
+              >
+            </span>
+          </label>
+        </div>
+        <label
+          v-else
+          style="display: block; margin-top: 12px"
+        >
+          Data
+          <span class="date-field">
+            <LiniaIcon name="calendar" />
+            <input
+              v-model="exactDate"
+              aria-label="Data urodzenia"
+            >
+          </span>
         </label>
-        <label>
+        <p
+          class="field-label"
+          style="margin-top: 14px"
+        >
           Płeć
-          <select
-            v-model="sex"
-            class="input"
+        </p>
+        <div class="segmented">
+          <button
+            type="button"
+            :aria-pressed="sex === 'kobieta'"
+            @click="sex = 'kobieta'"
           >
-            <option value="losowa">
-              Losowa
-            </option>
-            <option value="kobieta">
-              Kobieta
-            </option>
-            <option value="mezczyzna">
-              Mężczyzna
-            </option>
-          </select>
-        </label>
-        <label>
-          Ile numerów
+            Kobieta
+          </button>
+          <button
+            type="button"
+            :aria-pressed="sex === 'mezczyzna'"
+            @click="sex = 'mezczyzna'"
+          >
+            Mężczyzna
+          </button>
+          <button
+            type="button"
+            :aria-pressed="sex === 'losowo'"
+            @click="sex = 'losowo'"
+          >
+            Losowo
+          </button>
+        </div>
+        <label style="display: block; margin-top: 14px">
+          Liczba numerów (1–100)
           <input
             v-model.number="count"
-            class="input"
+            class="count-field"
             type="number"
             min="1"
             max="100"
+            aria-label="Liczba numerów (1–100)"
           >
         </label>
-      </div>
-      <p class="muted">
-        Puste pole daty losuje dzień z lat 1950–2005.
-      </p>
-      <button
-        class="button"
-        type="button"
-        @click="generate"
-      >
-        Generuj
-      </button>
-      <p
-        v-if="error"
-        class="message-error"
-        role="alert"
-      >
-        {{ error }}
-      </p>
-      <p
-        v-if="generated"
-        class="muted"
-      >
-        {{ GENERATED_NUMBER_LABEL }}
-      </p>
-      <label v-if="generated">
-        Wynik
-        <textarea
-          class="input mono"
-          rows="6"
-          readonly
-          :value="generated"
-        />
-      </label>
-      <p
-        v-if="note"
-        class="muted"
-      >
-        {{ note }}
-      </p>
-      <div
-        v-if="generated"
-        class="row"
-      >
-        <CopyButton :text="generated" />
         <button
-          class="button button-ghost"
+          class="btn-linia-primary generate-btn"
           type="button"
-          @click="downloadCsv"
+          @click="generate"
         >
-          Pobierz CSV
+          <LiniaIcon name="refresh" />
+          Generuj
         </button>
-        <button
-          class="button button-ghost"
-          type="button"
-          @click="downloadJson"
+        <p class="hint">
+          Skrót: Ctrl + Enter
+        </p>
+        <p
+          v-if="error"
+          class="message-error"
+          role="alert"
         >
-          Pobierz JSON
-        </button>
+          {{ error }}
+        </p>
+      </section>
+
+      <section class="linia-card pesel-results">
+        <div class="results-head">
+          <h2>Wyniki</h2>
+          <span class="badge-test">{{ resultLabel }}</span>
+          <div class="results-actions">
+            <button
+              class="btn-linia-primary"
+              type="button"
+              @click="copyAll"
+            >
+              <LiniaIcon name="copy" />
+              Kopiuj wszystkie
+            </button>
+            <button
+              class="btn-linia"
+              type="button"
+              @click="downloadCsv"
+            >
+              Pobierz CSV
+              <LiniaIcon name="download" />
+            </button>
+            <button
+              class="btn-linia"
+              type="button"
+              @click="downloadJson"
+            >
+              Pobierz JSON
+              <LiniaIcon name="download" />
+            </button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="pesel-table">
+            <thead>
+              <tr>
+                <th class="col-index">
+                  #
+                </th>
+                <th>
+                  PESEL
+                </th>
+                <th>
+                  <span class="wide-only">Data urodzenia</span>
+                  <span class="narrow-only">Data</span>
+                </th>
+                <th>
+                  Płeć
+                </th>
+                <th>
+                  <span class="wide-only">Oznaczenie</span>
+                  <span class="narrow-only">Test</span>
+                </th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="(row, index) in rows"
+                :key="row.pesel"
+              >
+                <td class="col-index">
+                  {{ index + 1 }}
+                </td>
+                <td class="mono">
+                  {{ row.pesel }}
+                </td>
+                <td>
+                  {{ row.birthDate }}
+                </td>
+                <td>
+                  {{ row.sex }}
+                </td>
+                <td>
+                  <span class="badge-test">TEST</span>
+                </td>
+                <td>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    :aria-label="`Kopiuj ${row.pesel}`"
+                    @click="copyOne(row.pesel)"
+                  >
+                    <LiniaIcon name="copyRow" />
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">
+          <LiniaIcon name="info" />
+          Eksport CSV/JSON dodaje pole dane_testowe: true do każdego rekordu.
+        </p>
+      </section>
+    </div>
+
+    <section style="margin-top: 28px">
+      <h2 class="h3">
+        Powiązane narzędzia
+      </h2>
+      <div class="related-grid">
+        <RouterLink
+          class="linia-card related-card"
+          to="/generator-nip"
+        >
+          <strong>Walidator NIP</strong>
+          <span>Suma kontrolna NIP</span>
+        </RouterLink>
+        <RouterLink
+          class="linia-card related-card"
+          to="/generator-regon"
+        >
+          <strong>Generator REGON</strong>
+          <span>9 i 14 cyfr, dane testowe</span>
+        </RouterLink>
+        <RouterLink
+          class="linia-card related-card"
+          to="/walidator-iban"
+        >
+          <strong>Walidator IBAN</strong>
+          <span>Polskie i zagraniczne rachunki</span>
+        </RouterLink>
+        <RouterLink
+          class="linia-card related-card"
+          to="/generator-danych-testowych"
+        >
+          <strong>Generator danych osobowych</strong>
+          <span>Imiona, adresy, telefony</span>
+        </RouterLink>
       </div>
-    </section>
-    <section class="stack">
-      <h2>Sprawdzanie</h2>
-      <label>
-        Numer PESEL
-        <input
-          v-model="probe"
-          class="input mono"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          spellcheck="false"
-        >
-      </label>
-      <button
-        class="button"
-        type="button"
-        @click="check"
-      >
-        Sprawdź
-      </button>
-      <CheckResult
-        :message="verdict"
-        :error="verdictError"
-        :detail="verdictDetail"
-      />
     </section>
   </div>
 </template>

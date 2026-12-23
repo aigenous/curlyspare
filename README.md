@@ -6,7 +6,7 @@ The shell is Vue 3, TypeScript, Vite, and vite-ssg, installed with pnpm. The too
 
 ## Tools
 
-Sixty-one tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry.
+Sixty-five tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry. Categories are Walidatory, Generatory, Konwertery, Kalkulatory, Formatery, and Kodowanie i hashe.
 
 ### Generatory (`generatory`)
 
@@ -134,7 +134,7 @@ Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare
 - `src/pages` — home, tool page, legal pages, 404.
 - `src/components`, `src/composables`, `src/router`, `src/styles` — shell, theme, routes, and tokens.
 - `src/site.ts`, `src/brand.ts`, `src/i18n.ts` — site name, operator data, shared disclaimer, and UI strings.
-- `e2e/` — Playwright. `tests/` — Vitest guards and registry checks. `scripts/check-licenses.mjs` — fails the build of the dependency tree when a package is copyleft-only.
+- `e2e/` — Playwright. `tests/` — Vitest guards and registry checks. `scripts/check-licenses.ts` — fails the build of the dependency tree when a package is copyleft-only. `scripts/check-site-url.ts` — fails a production build that still publishes the placeholder host.
 - `public/` — static files such as the favicon.
 - `vercel.json` — hosting settings described below.
 
@@ -143,7 +143,7 @@ Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare
 The contract in `src/registry/types.ts` is:
 
 ```ts
-export type ToolCategory = 'generatory' | 'konwertery' | 'kodowanie' | 'tekst' | 'siec' | 'inne'
+export type ToolCategory = 'walidatory' | 'generatory' | 'konwertery' | 'kalkulatory' | 'formatery' | 'kodowanie'
 
 export interface ToolDefinition {
   slug: string
@@ -207,7 +207,7 @@ The project is [MIT](LICENSE):
 Copyright (c) 2026 Piotr Szewczyk
 ```
 
-Production dependencies, including transitive ones, are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). The file follows `pnpm licenses list --prod`. Each entry has the installed version, the copyright line, and the licence text from that package. The same file also records the three self-hosted font families (Poltawski Nowy, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono) and the SIL Open Font License 1.1 text.
+Production dependencies, including transitive ones, are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). The file follows `pnpm licenses list --prod`. Each entry has the installed version, the copyright line, and the licence text from that package. The same file also records the two self-hosted font families (Inter and JetBrains Mono) and the SIL Open Font License 1.1 text.
 
 DOMPurify is `(MPL-2.0 OR Apache-2.0)`; both texts are in the notices file. Other licences in the tree include BSD-3-Clause (`diff`, `smol-toml`, `fast-uri`, and others), BSD-2-Clause (`entities`), ISC (`yaml` and others), Apache-2.0 (`typescript`), Python-2.0 (`argparse`), and CC0-1.0 (`railroad-diagrams`).
 

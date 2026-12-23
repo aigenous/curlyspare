@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'],
+    ignores: ['dist/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', '.vite-ssg-temp/**'],
   },
   js.configs.recommended,
   {
@@ -20,6 +20,7 @@ export default tseslint.config(
         HTMLElement: 'readonly',
         HTMLInputElement: 'readonly',
         HTMLSelectElement: 'readonly',
+        performance: 'readonly',
       },
     },
   },
@@ -36,6 +37,16 @@ export default tseslint.config(
   {
     rules: {
       'vue/multi-word-component-names': 'off',
+    },
+  },
+  {
+    files: ['scripts/**/*.ts', 'vite.config.ts', 'vitest.config.ts', 'playwright.config.ts', 'tests/**/*.ts'],
+    languageOptions: {
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        Buffer: 'readonly',
+      },
     },
   },
 )
