@@ -1,4 +1,5 @@
 import { converterTools } from '../tools/converters'
+import { devTools } from '../tools/dev'
 import { generatorTools } from '../tools/generators'
 import { miscTools } from '../tools/misc'
 import type { ToolCategory, ToolDefinition } from './types'
@@ -12,7 +13,7 @@ export const categories: readonly ToolCategory[] = [
   'kodowanie',
 ]
 
-export const tools: ToolDefinition[] = [...generatorTools, ...converterTools, ...miscTools]
+export const tools: ToolDefinition[] = [...generatorTools, ...converterTools, ...miscTools, ...devTools]
 
 const reservedSlugs = new Set([
   'regulamin',

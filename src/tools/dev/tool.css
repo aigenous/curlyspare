@@ -1,0 +1,176 @@
+.dev {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.dev-field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.dev-area {
+  min-height: 12rem;
+  resize: vertical;
+  font-family: var(--font-mono, var(--mono));
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.dev-output {
+  min-height: 8rem;
+}
+
+.dev-options,
+.dev-actions,
+.dev-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.9rem;
+  align-items: center;
+}
+
+.dev-check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.dev-narrow {
+  width: auto;
+  min-width: 8rem;
+  font-weight: 400;
+}
+
+.dev-message {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+}
+
+.dev-error {
+  background: var(--color-error-soft, var(--danger-soft));
+  color: var(--color-error, var(--danger));
+}
+
+.dev-ok {
+  background: var(--color-ok-soft, var(--primary-soft));
+  color: var(--color-text, var(--ink));
+}
+
+.dev-note {
+  margin: 0;
+  color: var(--color-text-muted, var(--ink-muted));
+  font-weight: 400;
+}
+
+.dev-split,
+.dev-wizard {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.dev-tree {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-tree button {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--color-border, var(--line));
+  background: var(--color-surface, var(--bg-elevated));
+  color: inherit;
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--font-mono, var(--mono));
+  cursor: pointer;
+}
+
+.dev-tree button[aria-current='true'] {
+  border-color: var(--color-primary, var(--primary));
+  background: var(--color-primary-soft, var(--primary-soft));
+}
+
+.dev-code {
+  margin: 0;
+  padding: 0.85rem;
+  overflow: auto;
+  min-height: 16rem;
+  border: 1px solid var(--color-border, var(--line));
+  border-radius: 12px;
+  background: var(--color-surface-2, var(--bg-elevated));
+  font-family: var(--font-mono, var(--mono));
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre;
+}
+
+.dev-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dev-preview {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-border, var(--line));
+  border-radius: 12px;
+  background: var(--color-surface, var(--bg-elevated));
+}
+
+.dev-serp-url {
+  color: var(--color-ok, #15803d);
+  font-size: 0.85rem;
+}
+
+.dev-serp-title {
+  color: var(--color-primary, #1a0dab);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.dev-card-image {
+  min-height: 8rem;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-2, #f8fafc);
+  color: var(--color-text-muted, var(--ink-muted));
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dev-card-image img {
+  width: 100%;
+  max-height: 12rem;
+  object-fit: cover;
+}
+
+.dev h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.05rem;
+}
+
+.dev .button:disabled,
+.dev .button-ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (min-width: 800px) {
+  .dev-split,
+  .dev-wizard,
+  .dev-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .dev-wizard {
+    grid-template-columns: minmax(12rem, 16rem) 1fr;
+  }
+}

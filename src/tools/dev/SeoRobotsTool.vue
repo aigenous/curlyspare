@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { computed, reactive } from 'vue'
+import CopyButton from '../../components/CopyButton.vue'
+import { buildRobotsTxt, buildSeoHtml, previewHost, type RobotsDirective } from '../../lib/dev/seo'
+
+const seo = reactive({
+  title: 'CurlySpare — narzędzia w przeglądarce',
+  description: 'Lokalne narzędzia dla programistów. Dane nie wychodzą z przeglądarki.',
+  canonical: 'https://example.com/',
+  siteName: 'CurlySpare',
+  locale: 'pl_PL',
+  image: 'https://example.com/og.png',
+  twitterCard: 'summary_large_image' as const,
+  twitterSite: '',
+  robots: 'index,follow' as RobotsDirective,
+  robotsTxt: '',
+})
+
+const robots = reactive({
+  userAgent: '*',
+  allow: '/',
+  disallow: '/admin',
+  sitemap: 'https://example.com/sitemap.xml',
+  crawlDelay: '',
+})
+
+const html = computed(() => buildSeoHtml(seo))
+const robotsTxt = computed(() => buildRobotsTxt(robots))
+const host = computed(() => previewHost(seo.canonical))
+</script>
+
+<template>
+  <div class="dev">
+    <div class="dev-grid">
+      <label class="dev-field">Tytuł <input
+        v-model="seo.title"
+        class="input"
+        type="text"
+      ></label>
+      <label class="dev-field">Opis <input
+        v-model="seo.description"
+        class="input"
+        type="text"
+      ></label>
+      <label class="dev-field">Canonical <input
+        v-model="seo.canonical"
+        class="input"
+        type="url"
+      ></label>
+      <label class="dev-field">Nazwa serwisu <input
+        v-model="seo.siteName"
+        class="input"
+        type="text"
+      ></label>
+      <label class="dev-field">Obraz OG <input
+        v-model="seo.image"
+        class="input"
+        type="url"
+      ></label>
+      <label class="dev-field">
+        robots
+        <select
+          v-model="seo.robots"
+          class="input"
+        >
+          <option value="index,follow">index,follow</option>
+          <option value="noindex,follow">noindex,follow</option>
+          <option value="index,nofollow">index,nofollow</option>
+          <option value="noindex,nofollow">noindex,nofollow</option>
+        </select>
+      </label>
+    </div>
+    <div class="dev-split">
+      <article class="dev-preview">
+        <h2>Podgląd wyszukiwarki</h2>
+        <p class="dev-serp-url">
+          {{ host }}
+        </p>
+        <p class="dev-serp-title">
+          {{ seo.title }}
+        </p>
+        <p>{{ seo.description }}</p>
+      </article>
+      <article class="dev-preview">
+        <h2>Karta społecznościowa</h2>
+        <div class="dev-card-image">
+          <span>{{ seo.image || 'Brak obrazu' }}</span>
+        </div>
+        <strong>{{ seo.title }}</strong>
+        <p>{{ seo.description }}</p>
+        <p class="dev-note">
+          {{ host }}
+        </p>
+      </article>
+    </div>
+    <label class="dev-field">
+      HTML meta
+      <textarea
+        class="input dev-area"
+        readonly
+        :value="html"
+      />
+    </label>
+    <CopyButton :text="html" />
+    <h2>robots.txt</h2>
+    <div class="dev-grid">
+      <label class="dev-field">User-agent <input
+        v-model="robots.userAgent"
+        class="input"
+        type="text"
+      ></label>
+      <label class="dev-field">Sitemap <input
+        v-model="robots.sitemap"
+        class="input"
+        type="url"
+      ></label>
+      <label class="dev-field">Allow <textarea
+        v-model="robots.allow"
+        class="input"
+        rows="3"
+      /></label>
+      <label class="dev-field">Disallow <textarea
+        v-model="robots.disallow"
+        class="input"
+        rows="3"
+      /></label>
+    </div>
+    <textarea
+      class="input dev-area dev-output"
+      readonly
+      :value="robotsTxt"
+    />
+    <CopyButton :text="robotsTxt" />
+  </div>
+</template>
+
+<style
+  scoped
+  src="./tool.css"
+></style>

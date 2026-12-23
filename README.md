@@ -6,7 +6,7 @@ The shell is Vue 3, TypeScript, Vite, and vite-ssg, installed with pnpm. The too
 
 ## Tools
 
-Sixty-five tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry. Categories are Walidatory, Generatory, Konwertery, Kalkulatory, Formatery, and Kodowanie i hashe.
+Seventy-two tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`, then `devTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry. Categories are Walidatory, Generatory, Konwertery, Kalkulatory, Formatery, and Kodowanie i hashe.
 
 ### Generatory (`generatory`)
 
@@ -99,6 +99,18 @@ Sixty-five tools, in registry order (`generatorTools`, then `converterTools`, th
 | Wyrażenie cron po polsku | `wyrazenie-cron` | Tłumaczy wyrażenie cron na polski i pokazuje pięć kolejnych uruchomień w strefie Europe/Warsaw. |
 | HEX na RGB i HSL: konwerter kolorów | `hex-na-rgb` | Przelicza kolor między HEX, RGB i HSL. |
 
+### Narzędzia deweloperskie (`devTools`)
+
+| Title | Slug | Description |
+| --- | --- | --- |
+| Kreator plików startowych projektu | `kreator-plikow-startowych` | Układa package.json, tsconfig, lint, Docker i CI dla Vue, Next.js, Node, NestJS albo Pythona. Paczka ZIP powstaje w przeglądarce. |
+| Generator i porównywarka .env | `generator-env` | Z pliku .env robi bezpieczny .env.example, porównuje klucze i wskazuje duplikaty oraz błędy formatu. |
+| Konwerter JSON/CSV na SQL | `json-csv-na-sql` | Z JSON albo CSV buduje CREATE TABLE i INSERT. Dialekty: PostgreSQL, MySQL i SQLite. |
+| Kreator nagłówków bezpieczeństwa | `kreator-naglowkow-bezpieczenstwa` | Składa CSP, HSTS, X-Frame-Options, Referrer-Policy i Permissions-Policy do vercel.json, next.config albo Nginx. |
+| Kalkulator i tester SemVer | `kalkulator-semver` | Podbija major, minor, patch i prerelease, porównuje wersje i sprawdza zakresy ^, ~ oraz >=. |
+| Generator robots.txt i meta tagów SEO | `generator-robots-seo` | Układa robots.txt oraz meta, Open Graph i Twitter Card z podglądem wyniku wyszukiwania i karty społecznościowej. |
+| Generator schematów Zod i JSON Schema | `generator-schematow-zod` | Z przykładowego JSON buduje interfejs TypeScript, schemat Zod oraz JSON Schema draft-07 albo 2020-12. |
+
 ## Requirements
 
 - Node.js `>=22` (`engines` in `package.json`)
@@ -129,8 +141,8 @@ pnpm dev
 ## Project layout
 
 - `src/registry` — `ToolDefinition` and the `tools` array. Home, search, routes, and the sitemap read it.
-- `src/tools/generators`, `src/tools/converters`, `src/tools/misc` — tool screens, registered from each folder's `index.ts`.
-- `src/lib/generators`, `src/lib/converters`, `src/lib/misc` — logic used by those screens.
+- `src/tools/generators`, `src/tools/converters`, `src/tools/misc`, `src/tools/dev` — tool screens, registered from each folder's `index.ts`.
+- `src/lib/generators`, `src/lib/converters`, `src/lib/misc`, `src/lib/dev` — logic used by those screens.
 - `src/pages` — product landing (`/`), tool directory (`/narzedzia`), tool page, legal pages, 404.
 - `src/components`, `src/composables`, `src/router`, `src/styles` — shell, theme, routes, and tokens.
 - `src/site.ts`, `src/brand.ts`, `src/i18n.ts` — site name, operator data, shared disclaimer, and UI strings.
@@ -157,7 +169,7 @@ export interface ToolDefinition {
 ```
 
 1. Put pure logic in the matching `src/lib/...` folder and the screen in the matching `src/tools/...` folder.
-2. Append a `ToolDefinition` to `generatorTools`, `converterTools`, or `miscTools`. `src/registry/index.ts` spreads those arrays in that order.
+2. Append a `ToolDefinition` to `generatorTools`, `converterTools`, `miscTools`, or `devTools`. `src/registry/index.ts` spreads those arrays in that order.
 3. `slug` is lowercase words separated by single hyphens, unique, and not `regulamin`, `polityka-prywatnosci`, `operator`, `licencje`, or `404`.
 4. `component` must resolve to a Vue module (`{ default: Component }`). The shell renders the title, description, and optional disclaimer, then the component.
 5. `keywords` feed search. No server calls and no analytics.
