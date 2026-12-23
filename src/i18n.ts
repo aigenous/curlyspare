@@ -11,9 +11,9 @@ const messages = {
   paletteEmpty: 'Nic nie znaleziono.',
   paletteClose: 'Zamknij',
   homeKicker: '100% w przeglądarce',
-  homeTitle: 'Narzędzia dla programistów',
+  homeTitle: 'Narzędzia dla programistów i testerów',
   homeLede:
-    'Walidatory, generatory, konwertery i kalkulatory. Za darmo, bez logowania, liczone lokalnie w przeglądarce.',
+    'Narzędzia dla programistów i testerów — 100% lokalnie w przeglądarce, zero wysyłania danych.',
   homeEmpty: 'Żadne narzędzie nie jest jeszcze opublikowane.',
   homeNoResults: 'Nie znaleziono pasujących narzędzi.',
   draftBadge: 'Wersja robocza',

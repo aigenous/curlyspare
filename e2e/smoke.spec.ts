@@ -3,7 +3,7 @@ import { idDocumentDocumentTitle } from '../src/tools/generators/id-document-cop
 import { tools } from '../src/registry'
 
 const shellPages = [
-  { path: '/', heading: 'Narzędzia dla programistów', title: /Narzędzia dla programistów — CurlySpare/ },
+  { path: '/', heading: 'Narzędzia dla programistów i testerów', title: /Narzędzia dla programistów i testerów — CurlySpare/ },
   { path: '/regulamin', heading: 'Regulamin serwisu CurlySpare', title: /Regulamin — CurlySpare/ },
   { path: '/polityka-prywatnosci', heading: 'Polityka prywatności serwisu CurlySpare', title: /Polityka prywatności — CurlySpare/ },
   { path: '/operator', heading: 'Operator', title: /Operator — CurlySpare/ },
@@ -77,7 +77,7 @@ test('sitemap lists every tool slug and the shell pages', async ({ request }) =>
   const response = await request.get('/sitemap.xml')
   expect(response.ok()).toBeTruthy()
   const xml = await response.text()
-  for (const path of ['/', '/regulamin', '/polityka-prywatnosci', '/operator', '/licencje']) {
+  for (const path of ['/', '/narzedzia', '/regulamin', '/polityka-prywatnosci', '/operator', '/licencje']) {
     expect(xml, path).toContain(`https://devnarzedzia.example${path === '/' ? '/' : path}</loc>`)
   }
   for (const tool of tools) {

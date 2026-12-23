@@ -24,25 +24,33 @@ const tool = computed(() => {
 })
 
 const crumbs = computed(() => {
+  if (route.path === '/') return [{ label: 'Start', to: '' }]
+  const start = { label: 'Start', to: '/' }
   if (tool.value) {
     return [
+      start,
+      { label: 'Narzędzia', to: '/narzedzia' },
       { label: categoryLabel(tool.value.category), to: categoryPath(tool.value.category) },
       { label: tool.value.title, to: '' },
     ]
   }
-  if (route.path === '/ulubione') return [{ label: 'Ulubione', to: '' }]
-  if (route.path === '/ostatnio-uzywane') return [{ label: 'Ostatnio używane', to: '' }]
-  if (route.path === '/narzedzia') return [{ label: 'Wszystkie narzędzia', to: '' }]
+  if (route.path === '/ulubione') return [start, { label: 'Ulubione', to: '' }]
+  if (route.path === '/ostatnio-uzywane') return [start, { label: 'Ostatnio używane', to: '' }]
+  if (route.path === '/narzedzia') return [start, { label: 'Narzędzia', to: '' }]
   if (route.path.startsWith('/kategoria/')) {
     const category = route.path.slice('/kategoria/'.length)
     const known = categories.includes(category as ToolCategory)
-    return [{ label: known ? categoryLabel(category as ToolCategory) : 'Kategoria', to: '' }]
+    return [
+      start,
+      { label: 'Narzędzia', to: '/narzedzia' },
+      { label: known ? categoryLabel(category as ToolCategory) : 'Kategoria', to: '' },
+    ]
   }
-  if (route.path === '/regulamin') return [{ label: 'Regulamin', to: '' }]
-  if (route.path === '/polityka-prywatnosci') return [{ label: 'Polityka prywatności', to: '' }]
-  if (route.path === '/operator') return [{ label: 'Operator', to: '' }]
-  if (route.path === '/licencje') return [{ label: 'Licencje', to: '' }]
-  return [{ label: 'Start', to: '' }]
+  if (route.path === '/regulamin') return [start, { label: 'Regulamin', to: '' }]
+  if (route.path === '/polityka-prywatnosci') return [start, { label: 'Polityka prywatności', to: '' }]
+  if (route.path === '/operator') return [start, { label: 'Operator', to: '' }]
+  if (route.path === '/licencje') return [start, { label: 'Licencje', to: '' }]
+  return [start, { label: 'Nie znaleziono', to: '' }]
 })
 
 async function copyLink() {

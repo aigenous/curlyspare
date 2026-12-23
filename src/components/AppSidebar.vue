@@ -80,6 +80,15 @@ function categoryActive(category: ToolCategory): boolean {
       </RouterLink>
       <RouterLink
         class="nav-item"
+        to="/narzedzia"
+        :aria-current="route.path === '/narzedzia' ? 'page' : undefined"
+        @click="emit('navigate')"
+      >
+        <LiniaIcon name="search" />
+        Narzędzia
+      </RouterLink>
+      <RouterLink
+        class="nav-item"
         to="/ulubione"
         :aria-current="route.path === '/ulubione' ? 'page' : undefined"
         @click="emit('navigate')"

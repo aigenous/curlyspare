@@ -14,10 +14,13 @@ vi.mock('../registry/published', () => ({
 }))
 
 describe('home with an empty allowlist', () => {
-  it('still renders the Linia landing', async () => {
+  it('still renders the product landing', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
-      routes: [{ path: '/', component: HomePage }],
+      routes: [
+        { path: '/', component: HomePage },
+        { path: '/narzedzia', component: { template: '<div />' } },
+      ],
     })
     const host = document.createElement('div')
     document.body.append(host)
@@ -28,9 +31,14 @@ describe('home with an empty allowlist', () => {
     app.mount(host)
     await nextTick()
 
-    expect(host.querySelector('h1')?.textContent).toContain('Narzędzia dla programistów')
-    expect(host.textContent).toContain('0 walidatorów')
+    expect(host.querySelector('h1')?.textContent).toContain('Narzędzia dla programistów i testerów')
+    expect(host.textContent).toContain('100% lokalnie w przeglądarce, zero wysyłania danych')
+    expect(host.querySelector('a[href="/narzedzia"]')?.textContent).toContain('Przeglądaj wszystkie narzędzia')
     expect(host.querySelectorAll('.category-card')).toHaveLength(6)
+    expect(host.textContent).toContain('Dlaczego 100% lokalnie?')
+    expect(host.textContent).toContain('Dla programisty')
+    expect(host.textContent).toContain('Dla testera QA')
+    expect(host.querySelector('.landing-preview')).not.toBeNull()
 
     app.unmount()
     host.remove()

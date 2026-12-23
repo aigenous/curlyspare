@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const publishedPages = ['/', '/regulamin', '/polityka-prywatnosci', '/operator', '/licencje', '/404']
+const publishedPages = ['/', '/narzedzia', '/regulamin', '/polityka-prywatnosci', '/operator', '/licencje', '/404']
 const widths = [1280, 390] as const
 const themes = ['light', 'dark'] as const
 

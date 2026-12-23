@@ -26,8 +26,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/narzedzia',
     name: 'all-tools',
-    component: () => import('../pages/ToolListPage.vue'),
-    meta: { list: 'all' },
+    component: () => import('../pages/DirectoryPage.vue'),
   },
   ...categories.map((category) => ({
     path: `/kategoria/${category}`,

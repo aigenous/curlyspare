@@ -3,21 +3,30 @@ import { computed, onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { brand } from '../brand'
 import CommandPalette from '../components/CommandPalette.vue'
+import LandingPreview from '../components/landing/LandingPreview.vue'
 import LiniaIcon, { type LiniaIconName } from '../components/LiniaIcon.vue'
-import ToolRow from '../components/ToolRow.vue'
 import { usePageMeta } from '../composables/usePageMeta'
+import { usePalette } from '../composables/usePalette'
 import { categoryLabel, categoryPath } from '../i18n'
-import { categoryExamples, popularTools, recentTools, toolCountLabel, toolsWord } from '../lib/landing/linia'
-import { homeDescription } from '../lib/landing/copy'
+import {
+  categoryExamples,
+  developerWorkflow,
+  landingPopularTools,
+  pillarExamples,
+  resolveListedTools,
+  testerWorkflow,
+  toolsWord,
+} from '../lib/landing/linia'
+import { homeDescription, homeLead, homeTitle } from '../lib/landing/copy'
 import { categories } from '../registry'
 import { legacyAnchorRedirect } from '../registry/catalogue'
 import { publicTools } from '../registry/published'
 import type { ToolCategory } from '../registry/types'
 
 const router = useRouter()
+const palette = usePalette()
 const publishedTools = publicTools()
 const toolCount = publishedTools.length
-const changelogUrl = 'https://github.com/aigenous/CurlySpare/commits/main'
 
 const categoryIcons: Record<ToolCategory, LiniaIconName> = {
   walidatory: 'ccheckCard',
@@ -36,8 +45,17 @@ const counts = computed(() => {
   return map
 })
 
+const popular = computed(() => resolveListedTools(landingPopularTools, publishedTools))
+
+function examplesFor(category: ToolCategory) {
+  const slugs = pillarExamples[category]
+  return slugs
+    .map((slug) => publishedTools.find((tool) => tool.slug === slug))
+    .filter((tool) => tool !== undefined)
+}
+
 usePageMeta({
-  title: `Narzędzia dla programistów — ${brand.name}`,
+  title: `${homeTitle} — ${brand.name}`,
   description: homeDescription,
   path: '/',
 })
@@ -49,118 +67,167 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="landing">
-    <section class="landing-hero">
+  <div class="landing landing--product">
+    <section class="landing-hero landing-hero--product">
       <div>
-        <h1>Narzędzia dla programistów</h1>
-        <p class="landing-lead">
-          {{ toolCountLabel(toolCount) }}
+        <p class="landing-kicker">
+          100% lokalnie w przeglądarce
         </p>
-        <div style="margin-top: 20px">
+        <h1>{{ homeTitle }}</h1>
+        <p class="landing-lead">
+          {{ homeLead }}
+        </p>
+        <div class="landing-actions">
+          <RouterLink
+            class="btn-linia-primary"
+            to="/narzedzia"
+          >
+            Przeglądaj wszystkie narzędzia
+          </RouterLink>
+          <button
+            class="btn-linia"
+            type="button"
+            aria-keyshortcuts="Control+K Meta+K"
+            @click="palette.show()"
+          >
+            Szukaj narzędzi
+            <kbd class="kbd-chip">Ctrl K</kbd>
+          </button>
+        </div>
+        <div class="landing-search">
           <CommandPalette
             inline
-            initial-query="pesel"
+            initial-query=""
           />
         </div>
       </div>
-      <aside class="why-card">
-        <h2>Dlaczego CurlySpare</h2>
-        <div class="why-row">
-          <span class="why-icon"><LiniaIcon name="gift" /></span>
-          <div>
-            <strong>Darmowe</strong>
-            <p>Wszystkie narzędzia, bez planów i limitów.</p>
-          </div>
-        </div>
-        <div class="why-row">
-          <span class="why-icon"><LiniaIcon name="lock" /></span>
-          <div>
-            <strong>Bez logowania</strong>
-            <p>Żadnych kont ani maili.</p>
-          </div>
-        </div>
-        <div class="why-row">
-          <span class="why-icon"><LiniaIcon name="shieldAccent" /></span>
-          <div>
-            <strong>Lokalnie w przeglądarce</strong>
-            <p>Dane nie trafiają na żaden serwer.</p>
-          </div>
-        </div>
-        <div class="why-row">
-          <span class="why-icon"><LiniaIcon name="codeAccent" /></span>
-          <div>
-            <strong>Otwarte i przejrzyste</strong>
-            <p>Kod na licencji MIT, publiczny changelog.</p>
-          </div>
-        </div>
-      </aside>
+      <LandingPreview />
     </section>
 
     <section id="kategorie">
       <div class="section-head">
-        <h2>Kategorie</h2>
+        <h2>Generatory, walidatory i pozostałe filary</h2>
         <RouterLink to="/narzedzia">
-          Wszystkie narzędzia ({{ toolCount }})
+          Katalog ({{ toolCount }})
         </RouterLink>
       </div>
       <div class="category-grid">
-        <RouterLink
+        <article
           v-for="category in categories"
           :key="category"
           class="linia-card category-card"
-          :to="categoryPath(category)"
         >
           <div class="category-card__top">
             <LiniaIcon :name="categoryIcons[category]" />
             <span class="category-card__count">{{ toolsWord(counts.get(category) ?? 0) }}</span>
           </div>
-          <h3>{{ categoryLabel(category) }}</h3>
+          <h3>
+            <RouterLink :to="categoryPath(category)">
+              {{ categoryLabel(category) }}
+            </RouterLink>
+          </h3>
           <p>{{ categoryExamples[category] }}</p>
-        </RouterLink>
+          <ul class="pillar-examples">
+            <li
+              v-for="tool in examplesFor(category)"
+              :key="tool.slug"
+            >
+              <RouterLink :to="`/${tool.slug}`">
+                {{ tool.title }}
+              </RouterLink>
+            </li>
+          </ul>
+        </article>
       </div>
     </section>
 
-    <section class="split-lists">
-      <div>
-        <div class="section-head">
-          <h2>Popularne</h2>
-          <a href="#popularne">Zobacz ranking</a>
-        </div>
-        <div
-          id="popularne"
-          class="linia-card"
-        >
-          <ToolRow
-            v-for="item in popularTools"
-            :key="item.slug"
-            :to="`/${item.slug}`"
-            :mark="item.mark"
-            :title="item.title"
-            :description="item.description"
-            :meta="categoryLabel(publishedTools.find((tool) => tool.slug === item.slug)?.category ?? 'walidatory')"
-          />
-        </div>
+    <section
+      id="lokalnie"
+      class="trust-section"
+    >
+      <div class="section-head">
+        <h2>Dlaczego 100% lokalnie?</h2>
       </div>
-      <div>
-        <div class="section-head">
-          <h2>Ostatnio dodane</h2>
-          <a
-            :href="changelogUrl"
-            target="_blank"
-            rel="noreferrer"
-          >Changelog</a>
-        </div>
-        <div class="linia-card">
-          <ToolRow
-            v-for="item in recentTools"
-            :key="item.slug"
-            :to="`/${item.slug}`"
-            :mark="item.mark"
-            :title="item.title"
-            :description="item.description"
-            :meta="categoryLabel(publishedTools.find((tool) => tool.slug === item.slug)?.category ?? 'generatory')"
-          />
-        </div>
+      <div class="trust-grid">
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="shieldAccent" /></span>
+          <h3>Zero wywołań serwera</h3>
+          <p>Wpisane i wygenerowane wartości zostają w tej karcie. Narzędzia nie wysyłają ich do API ani na hosting.</p>
+        </article>
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="lock" /></span>
+          <h3>Zero śledzenia</h3>
+          <p>Brak analityki, reklam i kont. Nie zbieramy tego, co wpisujesz, i nie budujemy profilu użycia.</p>
+        </article>
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="gift" /></span>
+          <h3>Bezpieczne do pracy wewnętrznej</h3>
+          <p>QA i zespoły mogą sprawdzać PESEL, tokeny i pliki JSON bez wynoszenia danych poza stację roboczą.</p>
+        </article>
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="codeAccent" /></span>
+          <h3>Działa offline po wczytaniu</h3>
+          <p>Po otwarciu strony obliczenia idą w przeglądarce. Kolejne narzędzia działają bez ponownego wysyłania danych.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="zastosowania">
+      <div class="section-head">
+        <h2>Do codziennej pracy</h2>
+      </div>
+      <div class="workflow-grid">
+        <article class="linia-card workflow-card">
+          <h3>Dla programisty</h3>
+          <p>JSON, JWT, regex, QR, kody kreskowe i konfiguracja — bez wklejania sekretów do obcych serwisów.</p>
+          <ul>
+            <li
+              v-for="item in developerWorkflow"
+              :key="item.slug"
+            >
+              <RouterLink :to="`/${item.slug}`">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.description }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </article>
+        <article class="linia-card workflow-card">
+          <h3>Dla testera QA</h3>
+          <p>Paczki danych testowych, przypadki negatywne i walidacja masowa polskich identyfikatorów.</p>
+          <ul>
+            <li
+              v-for="item in testerWorkflow"
+              :key="item.slug"
+            >
+              <RouterLink :to="`/${item.slug}`">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.description }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="popularne">
+      <div class="section-head">
+        <h2>Popularne narzędzia</h2>
+        <RouterLink to="/narzedzia">
+          Zobacz katalog
+        </RouterLink>
+      </div>
+      <div class="popular-strip">
+        <RouterLink
+          v-for="item in popular"
+          :key="item.slug"
+          class="linia-card popular-chip"
+          :to="`/${item.slug}`"
+        >
+          <span class="tool-badge">{{ item.mark }}</span>
+          <strong>{{ item.title }}</strong>
+          <span>{{ item.description }}</span>
+        </RouterLink>
       </div>
     </section>
   </div>

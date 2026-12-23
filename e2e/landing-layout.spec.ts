@@ -12,29 +12,66 @@ const categories = [
 
 const artifactDir = '/opt/cursor/artifacts'
 
-test('landing shows Linia categories, popular tools and a real tool count', async ({ page }) => {
+test('landing shows the product pitch, pillars and a live preview', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Narzędzia dla programistów')
-  await expect(page.getByText(/65 walidatorów/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Narzędzia dla programistów i testerów')
+  await expect(page.getByText('100% lokalnie w przeglądarce, zero wysyłania danych')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Przeglądaj wszystkie narzędzia' })).toHaveAttribute('href', '/narzedzia')
+  await expect(page.getByRole('heading', { name: 'Podgląd na żywo' })).toBeVisible()
+  await expect(page.getByText('Poprawny format i suma kontrolna')).toBeVisible()
   for (const label of categories) {
-    await expect(page.getByRole('heading', { name: label })).toBeVisible()
+    await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
   }
-  await expect(page.getByRole('heading', { name: 'Popularne' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Ostatnio dodane' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Walidator PESEL/ }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dlaczego 100% lokalnie?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dla programisty' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dla testera QA' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Popularne narzędzia' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Generator kodów QR/ }).first()).toBeVisible()
+  await expect(page.locator('footer').getByRole('link', { name: 'Regulamin' })).toBeVisible()
+  await expect(page.locator('footer').getByRole('link', { name: 'Zgłoś pomysł' })).toBeVisible()
   expect(await overflows(page)).toBe(false)
   await saveShot(page, 'landing-1280')
 
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await overflows(page)).toBe(false)
   await saveShot(page, 'landing-390')
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.getByRole('tab', { name: 'QR' }).click()
+  await expect(page.getByRole('img', { name: 'Wygenerowany kod QR' })).toBeVisible()
+  await page.getByRole('tab', { name: 'UUID' }).click()
+  await page.getByRole('button', { name: 'Losuj UUID' }).click()
+  await expect(page.getByRole('link', { name: 'Otwórz generator UUID' })).toBeVisible()
+})
+
+test('directory lists curated rows, search and every tool', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/narzedzia')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wszystkie narzędzia')
+  await expect(page.getByRole('heading', { name: 'Popularne' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ostatnio dodane' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ulubione' })).toBeVisible()
+  await expect(page.getByLabel('Szukaj w katalogu')).toBeVisible()
+  await expect(page.locator('a.tool-row[href="/generator-pesel"]').first()).toBeVisible()
+  expect(await overflows(page)).toBe(false)
+  await saveShot(page, 'directory-1280')
+
+  await page.getByLabel('Szukaj w katalogu').fill('qr')
+  await expect(page.getByRole('heading', { name: 'Wyniki' })).toBeVisible()
+  await expect(page.locator('a.tool-row[href="/generator-qr"]').first()).toBeVisible()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/narzedzia')
+  expect(await overflows(page)).toBe(false)
+  await saveShot(page, 'directory-390')
 })
 
 test('tool page uses the Linia frame', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/generator-pesel')
   await expect(page.getByRole('navigation', { name: 'Okruszki' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Okruszki' }).getByRole('link', { name: 'Narzędzia' })).toBeVisible()
   await expect(page.locator('section.tool')).toBeVisible()
   await expect(page.getByRole('note', { name: 'Zastrzeżenie' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Powiązane narzędzia' })).toBeVisible()

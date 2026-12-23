@@ -113,7 +113,7 @@ pnpm dev
 
 `pnpm dev` starts the Vite dev server. Copy `.env.example` to `.env.local` when the canonical origin should differ from the default in `src/site.ts`.
 
-Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare.theme`. A value stored under the previous key `devnarzedzia.theme` is copied once and then removed.
+`/` is the product landing. `/narzedzia` is the full tool directory. Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare.theme`. A value stored under the previous key `devnarzedzia.theme` is copied once and then removed.
 
 ## Scripts
 
@@ -131,7 +131,7 @@ Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare
 - `src/registry` — `ToolDefinition` and the `tools` array. Home, search, routes, and the sitemap read it.
 - `src/tools/generators`, `src/tools/converters`, `src/tools/misc` — tool screens, registered from each folder's `index.ts`.
 - `src/lib/generators`, `src/lib/converters`, `src/lib/misc` — logic used by those screens.
-- `src/pages` — home, tool page, legal pages, 404.
+- `src/pages` — product landing (`/`), tool directory (`/narzedzia`), tool page, legal pages, 404.
 - `src/components`, `src/composables`, `src/router`, `src/styles` — shell, theme, routes, and tokens.
 - `src/site.ts`, `src/brand.ts`, `src/i18n.ts` — site name, operator data, shared disclaimer, and UI strings.
 - `e2e/` — Playwright. `tests/` — Vitest guards and registry checks. `scripts/check-licenses.ts` — fails the build of the dependency tree when a package is copyleft-only. `scripts/check-site-url.ts` — fails a production build that still publishes the placeholder host.
