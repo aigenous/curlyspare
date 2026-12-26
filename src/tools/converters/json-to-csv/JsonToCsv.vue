@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 import { csvToJson, jsonToCsv, type CsvDelimiter } from '../../../lib/converters/csv'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 
 const source = ref('')
 const output = ref('')
@@ -25,12 +29,15 @@ function apply(result: { ok: true; value: string } | { ok: false; error: string 
     <p class="cv-note">
       Tablica obiektów dostaje wiersz nagłówka. Przy odczycie CSV komórki wracają jako tekst.
     </p>
-    <div class="cv-options">
-      <label class="cv-field">
-        Separator
+    <div class="form-grid cv-options">
+      <UiField
+        v-slot="{ id }"
+        label="Separator"
+      >
         <select
+          :id="id"
           v-model="delimiter"
-          class="input cv-narrow"
+          class="ui-select cv-narrow"
         >
           <option value=",">
             przecinek
@@ -42,8 +49,8 @@ function apply(result: { ok: true; value: string } | { ok: false; error: string 
             tabulator
           </option>
         </select>
-      </label>
-      <label class="cv-check">
+      </UiField>
+      <label class="ui-check">
         <input
           v-model="header"
           type="checkbox"
@@ -51,51 +58,51 @@ function apply(result: { ok: true; value: string } | { ok: false; error: string 
         Pierwszy wiersz CSV to nagłówek
       </label>
     </div>
-    <label class="cv-field">
-      JSON albo CSV
+    <UiField
+      v-slot="{ id }"
+      label="JSON albo CSV"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input cv-area"
+        class="ui-textarea cv-area"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
       />
-    </label>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="apply(jsonToCsv(source, { delimiter }))"
       >
         JSON na CSV
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="apply(csvToJson(source, { delimiter, header }))"
-      >
+      </UiButton>
+      <UiButton @click="apply(csvToJson(source, { delimiter, header }))">
         CSV na JSON
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label class="cv-field">
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="output" />
-    </div>
+    </ActionBar>
   </div>
 </template>
 

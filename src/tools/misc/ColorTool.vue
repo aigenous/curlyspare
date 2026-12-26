@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { formatHex, hslToRgb, parseHex, rgbToHsl, type Hsl, type Rgb } from '../../lib/misc/color'
 
 const rgb = ref<Rgb>({ r: 49, g: 92, b: 180 })
@@ -44,95 +47,118 @@ function onHsl() {
       :aria-label="`Podgląd koloru ${formatHex(rgb)}`"
       :style="{ background: formatHex(rgb) }"
     />
-    <label>
-      HEX
+    <UiField
+      v-slot="{ id }"
+      label="HEX"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         type="text"
         :value="hex"
         @change="onHex"
       >
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="error"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
+    </ToolBanner>
     <div class="row">
-      <label>
-        Czerwony
+      <UiField
+        v-slot="{ id }"
+        label="Czerwony"
+      >
         <input
+          :id="id"
           v-model.number="rgb.r"
-          class="input"
+          class="ui-input"
           type="number"
           min="0"
           max="255"
           @change="onRgb"
         >
-      </label>
-      <label>
-        Zielony
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Zielony"
+      >
         <input
+          :id="id"
           v-model.number="rgb.g"
-          class="input"
+          class="ui-input"
           type="number"
           min="0"
           max="255"
           @change="onRgb"
         >
-      </label>
-      <label>
-        Niebieski
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Niebieski"
+      >
         <input
+          :id="id"
           v-model.number="rgb.b"
-          class="input"
+          class="ui-input"
           type="number"
           min="0"
           max="255"
           @change="onRgb"
         >
-      </label>
+      </UiField>
     </div>
     <div class="row">
-      <label>
-        Odcień
+      <UiField
+        v-slot="{ id }"
+        label="Odcień"
+      >
         <input
+          :id="id"
           v-model.number="hsl.h"
-          class="input"
+          class="ui-input"
           type="number"
           min="0"
           max="360"
           step="0.1"
           @change="onHsl"
         >
-      </label>
-      <label>
-        Nasycenie
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Nasycenie"
+      >
         <input
+          :id="id"
           v-model.number="hsl.s"
-          class="input"
+          class="ui-input"
           type="number"
           min="0"
           max="100"
           step="0.1"
           @change="onHsl"
         >
-      </label>
-      <label>
-        Jasność
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Jasność"
+      >
         <input
+          :id="id"
           v-model.number="hsl.l"
-          class="input"
+          class="ui-input"
           type="number"
           min="0"
           max="100"
           step="0.1"
           @change="onHsl"
         >
-      </label>
+      </UiField>
     </div>
-    <CopyButton :text="formatHex(rgb)" />
+    <ActionBar>
+      <CopyButton :text="formatHex(rgb)" />
+    </ActionBar>
   </div>
 </template>

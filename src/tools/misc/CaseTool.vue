@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import UiField from '../../components/ui/UiField.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { convertCase, isCaseMode, type CaseMode } from '../../lib/misc/case'
 
 const input = ref('Zażółć gęślą jaźń')
@@ -17,47 +20,52 @@ const options: { id: CaseMode; label: string }[] = [
   { id: 'kebab', label: 'kebab-case' },
 ]
 
-function onMode(event: Event) {
-  const value = (event.target as HTMLSelectElement).value
+const modeOptions = options.map((option) => ({
+  value: option.id,
+  label: option.label,
+}))
+
+function onMode(value: string) {
   if (isCaseMode(value)) mode.value = value
 }
 </script>
 
 <template>
   <div class="stack">
-    <label>
-      Tekst
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <textarea
+        :id="id"
         v-model="input"
-        class="input"
+        class="ui-textarea"
         rows="6"
       />
-    </label>
-    <label>
+    </UiField>
+    <p class="hint">
       Wielkość
-      <select
-        class="input"
-        :value="mode"
-        @change="onMode"
-      >
-        <option
-          v-for="option in options"
-          :key="option.id"
-          :value="option.id"
-        >
-          {{ option.label }}
-        </option>
-      </select>
-    </label>
-    <label>
-      Wynik
+    </p>
+    <UiSegmented
+      :model-value="mode"
+      :options="modeOptions"
+      label="Wielkość"
+      @update:model-value="onMode"
+    />
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input"
+        :id="id"
+        class="ui-textarea"
         rows="6"
         readonly
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

@@ -7,9 +7,9 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body {
   margin: 0;
-  font: var(--text-md)/var(--leading-body) var(--font-body);
-  color: var(--color-text);
-  background: var(--color-bg);
+  font: 400 15px/1.5 var(--font-body);
+  color: var(--ink);
+  background: var(--canvas);
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul[class], ol[class] { list-style: none; padding: 0; }
@@ -21,8 +21,8 @@ a { color: var(--color-primary); text-decoration-thickness: 1px; text-underline-
 a:hover, a.is-hover { color: var(--color-primary-hover); text-decoration-thickness: 2px; }
 
 :focus-visible, .is-focus {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
   border-radius: var(--radius-cell);
 }
 
@@ -78,7 +78,7 @@ code, .code {
 .section__head { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
 .stack { display: grid; gap: var(--space-4); align-content: start; }
 .stack--lg { gap: var(--space-6); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .row--between { justify-content: space-between; }
 .grid-2 { display: grid; gap: var(--space-5); }
 @media (min-width: 48rem) { .grid-2 { grid-template-columns: 1fr 1fr; gap: var(--space-6) var(--space-7); } }
@@ -477,7 +477,7 @@ code, .code {
 .tool-page { display: grid; gap: var(--space-5); padding-block: var(--space-3) 0; }
 .tool-head { display: grid; gap: var(--space-2); }
 .tool-head .h1 { font-size: var(--text-xl); }
-.tool-head .lead, .tool-head .crumbs { display: none; }
+.tool-head .lead, .tool-head .crumbs { display: block; }
 .tool { display: grid; gap: var(--space-3); padding: var(--space-3); background: var(--color-surface); border: 1.5px solid var(--color-text); border-radius: var(--radius-panel); }
 .tool .tabs { margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0; padding-inline: var(--space-2); }
 .tool__panel { display: grid; gap: var(--space-3); }

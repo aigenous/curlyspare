@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useToast } from '../composables/useToast'
+import LiniaIcon from './LiniaIcon.vue'
+import UiButton from './ui/UiButton.vue'
 
 const props = defineProps<{ text: string }>()
 
@@ -33,27 +35,31 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(props.text)
     state.value = 'copied'
-    toast.show('Skopiowano do schowka')
+    toast.show('Skopiowano do schowka', 'ok')
   } catch {
     state.value = 'failed'
-    toast.show('Nie udało się skopiować. Zaznacz tekst i użyj Ctrl+C.')
+    toast.show('Nie udało się skopiować. Zaznacz tekst i użyj Ctrl+C.', 'error')
   }
   timer = window.setTimeout(() => {
     state.value = 'idle'
-  }, 1600)
+  }, 1800)
 }
 
 onBeforeUnmount(() => window.clearTimeout(timer))
 </script>
 
 <template>
-  <button
-    class="button-ghost"
-    type="button"
+  <UiButton
+    class="copy-button"
+    variant="secondary"
     aria-live="polite"
     :disabled="!canCopy"
     @click="copy"
   >
+    <LiniaIcon
+      v-if="state === 'copied'"
+      name="check"
+    />
     {{ label }}
-  </button>
+  </UiButton>
 </template>

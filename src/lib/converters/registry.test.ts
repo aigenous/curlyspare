@@ -5,6 +5,7 @@ import { SHA1_NOTICE } from './hash'
 import { converterTools } from '../../tools/converters'
 
 const slugs = [
+  'formatowanie-html',
   'formatowanie-json',
   'kodowanie-base64',
   'dekoder-jwt',
@@ -40,7 +41,9 @@ describe('converterTools', () => {
       expect(tool.title.length).toBeGreaterThan(0)
       expect(tool.description.length).toBeGreaterThan(0)
       expect(tool.keywords.length).toBeGreaterThan(0)
-      expect(['konwertery', 'kodowanie', 'tekst', 'siec']).toContain(tool.category)
+      expect(['walidatory', 'generatory', 'konwertery', 'kalkulatory', 'formatery', 'kodowanie']).toContain(
+        tool.category,
+      )
       expect(typeof tool.component).toBe('function')
     }
   })

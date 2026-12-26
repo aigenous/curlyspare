@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { convertData, dataUnits, isDataUnit, type DataUnit } from '../../lib/misc/units'
 
 const amount = ref('1,5')
@@ -15,19 +17,25 @@ function onUnit(event: Event) {
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Wartość
+      <UiField
+        v-slot="{ id }"
+        label="Wartość"
+      >
         <input
+          :id="id"
           v-model="amount"
-          class="input mono"
+          class="ui-input mono"
           inputmode="decimal"
           spellcheck="false"
         >
-      </label>
-      <label>
-        Jednostka
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Jednostka"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="unit"
           @change="onUnit"
         >
@@ -39,15 +47,15 @@ function onUnit(event: Event) {
             {{ item.id }}
           </option>
         </select>
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <dl
       v-else
       class="stats"

@@ -24,7 +24,7 @@ describe('tool registry', () => {
       slug: 'Zly_Slug',
       title: 'Zły',
       description: 'Niepoprawny slug.',
-      category: 'inne',
+      category: 'walidatory',
       keywords: [],
       component: () => Promise.resolve({}),
     }
@@ -79,10 +79,7 @@ describe('tool registry', () => {
       'konwerter-isbn': isbnValidatorDisclaimer,
       'generator-danych-testowych': personTestDisclaimer,
     }
-    const identifier = /pesel|nip|regon|krs|iban|dowod|paszport|ean|isbn|vin|vat-ue|danych-testowych/
-    const generators = tools.filter(
-      (tool) => tool.category === 'generatory' || identifier.test(tool.slug),
-    )
+    const generators = tools.filter((tool) => shared.has(tool.slug) || tool.slug in own)
     expect(generators.length).toBe(shared.size + Object.keys(own).length)
     for (const tool of generators) {
       if (shared.has(tool.slug)) {

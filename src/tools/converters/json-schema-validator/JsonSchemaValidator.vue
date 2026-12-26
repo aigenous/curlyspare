@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { validateJsonSchema } from '../../../lib/converters/schema'
 
 const data = ref('')
@@ -25,47 +29,56 @@ function run(): void {
     <p class="hint">
       Sprawdzenie zostaje w przeglądarce. Schemat i dane nie są wysyłane.
     </p>
-    <label>
-      Dane JSON
+    <UiField
+      v-slot="{ id }"
+      label="Dane JSON"
+    >
       <textarea
+        :id="id"
         v-model="data"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <label>
-      JSON Schema
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="JSON Schema"
+    >
       <textarea
+        :id="id"
         v-model="schema"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Sprawdź
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Sprawdź
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <p
+    </ToolBanner>
+    <ToolBanner
       v-if="status"
-      class="hint"
+      tone="ok"
     >
       {{ status }}
-    </p>
-    <CopyButton :text="status || error" />
+    </ToolBanner>
+    <ActionBar>
+      <CopyButton :text="status || error" />
+    </ActionBar>
   </div>
 </template>

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite-ssg build && rm -rf dist/.vite && bash scripts/check-site-url.sh",
+    "build": "vite-ssg build && rm -rf dist/.vite && node scripts/check-site-url.ts",
     "lint": "eslint .",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run --passWithNoTests",

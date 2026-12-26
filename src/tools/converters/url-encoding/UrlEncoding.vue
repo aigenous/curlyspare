@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 import { decodeUrl, encodeUrl, type UrlEncoding } from '../../../lib/converters/url'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 
 const source = ref('')
 const output = ref('')
@@ -21,11 +25,14 @@ function apply(result: { ok: true; value: string } | { ok: false; error: string 
 
 <template>
   <div class="cv">
-    <label class="cv-field">
-      Tryb
+    <UiField
+      v-slot="{ id }"
+      label="Tryb"
+    >
       <select
+        :id="id"
         v-model="mode"
-        class="input cv-narrow"
+        class="ui-select cv-narrow"
       >
         <option value="component">
           składnik adresu
@@ -37,52 +44,52 @@ function apply(result: { ok: true; value: string } | { ok: false; error: string 
           pole formularza (+ jako spacja)
         </option>
       </select>
-    </label>
-    <label class="cv-field">
-      Tekst
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input cv-area"
+        class="ui-textarea cv-area"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
       />
-    </label>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="apply(encodeUrl(source, mode))"
       >
         Koduj
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="apply(decodeUrl(source, mode))"
-      >
+      </UiButton>
+      <UiButton @click="apply(decodeUrl(source, mode))">
         Dekoduj
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label class="cv-field">
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="output" />
-    </div>
+    </ActionBar>
   </div>
 </template>
 

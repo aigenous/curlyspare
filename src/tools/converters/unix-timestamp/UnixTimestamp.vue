@@ -10,6 +10,10 @@ import {
   type UnixView,
 } from '../../../lib/converters/timestamp'
 import type { Result } from '../../../lib/converters/result'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 
 const zone = ref(DEFAULT_TIME_ZONE)
 const unixInput = ref('')
@@ -50,17 +54,20 @@ function useNow(): void {
 
 <template>
   <div class="cv">
-    <label class="cv-field">
-      Strefa czasowa
+    <UiField
+      v-slot="{ id }"
+      label="Strefa czasowa"
+    >
       <input
+        :id="id"
         v-model="zone"
-        class="input"
+        class="ui-input"
         type="text"
         list="strefy-czasu"
         spellcheck="false"
         autocomplete="off"
       >
-    </label>
+    </UiField>
     <datalist id="strefy-czasu">
       <option
         v-for="item in COMMON_TIME_ZONES"
@@ -73,23 +80,29 @@ function useNow(): void {
     <div class="cv-split">
       <section class="cv">
         <h2>Znacznik na datę</h2>
-        <label class="cv-field">
-          Znacznik Unix
+        <UiField
+          v-slot="{ id }"
+          label="Znacznik Unix"
+        >
           <input
+            :id="id"
             v-model="unixInput"
-            class="input"
+            class="ui-input"
             type="text"
             inputmode="decimal"
             spellcheck="false"
             autocomplete="off"
             @keydown.enter.prevent="fromUnix"
           >
-        </label>
-        <label class="cv-field">
-          Jednostka
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Jednostka"
+        >
           <select
+            :id="id"
             v-model="unit"
-            class="input cv-narrow"
+            class="ui-select cv-narrow"
           >
             <option value="auto">
               automatycznie
@@ -101,59 +114,55 @@ function useNow(): void {
               milisekundy
             </option>
           </select>
-        </label>
-        <div class="cv-actions">
-          <button
-            class="button"
-            type="button"
+        </UiField>
+        <ActionBar>
+          <UiButton
+            variant="primary"
             @click="fromUnix"
           >
             Przelicz na datę
-          </button>
-          <button
-            class="button-ghost"
-            type="button"
-            @click="useNow"
-          >
+          </UiButton>
+          <UiButton @click="useNow">
             Bieżący czas
-          </button>
-        </div>
+          </UiButton>
+        </ActionBar>
       </section>
       <section class="cv">
         <h2>Data na znacznik</h2>
-        <label class="cv-field">
-          Data lokalna
+        <UiField
+          v-slot="{ id }"
+          label="Data lokalna"
+        >
           <input
+            :id="id"
             v-model="dateInput"
-            class="input"
+            class="ui-input"
             type="text"
             spellcheck="false"
             autocomplete="off"
             placeholder="2024-01-15 12:00:00"
             @keydown.enter.prevent="fromDate"
           >
-        </label>
+        </UiField>
         <p class="cv-note">
           Bez strefy w tekście data jest liczona w wybranej strefie. Można podać też znacznik z Z albo przesunięciem, na przykład 2024-01-15T11:00:00Z.
         </p>
-        <div class="cv-actions">
-          <button
-            class="button"
-            type="button"
+        <ActionBar>
+          <UiButton
+            variant="primary"
             @click="fromDate"
           >
             Przelicz na Unix
-          </button>
-        </div>
+          </UiButton>
+        </ActionBar>
       </section>
     </div>
-    <p
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
+    </ToolBanner>
     <dl
       v-if="view"
       class="cv-meta"

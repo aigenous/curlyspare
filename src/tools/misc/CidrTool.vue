@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { calculateCidr } from '../../lib/misc/cidr'
 
 const input = ref('192.168.1.10/24')
@@ -25,22 +27,25 @@ const rows = computed(() => {
 
 <template>
   <div class="stack">
-    <label>
-      Adres IPv4 i prefiks
+    <UiField
+      v-slot="{ id }"
+      label="Adres IPv4 i prefiks"
+    >
       <input
+        :id="id"
         v-model="input"
-        class="input mono"
+        class="ui-input mono"
         spellcheck="false"
         placeholder="192.168.1.10/24"
       >
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <dl
       v-else
       class="stats"

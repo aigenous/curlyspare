@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { decodeHex, encodeHex, encodeHexBytes } from '../../../lib/converters/hex'
 import { readInputFile } from '../browser'
 
@@ -32,63 +36,69 @@ async function encodeFile(event: Event): Promise<void> {
 
 <template>
   <div class="stack">
-    <label>
-      Tekst albo hex
+    <UiField
+      v-slot="{ id }"
+      label="Tekst albo hex"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <label>
+    </UiField>
+    <label class="ui-check">
       <input
         v-model="uppercase"
         type="checkbox"
       >
       Wielkie litery
     </label>
-    <div class="row">
-      <button
-        class="button"
-        type="button"
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="show({ ok: true, value: encodeHex(source, uppercase) })"
       >
         Koduj tekst
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="show(decodeHex(source))"
-      >
+      </UiButton>
+      <UiButton @click="show(decodeHex(source))">
         Dekoduj tekst
-      </button>
-    </div>
-    <label>
-      Koduj plik
+      </UiButton>
+    </ActionBar>
+    <UiField
+      v-slot="{ id }"
+      label="Koduj plik"
+    >
       <input
-        class="input"
+        :id="id"
+        class="ui-input"
         type="file"
         @change="encodeFile"
       >
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="8"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

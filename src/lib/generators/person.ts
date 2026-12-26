@@ -1,4 +1,7 @@
 import { formatIsoDate, formatPolishDate, parseIsoDate } from './dates'
+import { formatIban } from './iban'
+import { generateNip } from './nip'
+import { generateNrb } from './nrb'
 import { generatePesel, validatePesel, type PeselGenerateOptions, type PeselSex } from './pesel'
 import { cryptoRandomInt, type RandomInt } from './random'
 
@@ -52,7 +55,7 @@ export const TEST_COPY_PREFIX = '[TEST]'
 export const TEST_DATA_FIELD = 'dane_testowe'
 
 export const TEST_PERSON_CSV_HEADER =
-  `imie,nazwisko,plec,data_urodzenia,pesel,kod_pocztowy,miejscowosc,ulica,numer,${TEST_DATA_FIELD}`
+  `imie,nazwisko,plec,data_urodzenia,pesel,telefon,email,nip,iban,kod_pocztowy,miejscowosc,ulica,numer,${TEST_DATA_FIELD}`
 
 export interface TestPerson {
   firstName: string
@@ -60,6 +63,10 @@ export interface TestPerson {
   sex: PeselSex
   birthDate: string
   pesel: string
+  phone: string
+  email: string
+  nip: string
+  iban: string
   postalCode: string
   city: string
   street: string
@@ -83,16 +90,23 @@ export function generateTestPerson(
   }
   const city = CITIES[rng(CITIES.length)] ?? ''
   const street = STREETS[rng(STREETS.length)] ?? ''
+  const lastName = surname[sex]
+  const postal = postalCode(rng)
+  const houseNumber = String(1 + rng(200))
   return {
     firstName,
-    lastName: surname[sex],
+    lastName,
     sex,
     birthDate: formatIsoDate(parsed.birthDate),
     pesel,
-    postalCode: postalCode(rng),
+    phone: syntheticPhone(pesel),
+    email: syntheticEmail(firstName, lastName, pesel),
+    nip: generateNip(),
+    iban: formatIban(`PL${generateNrb()}`),
+    postalCode: postal,
     city,
     street,
-    houseNumber: String(1 + rng(200)),
+    houseNumber,
   }
 }
 
@@ -124,7 +138,7 @@ export function generateTestPeople(
 export function formatTestPersonCopyLine(person: TestPerson, sexLabel: string): string {
   const date = parseIsoDate(person.birthDate)
   const when = date === null ? person.birthDate : formatPolishDate(date)
-  return `${TEST_COPY_PREFIX} ${person.firstName} ${person.lastName}, ${sexLabel}, ${when}, PESEL ${person.pesel}, ${person.street} ${person.houseNumber}, ${person.postalCode} ${person.city}`
+  return `${TEST_COPY_PREFIX} ${person.firstName} ${person.lastName}, ${sexLabel}, ${when}, PESEL ${person.pesel}, tel. ${person.phone}, ${person.email}, NIP ${person.nip}, IBAN ${person.iban}, ${person.street} ${person.houseNumber}, ${person.postalCode} ${person.city}`
 }
 
 export function testPeopleToCsv(people: readonly TestPerson[]): string {
@@ -135,6 +149,10 @@ export function testPeopleToCsv(people: readonly TestPerson[]): string {
       person.sex,
       person.birthDate,
       person.pesel,
+      person.phone,
+      person.email,
+      person.nip,
+      person.iban,
       person.postalCode,
       person.city,
       person.street,
@@ -156,12 +174,36 @@ function exportedPerson(person: TestPerson): Record<string, string> {
     plec: person.sex,
     data_urodzenia: person.birthDate,
     pesel: person.pesel,
+    telefon: person.phone,
+    email: person.email,
+    nip: person.nip,
+    iban: person.iban,
     kod_pocztowy: person.postalCode,
     miejscowosc: person.city,
     ulica: person.street,
     numer: person.houseNumber,
     [TEST_DATA_FIELD]: TEST_DATA_MARKER,
   }
+}
+
+function syntheticPhone(pesel: string): string {
+  const tail = pesel.replace(/\D/g, '').slice(-6).padStart(6, '0')
+  return `+48 500 ${tail.slice(0, 3)} ${tail.slice(3)}`
+}
+
+function syntheticEmail(firstName: string, lastName: string, pesel: string): string {
+  const local = `${foldAscii(firstName)}.${foldAscii(lastName)}.${pesel.slice(-4)}`
+  return `${local}@example.test`
+}
+
+function foldAscii(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ł/g, 'l')
+    .replace(/Ł/g, 'l')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
 }
 
 function csvField(value: string): string {

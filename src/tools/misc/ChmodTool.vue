@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { chmodFromOctal, chmodFromSymbolic } from '../../lib/misc/chmod'
 
 const octal = ref('0755')
@@ -32,32 +34,38 @@ function onSymbolic() {
 
 <template>
   <div class="stack">
-    <label>
-      Zapis ósemkowy
+    <UiField
+      v-slot="{ id }"
+      label="Zapis ósemkowy"
+    >
       <input
+        :id="id"
         v-model="octal"
-        class="input mono"
+        class="ui-input mono"
         inputmode="numeric"
         spellcheck="false"
         @change="onOctal"
       >
-    </label>
-    <label>
-      Zapis symboliczny
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Zapis symboliczny"
+    >
       <input
+        :id="id"
         v-model="symbolic"
-        class="input mono"
+        class="ui-input mono"
         spellcheck="false"
         @change="onSymbolic"
       >
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="error"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
+    </ToolBanner>
     <dl
       v-else-if="parsed.ok"
       class="stats"

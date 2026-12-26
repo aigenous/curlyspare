@@ -63,21 +63,21 @@
   height: clamp(1.75rem, calc((100cqi - 28px) / 11), 2.5rem);
   display: grid;
   place-items: center;
-  border: 1.5px solid light-dark(#6e7ba3, #7481b3);
+  border: 1.5px solid light-dark(#868ea1, #737e96);
   border-radius: var(--radius-cell, 3px);
-  background: light-dark(#ffffff, #161c40);
-  color: light-dark(#131a3a, #eef1fb);
+  background: light-dark(#ffffff, #191d28);
+  color: light-dark(#171a27, #f2f4ff);
   font: 700 clamp(0.75rem, calc((100cqi - 28px) / 18), 1.25rem) / 1 var(--font-mono, "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace);
 }
 
 .anatomy__cell--empty {
   border-style: dashed;
-  color: light-dark(#4a5578, #aeb8dc);
+  color: light-dark(#596377, #afb7cc);
   font-weight: 400;
 }
 
 .anatomy__cell--mark {
-  background: linear-gradient(var(--color-mark, #FFD83D), var(--color-mark, #FFD83D)) no-repeat left / 100% 100% light-dark(#ffffff, #161c40);
+  background: linear-gradient(var(--color-mark, #FFD83D), var(--color-mark, #FFD83D)) no-repeat left / 100% 100% light-dark(#ffffff, #191d28);
   color: var(--color-on-mark, #131A3A);
   border-color: var(--color-mark-border, light-dark(#8A6700, #D9AB00));
   animation: swipe var(--dur-slow, 360ms) var(--ease, cubic-bezier(.2, .7, .2, 1));
@@ -90,15 +90,15 @@
 }
 
 .anatomy__cell--bad {
-  border: 2.5px solid light-dark(#b42318, #ff9a8c);
-  background: light-dark(#fdebe9, #45202b);
-  color: light-dark(#b42318, #ff9a8c);
+  border: 2.5px solid light-dark(#ad2935, #ffb9c1);
+  background: light-dark(#ffeaed, #522831);
+  color: light-dark(#ad2935, #ffb9c1);
 }
 
 .anatomy__brace {
   display: flex;
   height: 12px;
-  color: light-dark(#1f3fcc, #a9b9ff);
+  color: light-dark(#5045de, #aaa5ff);
   min-width: 0;
   max-width: 100%;
 }
@@ -140,7 +140,7 @@
   overflow: visible;
   font-size: 0.8125rem;
   line-height: 1.2;
-  color: light-dark(#131a3a, #eef1fb);
+  color: light-dark(#171a27, #f2f4ff);
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: center;
@@ -155,7 +155,7 @@
 
 .anatomy__calc i {
   font-style: normal;
-  color: light-dark(#4a5578, #aeb8dc);
+  color: light-dark(#596377, #afb7cc);
 }
 
 .anatomy__calc b {

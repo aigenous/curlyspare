@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import UiField from '../../components/ui/UiField.vue'
+import UiSegmented from '../../components/ui/UiSegmented.vue'
 import { convertEntities, entityModes, isEntityMode, type EntityMode } from '../../lib/misc/entities'
 
 const input = ref('<p>Zażółć & jaźń</p>')
@@ -12,48 +15,53 @@ const modeLabel: Record<EntityMode, string> = {
   decode: 'Dekoduj',
 }
 
-function onMode(event: Event) {
-  const value = (event.target as HTMLSelectElement).value
+const modeOptions = entityModes.map((item) => ({
+  value: item,
+  label: modeLabel[item],
+}))
+
+function onMode(value: string) {
   if (isEntityMode(value)) mode.value = value
 }
 </script>
 
 <template>
   <div class="stack">
-    <label>
-      Tekst
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <textarea
+        :id="id"
         v-model="input"
-        class="input mono"
+        class="ui-textarea mono"
         rows="6"
         spellcheck="false"
       />
-    </label>
-    <label>
+    </UiField>
+    <p class="hint">
       Kierunek
-      <select
-        class="input"
-        :value="mode"
-        @change="onMode"
-      >
-        <option
-          v-for="item in entityModes"
-          :key="item"
-          :value="item"
-        >
-          {{ modeLabel[item] }}
-        </option>
-      </select>
-    </label>
-    <label>
-      Wynik
+    </p>
+    <UiSegmented
+      :model-value="mode"
+      :options="modeOptions"
+      label="Kierunek"
+      @update:model-value="onMode"
+    />
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="6"
         readonly
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

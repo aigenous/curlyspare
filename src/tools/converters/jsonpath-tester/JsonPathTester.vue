@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { queryJsonPath } from '../../../lib/converters/jsonpath'
 
 const data = ref('')
@@ -25,50 +29,62 @@ function run(): void {
     <p class="hint">
       Zapytanie zostaje w przeglądarce. Obsługiwane są ścieżki, filtry, wycinki i zejście rekurencyjne.
     </p>
-    <label>
-      JSON
+    <UiField
+      v-slot="{ id }"
+      label="JSON"
+    >
       <textarea
+        :id="id"
         v-model="data"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <label>
-      JSONPath
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="JSONPath"
+    >
       <input
+        :id="id"
         v-model="path"
-        class="input mono"
+        class="ui-input mono"
         type="text"
         spellcheck="false"
         autocomplete="off"
         @keydown.enter.prevent="run"
       >
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Szukaj
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Szukaj
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Trafienia
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Trafienia"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="8"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

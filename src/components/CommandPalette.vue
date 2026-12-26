@@ -2,25 +2,47 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { categoryLabel, t } from '../i18n'
+import { detectFormat } from '../lib/detect-format'
+import { stashPaste } from '../lib/paste-handoff'
 import { filterTools } from '../lib/search'
 import { publicTools } from '../registry/published'
+import { useLibrary } from '../composables/useLibrary'
+import LiniaIcon, { type LiniaIconName } from './LiniaIcon.vue'
+import type { ToolCategory } from '../registry/types'
 
+const props = withDefaults(defineProps<{ inline?: boolean; initialQuery?: string }>(), {
+  inline: false,
+  initialQuery: '',
+})
 const emit = defineEmits<{ close: [] }>()
 const router = useRouter()
-const query = ref('')
+const library = useLibrary()
+const query = ref(props.initialQuery)
 const active = ref(0)
 const input = ref<HTMLInputElement | null>(null)
 const dialog = ref<HTMLElement | null>(null)
-const results = computed(() => filterTools(publicTools(), query.value))
+const tools = computed(() => filterTools(publicTools(), query.value).slice(0, 8))
+const actionIndex = computed(() => tools.value.length)
+const itemCount = computed(() => tools.value.length + 1)
 const listId = 'palette-listbox'
 const activeId = computed(() => {
-  const tool = results.value[active.value]
+  if (active.value === actionIndex.value) return 'palette-option-paste'
+  const tool = tools.value[active.value]
   return tool ? `palette-option-${tool.slug}` : undefined
 })
 
+const categoryIcons: Record<ToolCategory, LiniaIconName> = {
+  walidatory: 'ccheckActive',
+  generatory: 'shuffle',
+  konwertery: 'swap',
+  kalkulatory: 'calc',
+  formatery: 'braces',
+  kodowanie: 'hash',
+}
+
 let restoreFocus: HTMLElement | null = null
 
-watch(results, () => {
+watch(tools, () => {
   active.value = 0
 })
 
@@ -28,23 +50,38 @@ function close() {
   emit('close')
 }
 
-async function go(index = active.value) {
-  const tool = results.value[index]
+async function openTool(index = active.value) {
+  const tool = tools.value[index]
   if (!tool) return
   await router.push(`/${tool.slug}`)
   close()
 }
 
+async function pasteAndDetect() {
+  try {
+    const text = await navigator.clipboard.readText()
+    const detected = detectFormat(text)
+    if (!detected) return
+    stashPaste(text)
+    await router.push(`/${detected.slug}`)
+    close()
+  } catch {
+    /* Clipboard permission can be denied; the palette stays open. */
+  }
+}
+
+async function activate() {
+  if (active.value === actionIndex.value) {
+    await pasteAndDetect()
+    return
+  }
+  await openTool()
+}
+
 function move(delta: number) {
-  const count = results.value.length
+  const count = itemCount.value
   if (count === 0) return
   active.value = (active.value + delta + count) % count
-  const id = activeId.value
-  if (!id) return
-  const option = document.getElementById(id)
-  if (option && typeof option.scrollIntoView === 'function') {
-    option.scrollIntoView({ block: 'nearest' })
-  }
 }
 
 function trapFocus(event: KeyboardEvent) {
@@ -71,11 +108,26 @@ function trapFocus(event: KeyboardEvent) {
 function onDialogKey(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     event.preventDefault()
+    if (props.inline) {
+      query.value = ''
+      return
+    }
     close()
     return
   }
-  if (event.key === 'Tab') {
+  if (!props.inline && event.key === 'Tab') {
     trapFocus(event)
+    return
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'd') {
+    event.preventDefault()
+    const tool = tools.value[active.value]
+    if (tool) library.toggleFavourite(tool.slug)
+    return
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v' && event.target === input.value) {
+    event.preventDefault()
+    void pasteAndDetect()
     return
   }
   if (event.target !== input.value) return
@@ -91,39 +143,39 @@ function onDialogKey(event: KeyboardEvent) {
   }
   if (event.key === 'Enter') {
     event.preventDefault()
-    void go()
+    void activate()
   }
 }
 
 onMounted(() => {
   const current = document.activeElement
   restoreFocus = current instanceof HTMLElement && current !== document.body ? current : null
-  void nextTick(() => input.value?.focus())
+  if (!props.inline) void nextTick(() => input.value?.focus())
 })
 
 onBeforeUnmount(() => {
-  if (restoreFocus?.isConnected) restoreFocus.focus()
+  if (!props.inline && restoreFocus?.isConnected) restoreFocus.focus()
 })
 </script>
 
 <template>
   <div
-    class="cmdk-layer"
-    @click.self="close"
+    :class="inline ? 'palette-inline' : 'cmdk-layer'"
+    @click.self="inline ? undefined : close()"
   >
     <div
       ref="dialog"
-      class="dialog cmdk"
-      role="dialog"
-      aria-modal="true"
+      :class="inline ? undefined : 'cmdk'"
+      :role="inline ? 'search' : 'dialog'"
+      :aria-modal="inline ? undefined : 'true'"
       :aria-label="t('paletteLabel')"
       @keydown="onDialogKey"
     >
-      <div class="cmdk__input-row">
+      <div class="palette-input-row">
+        <LiniaIcon name="searchLg" />
         <input
           ref="input"
           v-model="query"
-          class="cmdk__input"
           type="text"
           role="combobox"
           aria-autocomplete="list"
@@ -133,41 +185,60 @@ onBeforeUnmount(() => {
           :aria-label="t('paletteLabel')"
           :placeholder="t('palettePlaceholder')"
         >
+        <kbd class="kbd-chip">Esc</kbd>
       </div>
-      <ul
+      <div
         :id="listId"
-        class="cmdk__list"
+        class="palette-group"
         role="listbox"
-        tabindex="-1"
       >
-        <li
-          v-for="(tool, index) in results"
+        <p class="palette-label">
+          Narzędzia
+        </p>
+        <button
+          v-for="(tool, index) in tools"
           :id="`palette-option-${tool.slug}`"
           :key="tool.slug"
-          class="cmdk__opt"
-          role="option"
-          tabindex="-1"
-          :aria-selected="index === active"
-          @click="go(index)"
-        >
-          <span>{{ tool.title }}</span>
-          <span class="cmdk__kind">{{ categoryLabel(tool.category) }}</span>
-        </li>
-      </ul>
-      <p
-        v-if="results.length === 0"
-        class="cmdk__empty"
-      >
-        {{ t('paletteEmpty') }}
-      </p>
-      <div class="cmdk__foot">
-        <button
-          class="btn btn--ghost"
+          class="palette-option"
           type="button"
-          @click="close"
+          role="option"
+          :aria-selected="index === active"
+          @click="openTool(index)"
         >
-          {{ t('paletteClose') }}
+          <LiniaIcon :name="categoryIcons[tool.category]" />
+          <span class="palette-option__name">{{ tool.title }}</span>
+          <span class="palette-option__kind">{{ categoryLabel(tool.category) }}</span>
+          <kbd
+            v-if="index === active"
+            class="kbd-chip"
+          >↵</kbd>
         </button>
+        <p
+          v-if="tools.length === 0"
+          class="palette-label"
+        >
+          {{ t('paletteEmpty') }}
+        </p>
+        <p class="palette-label">
+          Akcje
+        </p>
+        <button
+          id="palette-option-paste"
+          class="palette-option"
+          type="button"
+          role="option"
+          :aria-selected="active === actionIndex"
+          @click="pasteAndDetect"
+        >
+          <LiniaIcon name="sparkle" />
+          <span class="palette-option__name">Wklej ze schowka i rozpoznaj format</span>
+          <kbd class="kbd-chip">Ctrl V</kbd>
+        </button>
+      </div>
+      <div class="palette-foot">
+        <span><kbd class="kbd-chip">↑↓</kbd> nawigacja</span>
+        <span><kbd class="kbd-chip">↵</kbd> otwórz</span>
+        <span><kbd class="kbd-chip">Ctrl D</kbd> dodaj do ulubionych</span>
       </div>
     </div>
   </div>

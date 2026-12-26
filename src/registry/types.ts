@@ -1,4 +1,10 @@
-export type ToolCategory = 'generatory' | 'konwertery' | 'kodowanie' | 'tekst' | 'siec' | 'inne'
+export type ToolCategory =
+  | 'walidatory'
+  | 'generatory'
+  | 'konwertery'
+  | 'kalkulatory'
+  | 'formatery'
+  | 'kodowanie'
 
 export interface ToolDefinition {
   slug: string

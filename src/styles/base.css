@@ -12,24 +12,32 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font);
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 15px;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: #14142e;
+  background: #d5d4ff;
 }
 
 :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+label.ui-btn:has(> input[type='file']:focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-label.button-ghost:has(> input[type='file']:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-label.button-ghost > input[type='file']:focus-visible {
+label.ui-btn > input[type='file']:focus-visible {
   outline: none;
 }
 
@@ -99,31 +107,6 @@ kbd {
   margin-left: auto;
   display: flex;
   gap: 0.5rem;
-}
-
-.button,
-.button-ghost {
-  border-radius: 10px;
-  padding: 0.45rem 0.75rem;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-.button {
-  border: 0;
-  background: var(--button-bg);
-  color: var(--button-fg);
-  font-weight: 700;
-}
-
-.button:hover {
-  background: var(--button-bg-hover);
-}
-
-.button-ghost {
-  border: 1px solid var(--line);
-  background: var(--bg-elevated);
-  color: var(--ink);
 }
 
 .main {
@@ -359,9 +342,10 @@ h2 {
 }
 
 .row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-  gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .stats {
