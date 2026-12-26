@@ -17,7 +17,7 @@ const messages = {
   homeEmpty: 'Żadne narzędzie nie jest jeszcze opublikowane.',
   homeNoResults: 'Nie znaleziono pasujących narzędzi.',
   draftBadge: 'Wersja robocza',
-  footerLocal: 'Obliczenia w przeglądarce. Bez analityki i bez ciasteczek.',
+  footerLocal: 'Wszystkie 78 narzędzi działają lokalnie w przeglądarce. Zero przetwarzania danych na serwerze, bez konta i bez ciasteczek śledzących.',
   footerTerms: 'Regulamin',
   footerPrivacy: 'Polityka prywatności',
   footerOperator: 'Operator',

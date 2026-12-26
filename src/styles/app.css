@@ -7,9 +7,9 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body {
   margin: 0;
-  font: var(--text-md)/var(--leading-body) var(--font-body);
-  color: var(--color-text);
-  background: var(--color-bg);
+  font: 400 15px/1.5 var(--font-body);
+  color: var(--ink);
+  background: var(--canvas);
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul[class], ol[class] { list-style: none; padding: 0; }

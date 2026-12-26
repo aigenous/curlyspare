@@ -7,6 +7,7 @@ import { categories } from '../registry'
 import { publicTools } from '../registry/published'
 import type { ToolCategory } from '../registry/types'
 import LiniaIcon, { type LiniaIconName } from './LiniaIcon.vue'
+import LogoMark from './LogoMark.vue'
 import { usePalette } from '../composables/usePalette'
 
 defineProps<{ open?: boolean }>()
@@ -55,7 +56,7 @@ function categoryActive(category: ToolCategory): boolean {
         @click="emit('navigate')"
       >
         <span class="brand-tile">
-          <LiniaIcon name="code" />
+          <LogoMark />
         </span>
         <span>{{ brand.name }}</span>
       </RouterLink>

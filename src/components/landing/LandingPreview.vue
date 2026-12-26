@@ -11,7 +11,7 @@ type PreviewTab = 'pesel' | 'qr' | 'uuid'
 
 const tab = ref<PreviewTab>('pesel')
 const pesel = ref(PESEL_EXAMPLE)
-const qrPayload = ref('https://curlyspare.example/narzedzia')
+const qrPayload = ref('https://curlyspare.vercel.app/narzedzia')
 const uuid = ref('3f1c0a6e-8b24-4d91-9c3a-7e5b2d1840af')
 
 const tabOptions = [

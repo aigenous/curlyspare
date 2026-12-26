@@ -68,6 +68,7 @@ usePageMeta({
         :title="tool.title"
         :description="tool.description"
         :meta="categoryLabel(tool.category)"
+        :category="tool.category"
       />
     </div>
   </section>

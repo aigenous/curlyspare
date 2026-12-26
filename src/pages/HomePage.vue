@@ -78,6 +78,11 @@ onMounted(() => {
         <p class="landing-lead">
           {{ homeLead }}
         </p>
+        <ul class="landing-highlights">
+          <li>100% darmowe</li>
+          <li>Bez zakładania konta</li>
+          <li>Działa w 100% lokalnie w przeglądarce</li>
+        </ul>
         <div class="landing-actions">
           <UiButton
             as="RouterLink"

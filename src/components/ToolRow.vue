@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+import type { ToolCategory } from '../registry/types'
 import LiniaIcon from './LiniaIcon.vue'
 
 defineProps<{
@@ -8,6 +9,7 @@ defineProps<{
   title: string
   description: string
   meta: string
+  category?: ToolCategory
 }>()
 </script>
 
@@ -15,6 +17,7 @@ defineProps<{
   <RouterLink
     class="tool-row"
     :to="to"
+    :data-kind="category"
   >
     <span class="tool-badge">{{ mark }}</span>
     <span class="tool-row__body">

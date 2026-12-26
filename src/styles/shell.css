@@ -1,25 +1,22 @@
 /* Shell additions that sit on top of the design stylesheet.
    These names are still read by the existing tool screens. */
 :root {
-  --bg: var(--color-bg);
-  --bg-elevated: var(--color-surface);
-  --ink: var(--color-text);
-  --ink-muted: var(--color-text-muted);
-  --line: var(--color-divider);
-  --primary: var(--color-primary);
-  --navy: var(--color-text);
-  --primary-soft: var(--color-primary-soft);
-  --button-bg: var(--color-primary);
-  --button-fg: var(--color-on-primary);
-  --button-bg-hover: var(--color-primary-hover);
-  --focus: var(--color-focus);
-  --danger: var(--color-error);
-  --danger-soft: var(--color-error-soft);
+  --bg: var(--canvas);
+  --bg-elevated: var(--paper);
+  --ink-muted: var(--ink-2);
+  --line: var(--rule);
+  --primary: var(--accent);
+  --navy: var(--ink);
+  --primary-soft: var(--tint);
+  --button-bg: var(--button);
+  --button-fg: #fff;
+  --button-bg-hover: #4034c0;
+  --danger: var(--err);
+  --danger-soft: var(--err-bg);
   --shadow: var(--shadow-raise);
   --radius: var(--radius-panel);
   --font: var(--font-body);
-  --mono: var(--font-mono);
-  --header-h: 3.5rem;
+  --header-h: var(--bar);
 }
 
 .site {

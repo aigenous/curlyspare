@@ -99,6 +99,7 @@ function setCategory(next: string) {
           :title="item.title"
           :description="item.description"
           :meta="categoryLabel(item.category)"
+          :category="item.category"
         />
       </div>
     </section>
@@ -120,6 +121,7 @@ function setCategory(next: string) {
             :title="item.title"
             :description="item.description"
             :meta="categoryLabel(item.category)"
+            :category="item.category"
           />
         </div>
       </div>
@@ -148,6 +150,7 @@ function setCategory(next: string) {
             :title="tool.title"
             :description="tool.description"
             :meta="categoryLabel(tool.category)"
+            :category="tool.category"
           />
         </div>
       </div>
@@ -176,6 +179,7 @@ function setCategory(next: string) {
           :title="tool.title"
           :description="tool.description"
           :meta="categoryLabel(tool.category)"
+          :category="tool.category"
         />
       </div>
       <p class="directory-categories">

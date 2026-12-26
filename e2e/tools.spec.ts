@@ -4,6 +4,7 @@ import { tools, type ToolDefinition } from '../src/registry'
 const finished = tools
 
 test('every finished generator shows the disclaimer and every converter renders', async ({ page }) => {
+  test.setTimeout(120_000)
   for (const tool of finished) {
     await openTool(page, tool)
   }

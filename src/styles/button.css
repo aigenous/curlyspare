@@ -21,26 +21,27 @@
   cursor: pointer;
   box-sizing: border-box;
   position: relative;
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-color: var(--color-control-border);
+  background: var(--paper);
+  color: var(--ink-2);
+  border-color: var(--control);
 }
 
 .ui-btn:hover:not(:disabled):not([aria-disabled='true']) {
-  border-color: var(--color-control-border-hover);
-  background: var(--color-surface-2);
+  border-color: var(--muted);
+  background: var(--soft);
 }
 
 .ui-btn--primary {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--button);
+  border-color: var(--button);
+  color: #fff;
+  padding-inline: 21px;
 }
 
 .ui-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
-  color: var(--color-on-primary);
+  background: #4034c0;
+  border-color: #4034c0;
+  color: #fff;
 }
 
 .ui-btn--secondary {

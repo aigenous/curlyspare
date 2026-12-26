@@ -11,6 +11,7 @@ const issuesUrl = 'https://github.com/aigenous/CurlySpare/issues'
   <footer class="app-legal">
     <span>{{ t('footerLocal') }}</span>
     <span>{{ operatorLine }}</span>
+    <span>Aigenous</span>
     <RouterLink to="/">Start</RouterLink>
     <RouterLink to="/narzedzia">Narzędzia</RouterLink>
     <RouterLink to="/regulamin">{{ t('footerTerms') }}</RouterLink>

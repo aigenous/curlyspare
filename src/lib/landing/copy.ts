@@ -10,7 +10,7 @@ export const demoHint =
 export const homeTitle = 'Narzędzia dla programistów i testerów'
 
 export const homeLead =
-  'Narzędzia dla programistów i testerów — 100% lokalnie w przeglądarce, zero wysyłania danych.'
+  'Narzędzia dla programistów i testerów — 100% lokalnie w przeglądarce, zero wysyłania danych. Katalog narzędzi jest darmowy i nie wymaga konta.'
 
 export const homeDescription =
   'Narzędzia dla programistów i testerów: walidatory PESEL, NIP, REGON i IBAN, generatory danych testowych, JSON, JWT, QR i kody kreskowe. 100% lokalnie w przeglądarce, zero wysyłania danych.'
