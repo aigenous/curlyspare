@@ -10,6 +10,10 @@ import {
   type JsonIssue,
 } from '../../../lib/converters/json'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { selectTextPosition } from '../browser'
 
 const source = ref('')
@@ -70,25 +74,31 @@ function runValidate(): void {
 
 <template>
   <div class="cv">
-    <label class="cv-field">
-      Dokument JSON
+    <UiField
+      v-slot="{ id }"
+      label="Dokument JSON"
+    >
       <textarea
+        :id="id"
         ref="sourceEl"
         v-model="source"
-        class="input cv-area"
+        class="ui-textarea cv-area"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
         @keydown.ctrl.enter.prevent="runFormat"
         @keydown.meta.enter.prevent="runFormat"
       />
-    </label>
-    <div class="cv-options">
-      <label class="cv-field">
-        Wcięcie
+    </UiField>
+    <div class="form-grid cv-options">
+      <UiField
+        v-slot="{ id }"
+        label="Wcięcie"
+      >
         <select
+          :id="id"
           v-model="indent"
-          class="input cv-narrow"
+          class="ui-select cv-narrow"
         >
           <option value="2">
             2 spacje
@@ -100,8 +110,8 @@ function runValidate(): void {
             tabulator
           </option>
         </select>
-      </label>
-      <label class="cv-check">
+      </UiField>
+      <label class="ui-check">
         <input
           v-model="sortKeys"
           type="checkbox"
@@ -109,55 +119,47 @@ function runValidate(): void {
         Sortuj klucze
       </label>
     </div>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="runFormat"
       >
         Formatuj
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="runMinify"
-      >
+      </UiButton>
+      <UiButton @click="runMinify">
         Minimalizuj
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="runValidate"
-      >
+      </UiButton>
+      <UiButton @click="runValidate">
         Sprawdź
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <p
+    </ToolBanner>
+    <ToolBanner
       v-if="status"
-      class="cv-message cv-ok"
-      role="status"
+      tone="ok"
     >
       {{ status }}
-    </p>
-    <label class="cv-field">
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="output" />
-    </div>
+    </ActionBar>
   </div>
 </template>
 

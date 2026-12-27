@@ -1,10 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import DataTable, { type DataTableColumn } from '../../components/ui/DataTable.vue'
 import type { IdDocumentPage } from './id-document-copy'
 
-defineProps<{
+const props = defineProps<{
   page: IdDocumentPage
 }>()
+
+const columns: DataTableColumn[] = [
+  { key: 'input', label: 'Wejście', kind: 'id' },
+  { key: 'output', label: 'Wynik' },
+]
+
+const rows = computed(() =>
+  props.page.examples.map((example) => ({
+    input: example.input,
+    output: example.output,
+  })),
+)
 </script>
 
 <template>
@@ -23,29 +37,12 @@ defineProps<{
     </section>
     <section>
       <h2>Przykłady</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">
-              Wejście
-            </th>
-            <th scope="col">
-              Wynik
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="example in page.examples"
-            :key="example.input"
-          >
-            <td class="mono">
-              {{ example.input }}
-            </td>
-            <td>{{ example.output }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <DataTable
+        :columns="columns"
+        :rows="rows"
+        caption="Przykłady numerów testowych"
+        density="compact"
+      />
     </section>
     <section>
       <div
@@ -97,20 +94,8 @@ defineProps<{
   padding-left: 1.2rem;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  border: 1px solid var(--line);
-  padding: 0.45rem 0.65rem;
-  text-align: left;
-}
-
 details {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--color-border);
   padding: 0.55rem 0;
 }
 
@@ -121,6 +106,6 @@ summary {
 
 .crumbs {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--color-text-muted);
 }
 </style>

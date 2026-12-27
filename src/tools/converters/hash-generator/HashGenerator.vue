@@ -2,6 +2,10 @@
 import { computed, ref } from 'vue'
 import { HASH_ALGORITHMS, hashBytes, hashUtf8, type HashAlgorithm } from '../../../lib/converters/hash'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { readInputFile } from '../browser'
 
 const algorithm = ref<HashAlgorithm>('SHA-256')
@@ -38,11 +42,14 @@ async function fromFile(event: { target: unknown }): Promise<void> {
 
 <template>
   <div class="cv">
-    <label class="cv-field">
-      Algorytm
+    <UiField
+      v-slot="{ id }"
+      label="Algorytm"
+    >
       <select
+        :id="id"
         v-model="algorithm"
-        class="input cv-narrow"
+        class="ui-select cv-narrow"
       >
         <option
           v-for="item in HASH_ALGORITHMS"
@@ -52,28 +59,30 @@ async function fromFile(event: { target: unknown }): Promise<void> {
           {{ item }}
         </option>
       </select>
-    </label>
-    <label class="cv-field">
-      Tekst
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input cv-area"
+        class="ui-textarea cv-area"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
         @keydown.ctrl.enter.prevent="fromText"
         @keydown.meta.enter.prevent="fromText"
       />
-    </label>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="fromText"
       >
         Policz tekst
-      </button>
-      <label class="button-ghost cv-file-label">
+      </UiButton>
+      <label class="ui-btn ui-btn--secondary ui-btn--md cv-file-label">
         Policz plik
         <input
           class="cv-file"
@@ -81,52 +90,56 @@ async function fromFile(event: { target: unknown }): Promise<void> {
           @change="fromFile"
         >
       </label>
-      <label class="cv-check">
+      <label class="ui-check">
         <input
           v-model="upper"
           type="checkbox"
         >
         Wielkie litery HEX
       </label>
-    </div>
-    <p
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <p
+    </ToolBanner>
+    <ToolBanner
       v-if="status"
-      class="cv-message cv-ok"
-      role="status"
+      tone="ok"
     >
       {{ status }}
-    </p>
-    <label class="cv-field">
-      Szesnastkowo
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Szesnastkowo"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="shownHex"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="shownHex" />
-    </div>
-    <label class="cv-field">
-      Base64
+    </ActionBar>
+    <UiField
+      v-slot="{ id }"
+      label="Base64"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="encoded"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="encoded" />
-    </div>
+    </ActionBar>
   </div>
 </template>
 
@@ -134,20 +147,3 @@ async function fromFile(event: { target: unknown }): Promise<void> {
   scoped
   src="../tool.css"
 ></style>
-
-<style scoped>
-.cv-file-label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-.cv-file {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-</style>

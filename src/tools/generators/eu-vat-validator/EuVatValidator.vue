@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { validateEuVat } from '../../../lib/generators'
 import CheckResult from '../CheckResult.vue'
 import { validationMessage } from '../messages'
@@ -23,23 +26,27 @@ function check() {
       Nie sprawdza statusu w VIES (aktywności podatnika VAT UE) ani w żadnym innym rejestrze.
       Prefiks Grecji to EL.
     </p>
-    <label>
-      Numer VAT
+    <UiField
+      v-slot="{ id }"
+      label="Numer VAT"
+    >
       <input
+        :id="id"
         v-model="probe"
-        class="input mono"
+        class="ui-input mono"
         type="text"
         autocomplete="off"
         spellcheck="false"
       >
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="check"
-    >
-      Sprawdź
-    </button>
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="check"
+      >
+        Sprawdź
+      </UiButton>
+    </ActionBar>
     <CheckResult
       :message="verdict"
       :error="verdictError"

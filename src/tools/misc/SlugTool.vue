@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { slugifyPolish } from '../../lib/misc/slug'
 
 const input = ref('Zażółć gęślą jaźń — przykładowy tytuł')
@@ -9,23 +11,31 @@ const output = computed(() => slugifyPolish(input.value))
 
 <template>
   <div class="stack">
-    <label>
-      Tekst
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <input
+        :id="id"
         v-model="input"
-        class="input"
+        class="ui-input"
         type="text"
       >
-    </label>
-    <label>
-      Slug
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Slug"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         type="text"
         readonly
         :value="output"
       >
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

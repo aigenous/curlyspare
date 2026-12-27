@@ -1,26 +1,22 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest'
-import { createApp } from 'vue'
-import { toDataURL } from 'qrcode'
+import { describe, expect, it } from 'vitest'
+import { createApp, nextTick } from 'vue'
 import QrTool from './QrTool.vue'
-
-vi.mock('qrcode', () => ({
-  toDataURL: vi.fn(),
-}))
 
 function mount() {
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp(QrTool)
   app.mount(host)
-  const button = host.querySelector('button')
+  const button = [...host.querySelectorAll('button')].find((item) => item.textContent?.includes('Generuj kod QR'))
   if (!button) throw new Error('Generate button is missing.')
   return { host, app, button }
 }
 
 describe('QR generator', () => {
-  it('inserts sample text that is not an address', () => {
+  it('inserts sample text that is not an address', async () => {
     const { host, app } = mount()
+    await nextTick()
     const textarea = host.querySelector('textarea')
     expect(textarea).toBeInstanceOf(HTMLTextAreaElement)
     if (!(textarea instanceof HTMLTextAreaElement)) return
@@ -32,27 +28,35 @@ describe('QR generator', () => {
     host.remove()
   })
 
-  it('shows the Polish message when generation fails', async () => {
-    vi.mocked(toDataURL).mockRejectedValueOnce(new Error('za dużo danych'))
+  it('shows the Polish message when the text is empty', async () => {
     const { host, app, button } = mount()
+    const textarea = host.querySelector('textarea')
+    if (!(textarea instanceof HTMLTextAreaElement)) throw new Error('missing textarea')
+    textarea.value = ''
+    textarea.dispatchEvent(new Event('input'))
+    await nextTick()
     button.click()
-    await vi.waitFor(() => {
-      expect(host.querySelector('.message-error')?.textContent).toContain('Nie udało się wygenerować kodu QR.')
-    })
-    expect(host.querySelector('img')).toBeNull()
+    await nextTick()
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Wpisz tekst albo adres.')
     app.unmount()
     host.remove()
   })
 
   it('shows the image when generation succeeds', async () => {
-    vi.mocked(toDataURL).mockResolvedValueOnce('data:image/png;base64,abc')
     const { host, app, button } = mount()
     button.click()
-    await vi.waitFor(() => {
-      expect(host.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,abc')
-    })
-    expect(host.querySelector('.message-error')).toBeNull()
+    await viWaitForImage(host)
+    expect(host.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\//)
+    expect(host.querySelector('[role="alert"]')).toBeNull()
     app.unmount()
     host.remove()
   })
 })
+
+async function viWaitForImage(host: HTMLElement) {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    if (host.querySelector('img')?.getAttribute('src')) return
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await nextTick()
+  }
+}

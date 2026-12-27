@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToolBanner from '../../components/ui/ToolBanner.vue'
 import { VALID_NUMBER_CAVEAT } from './verdicts'
 
 withDefaults(
@@ -16,12 +17,9 @@ withDefaults(
     v-if="message"
     class="stack"
   >
-    <p
-      :class="error ? 'message-error' : 'muted'"
-      :role="error ? 'alert' : 'status'"
-    >
+    <ToolBanner :tone="error ? 'error' : 'ok'">
       {{ message }}
-    </p>
+    </ToolBanner>
     <p
       v-if="!error"
       class="muted"

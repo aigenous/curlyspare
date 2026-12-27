@@ -1,250 +1,239 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { brand } from '../brand'
-import PeselDemo from '../components/landing/PeselDemo.vue'
+import CommandPalette from '../components/CommandPalette.vue'
+import LandingPreview from '../components/landing/LandingPreview.vue'
+import LiniaIcon, { type LiniaIconName } from '../components/LiniaIcon.vue'
+import UiButton from '../components/ui/UiButton.vue'
 import { usePageMeta } from '../composables/usePageMeta'
 import { usePalette } from '../composables/usePalette'
-import { t } from '../i18n'
-import { calculationPrinciple, homeDescription } from '../lib/landing/copy'
-import { publishedToolLeadStart, publishedToolSearchLabel } from '../lib/plural'
-import { publishedShortcuts } from '../lib/publishedShortcuts'
-import { groupedLandingRows, legacyAnchorRedirect } from '../registry/catalogue'
+import { categoryLabel, categoryPath } from '../i18n'
+import {
+  categoryExamples,
+  developerWorkflow,
+  landingPopularTools,
+  pillarExamples,
+  resolveListedTools,
+  testerWorkflow,
+  toolsWord,
+} from '../lib/landing/linia'
+import { homeDescription, homeLead, homeTitle } from '../lib/landing/copy'
+import { categories } from '../registry'
+import { legacyAnchorRedirect } from '../registry/catalogue'
 import { publicTools } from '../registry/published'
+import type { ToolCategory } from '../registry/types'
 
-const palette = usePalette()
-const route = useRoute()
 const router = useRouter()
+const palette = usePalette()
 const publishedTools = publicTools()
 const toolCount = publishedTools.length
-const chips = publishedShortcuts()
-const sections = groupedLandingRows(publishedTools)
-const showDemo = publishedTools.some((tool) => tool.slug === 'generator-pesel')
+
+const categoryIcons: Record<ToolCategory, LiniaIconName> = {
+  walidatory: 'ccheckCard',
+  generatory: 'shuffleCard',
+  konwertery: 'swapCard',
+  kalkulatory: 'calcCard',
+  formatery: 'bracesCard',
+  kodowanie: 'hashCard',
+}
+
+const counts = computed(() => {
+  const map = new Map<ToolCategory, number>()
+  for (const category of categories) {
+    map.set(category, publishedTools.filter((tool) => tool.category === category).length)
+  }
+  return map
+})
+
+const popular = computed(() => resolveListedTools(landingPopularTools, publishedTools))
+
+function examplesFor(category: ToolCategory) {
+  const slugs = pillarExamples[category]
+  return slugs
+    .map((slug) => publishedTools.find((tool) => tool.slug === slug))
+    .filter((tool) => tool !== undefined)
+}
 
 usePageMeta({
-  title: `Narzędzia dla programistów — ${brand.name}`,
+  title: `${homeTitle} — ${brand.name}`,
   description: homeDescription,
   path: '/',
 })
 
-function redirectLegacyHash() {
-  const next = legacyAnchorRedirect(route.hash)
-  if (!next) return
-  void router.replace({ hash: `#${next}` })
-}
-
-onMounted(redirectLegacyHash)
-watch(() => route.hash, redirectLegacyHash)
+onMounted(() => {
+  const next = legacyAnchorRedirect(window.location.hash)
+  if (next) void router.replace({ hash: `#${next}` })
+})
 </script>
 
 <template>
-  <section class="hero">
-    <div
-      class="wrap hero__in"
-      :class="{ 'hero__in--with-demo': showDemo }"
-    >
-      <div class="hero__copy">
-        <h1 class="h-display">
-          Narzędzia, które <mark>pokazują obliczenia</mark>.
-        </h1>
-        <p class="lead">
-          {{ publishedToolLeadStart(toolCount) }} dla programistów, testerów i analityków: walidatory
-          PESEL, NIP, REGON i IBAN, generatory danych testowych, JSON, Base64, regex i reszta. Bez
-          logowania.
+  <div class="landing landing--product">
+    <section class="landing-hero landing-hero--product">
+      <div>
+        <p class="landing-kicker">
+          100% lokalnie w przeglądarce
         </p>
-        <button
-          class="search-trigger search-trigger--lg"
-          type="button"
-          aria-keyshortcuts="Control+K Meta+K"
-          @click="palette.show()"
-        >
-          <svg
-            class="icon"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
+        <h1>{{ homeTitle }}</h1>
+        <p class="landing-lead">
+          {{ homeLead }}
+        </p>
+        <ul class="landing-highlights">
+          <li>100% darmowe</li>
+          <li>Bez zakładania konta</li>
+          <li>Działa w 100% lokalnie w przeglądarce</li>
+        </ul>
+        <div class="landing-actions">
+          <UiButton
+            as="RouterLink"
+            variant="primary"
+            to="/narzedzia"
           >
-            <circle
-              cx="11"
-              cy="11"
-              r="7"
-            />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <span>{{ publishedToolSearchLabel(toolCount) }}</span>
-          <kbd
-            class="kbd"
-            aria-hidden="true"
-          >Ctrl K</kbd>
-        </button>
-        <nav
-          v-if="chips.length > 0"
-          class="chips"
-          aria-label="Na skróty"
-        >
-          <span class="small muted">Na skróty:</span>
-          <RouterLink
-            v-for="chip in chips"
-            :key="chip.slug"
-            class="chip"
-            :to="`/${chip.slug}`"
+            Przeglądaj wszystkie narzędzia
+          </UiButton>
+          <UiButton
+            aria-keyshortcuts="Control+K Meta+K"
+            @click="palette.show()"
           >
-            {{ chip.label }}
-          </RouterLink>
-        </nav>
+            Szukaj narzędzi
+            <kbd class="kbd-chip">Ctrl K</kbd>
+          </UiButton>
+        </div>
+        <div class="landing-search">
+          <CommandPalette
+            inline
+            initial-query=""
+          />
+        </div>
       </div>
-      <PeselDemo v-if="showDemo" />
-    </div>
-  </section>
+      <LandingPreview />
+    </section>
 
-  <section
-    id="narzedzia"
-    class="section section--line"
-    aria-labelledby="narzedzia-h"
-  >
-    <div class="wrap">
-      <div class="section__head">
-        <h2
-          id="narzedzia-h"
-          class="h1"
-        >
-          Spis narzędzi
-        </h2>
-        <p class="lead">
-          Wszystkie działają bez konta. Na telefonie też.
-        </p>
+    <section id="kategorie">
+      <div class="section-head">
+        <h2>Generatory, walidatory i pozostałe filary</h2>
+        <RouterLink to="/narzedzia">
+          Katalog ({{ toolCount }})
+        </RouterLink>
       </div>
-      <p
-        v-if="toolCount === 0"
-        class="lead"
-        role="status"
-      >
-        {{ t('homeEmpty') }}
-      </p>
-      <div
-        v-else
-        class="toc-groups"
-      >
-        <section
-          v-for="section in sections"
-          :id="section.group.anchor"
-          :key="section.group.id"
-          class="toc-group"
+      <div class="category-grid">
+        <article
+          v-for="category in categories"
+          :key="category"
+          class="linia-card category-card"
         >
-          <h3>{{ section.group.label }}</h3>
-          <ul class="toc">
+          <div class="category-card__top">
+            <LiniaIcon :name="categoryIcons[category]" />
+            <span class="category-card__count">{{ toolsWord(counts.get(category) ?? 0) }}</span>
+          </div>
+          <h3>
+            <RouterLink :to="categoryPath(category)">
+              {{ categoryLabel(category) }}
+            </RouterLink>
+          </h3>
+          <p>{{ categoryExamples[category] }}</p>
+          <ul class="pillar-examples">
             <li
-              v-for="row in section.rows"
-              :key="row.key"
+              v-for="tool in examplesFor(category)"
+              :key="tool.slug"
             >
-              <RouterLink
-                class="toc__link"
-                :to="`/${row.slug}`"
-              >
-                <span class="toc__top">
-                  <span class="toc__name">{{ row.label }}</span>
-                  <span class="toc__dots" />
-                  <span class="toc__kind">{{ row.kindLabel }}</span>
-                </span>
-                <span class="toc__desc">{{ row.description }}</span>
+              <RouterLink :to="`/${tool.slug}`">
+                {{ tool.title }}
               </RouterLink>
             </li>
           </ul>
-        </section>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section
-    class="section section--line"
-    aria-labelledby="zasady-h"
-  >
-    <div class="wrap">
-      <div class="section__head">
-        <h2
-          id="zasady-h"
-          class="h1"
+    <section
+      id="lokalnie"
+      class="trust-section"
+    >
+      <div class="section-head">
+        <h2>Dlaczego 100% lokalnie?</h2>
+      </div>
+      <div class="trust-grid">
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="shieldAccent" /></span>
+          <h3>Zero wywołań serwera</h3>
+          <p>Wpisane i wygenerowane wartości zostają w tej karcie. Narzędzia nie wysyłają ich do API ani na hosting.</p>
+        </article>
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="lock" /></span>
+          <h3>Zero śledzenia</h3>
+          <p>Brak analityki, reklam i kont. Nie zbieramy tego, co wpisujesz, i nie budujemy profilu użycia.</p>
+        </article>
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="gift" /></span>
+          <h3>Bezpieczne do pracy wewnętrznej</h3>
+          <p>QA i zespoły mogą sprawdzać PESEL, tokeny i pliki JSON bez wynoszenia danych poza stację roboczą.</p>
+        </article>
+        <article class="linia-card trust-card">
+          <span class="why-icon"><LiniaIcon name="codeAccent" /></span>
+          <h3>Działa offline po wczytaniu</h3>
+          <p>Po otwarciu strony obliczenia idą w przeglądarce. Kolejne narzędzia działają bez ponownego wysyłania danych.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="zastosowania">
+      <div class="section-head">
+        <h2>Do codziennej pracy</h2>
+      </div>
+      <div class="workflow-grid">
+        <article class="linia-card workflow-card">
+          <h3>Dla programisty</h3>
+          <p>JSON, JWT, regex, QR, kody kreskowe i konfiguracja — bez wklejania sekretów do obcych serwisów.</p>
+          <ul>
+            <li
+              v-for="item in developerWorkflow"
+              :key="item.slug"
+            >
+              <RouterLink :to="`/${item.slug}`">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.description }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </article>
+        <article class="linia-card workflow-card">
+          <h3>Dla testera QA</h3>
+          <p>Paczki danych testowych, przypadki negatywne i walidacja masowa polskich identyfikatorów.</p>
+          <ul>
+            <li
+              v-for="item in testerWorkflow"
+              :key="item.slug"
+            >
+              <RouterLink :to="`/${item.slug}`">
+                <strong>{{ item.title }}</strong>
+                <span>{{ item.description }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="popularne">
+      <div class="section-head">
+        <h2>Popularne narzędzia</h2>
+        <RouterLink to="/narzedzia">
+          Zobacz katalog
+        </RouterLink>
+      </div>
+      <div class="popular-strip">
+        <RouterLink
+          v-for="item in popular"
+          :key="item.slug"
+          class="linia-card popular-chip"
+          :to="`/${item.slug}`"
         >
-          Czego się trzymamy
-        </h2>
+          <span class="tool-badge">{{ item.mark }}</span>
+          <strong>{{ item.title }}</strong>
+          <span>{{ item.description }}</span>
+        </RouterLink>
       </div>
-      <div class="principles">
-        <div>
-          <h3 class="h3">
-            Pokazujemy obliczenia
-          </h3>
-          <p>{{ calculationPrinciple }}</p>
-        </div>
-        <div>
-          <h3 class="h3">
-            Piszemy, gdzie liczymy
-          </h3>
-          <p>
-            Jeśli narzędzie przetwarza dane w przeglądarce, mówi to przy polu. Jeśli któreś będzie
-            potrzebować serwera, napiszemy to w tym samym miejscu.
-          </p>
-        </div>
-        <div>
-          <h3 class="h3">
-            Dane testowe są oznaczone
-          </h3>
-          <p>
-            Każda wygenerowana wartość ma etykietę <span class="tag tag--test">[TEST]</span>.
-            Generatory służą do testowania oprogramowania. Nie tworzą dokumentów ani ich wzorów.
-          </p>
-        </div>
-        <div>
-          <h3 class="h3">
-            Strona narzędzia to narzędzie
-          </h3>
-          <p>
-            Najpierw pole i wynik, potem opis. Bez reklam i bez okienek z ofertą na stronach
-            narzędzi.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section
-    class="section section--line"
-    aria-labelledby="pytania-h"
-  >
-    <div class="wrap">
-      <h2
-        id="pytania-h"
-        class="h2"
-      >
-        Pytania i odpowiedzi
-      </h2>
-      <div class="faq">
-        <details>
-          <summary>Czy narzędzia są darmowe?</summary>
-          <p>Tak. Wszystkie narzędzia są darmowe i działają bez logowania.</p>
-        </details>
-        <details>
-          <summary>Czy wpisane dane trafiają na serwer?</summary>
-          <p>
-            Narzędzia z dopiskiem o przetwarzaniu w przeglądarce liczą lokalnie i nie wysyłamy
-            wpisanych danych na serwer. Mimo to do testów używaj danych testowych, a nie
-            prawdziwych: żadna strona w internecie nie zasługuje na ślepe zaufanie.
-          </p>
-        </details>
-        <details>
-          <summary>Czy wygenerowany PESEL jest prawdziwy?</summary>
-          <p>
-            Nie pochodzi z rejestru. Ma poprawną budowę i sumę kontrolną, więc przejdzie walidację
-            w testowanym formularzu, ale może przypadkiem pokrywać się z numerem istniejącej osoby.
-            Używaj go wyłącznie w środowiskach testowych.
-          </p>
-        </details>
-        <details>
-          <summary>Kto za tym stoi?</summary>
-          <p>
-            CurlySpare tworzy aigenous: przedsięwzięcie oparte w 100% na AI, prowadzone w ramach
-            jednoosobowej działalności gospodarczej Piotra Szewczyka. To nie jest osobna spółka.
-          </p>
-        </details>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </template>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forbiddenPackages, isCopyleftOnly } from '../scripts/check-licenses.mjs'
+import { forbiddenPackages, isCopyleftOnly } from '../scripts/check-licenses.ts'
 
 describe('licence classification', () => {
   it('rejects a dependency that can only be used under GPL, AGPL, or LGPL', () => {

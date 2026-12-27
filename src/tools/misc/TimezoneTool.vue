@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { commonTimeZones, convertTimeZone, isTimeZone } from '../../lib/misc/timezone'
 
 const date = ref('2026-01-15')
@@ -23,28 +25,37 @@ function onZone(event: Event, target: 'from' | 'to') {
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Data
+      <UiField
+        v-slot="{ id }"
+        label="Data"
+      >
         <input
+          :id="id"
           v-model="date"
-          class="input"
+          class="ui-input"
           type="date"
         >
-      </label>
-      <label>
-        Godzina
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Godzina"
+      >
         <input
+          :id="id"
           v-model="time"
-          class="input"
+          class="ui-input"
           type="time"
         >
-      </label>
+      </UiField>
     </div>
     <div class="row">
-      <label>
-        Strefa źródłowa
+      <UiField
+        v-slot="{ id }"
+        label="Strefa źródłowa"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="fromZone"
           @change="onZone($event, 'from')"
         >
@@ -56,22 +67,28 @@ function onZone(event: Event, target: 'from' | 'to') {
             {{ zone }}
           </option>
         </select>
-      </label>
-      <label>
-        Inna strefa źródłowa
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Inna strefa źródłowa"
+      >
         <input
+          :id="id"
           v-model="customFrom"
-          class="input mono"
+          class="ui-input mono"
           spellcheck="false"
           placeholder="np. Pacific/Auckland"
         >
-      </label>
+      </UiField>
     </div>
     <div class="row">
-      <label>
-        Strefa docelowa
+      <UiField
+        v-slot="{ id }"
+        label="Strefa docelowa"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="toZone"
           @change="onZone($event, 'to')"
         >
@@ -83,24 +100,27 @@ function onZone(event: Event, target: 'from' | 'to') {
             {{ zone }}
           </option>
         </select>
-      </label>
-      <label>
-        Inna strefa docelowa
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Inna strefa docelowa"
+      >
         <input
+          :id="id"
           v-model="customTo"
-          class="input mono"
+          class="ui-input mono"
           spellcheck="false"
           placeholder="np. Asia/Singapore"
         >
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="!result.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ result.error }}
-    </p>
+    </ToolBanner>
     <dl
       v-else
       class="stats"
@@ -118,11 +138,11 @@ function onZone(event: Event, target: 'from' | 'to') {
         <dd>{{ result.source.offset }} → {{ result.target.offset }}</dd>
       </div>
     </dl>
-    <p
+    <ToolBanner
       v-if="result.ok && result.note"
-      class="hint"
+      tone="info"
     >
       {{ result.note }}
-    </p>
+    </ToolBanner>
   </div>
 </template>

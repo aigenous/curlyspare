@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { convertBase, isNumberBase, numberBases, type NumberBase } from '../../lib/misc/base'
 
 const input = ref('255')
@@ -21,20 +24,26 @@ function onBase(event: Event, target: 'from' | 'to') {
 
 <template>
   <div class="stack">
-    <label>
-      Liczba
+    <UiField
+      v-slot="{ id }"
+      label="Liczba"
+    >
       <input
+        :id="id"
         v-model="input"
-        class="input mono"
+        class="ui-input mono"
         inputmode="text"
         spellcheck="false"
       >
-    </label>
+    </UiField>
     <div class="row">
-      <label>
-        Z systemu
+      <UiField
+        v-slot="{ id }"
+        label="Z systemu"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="from"
           @change="onBase($event, 'from')"
         >
@@ -46,11 +55,14 @@ function onBase(event: Event, target: 'from' | 'to') {
             {{ base }}
           </option>
         </select>
-      </label>
-      <label>
-        Na system
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Na system"
+      >
         <select
-          class="input"
+          :id="id"
+          class="ui-select"
           :value="to"
           @change="onBase($event, 'to')"
         >
@@ -62,23 +74,28 @@ function onBase(event: Event, target: 'from' | 'to') {
             {{ base }}
           </option>
         </select>
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="error"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         readonly
         :value="output"
       >
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

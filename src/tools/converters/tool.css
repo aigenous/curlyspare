@@ -12,7 +12,7 @@
 .cv-area {
   min-height: 14rem;
   resize: vertical;
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-weight: 400;
   line-height: 1.45;
 }
@@ -22,14 +22,15 @@
 }
 
 .cv-options,
-.cv-actions {
+.form-grid.cv-options {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 0.9rem;
-  align-items: center;
+  align-items: end;
 }
 
-.cv-check {
+.cv-check,
+.ui-check {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -39,6 +40,7 @@
 .cv-narrow {
   width: auto;
   min-width: 8rem;
+  min-height: 40px;
   font-weight: 400;
 }
 
@@ -49,18 +51,18 @@
 }
 
 .cv-error {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--color-error-soft);
+  color: var(--color-error);
 }
 
 .cv-ok {
-  background: var(--primary-soft);
-  color: var(--ink);
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
 }
 
 .cv-note {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--color-text-muted);
   font-weight: 400;
 }
 
@@ -83,7 +85,7 @@
 
 .cv-meta dt {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--color-text-muted);
 }
 
 .cv-meta dd {
@@ -96,8 +98,21 @@
   font-size: 1.05rem;
 }
 
-.cv .button:disabled,
-.cv .button-ghost:disabled {
+.cv-file-label {
+  position: relative;
+  cursor: pointer;
+}
+
+.cv-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.cv .ui-btn:disabled,
+.cv .ui-btn[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
 }

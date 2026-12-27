@@ -2,8 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { t } from '../../i18n'
-import { browserPrivacy } from '../../lib/landing/copy'
-import { primaryGroupFor, relatedInGroup } from '../../registry/catalogue'
+import { relatedInGroup } from '../../registry/catalogue'
 import { publicTools } from '../../registry/published'
 import { structureTableFor } from '../../registry/tool-structure'
 import type { ToolDefinition } from '../../registry/types'
@@ -15,56 +14,49 @@ const props = defineProps<{
   draft: boolean
 }>()
 
-const group = computed(() => primaryGroupFor(props.tool.slug))
-const structure = computed(() => structureTableFor(props.tool.slug))
+const customPesel = computed(() => props.tool.slug === 'generator-pesel' || props.tool.slug === 'walidator-pesel')
+const structure = computed(() => (customPesel.value ? null : structureTableFor(props.tool.slug)))
 const related = computed(() => relatedInGroup(props.tool.slug, publicTools()))
+const testBadge = computed(() => props.tool.slug === 'generator-pesel' || Boolean(props.tool.disclaimer))
 </script>
 
 <template>
-  <div class="wrap tool-page">
-    <header class="tool-head">
+  <div class="tool-page">
+    <header class="tool-hero tool-head">
       <p
         v-if="draft"
         class="kicker"
       >
         {{ t('draftBadge') }}
       </p>
-      <nav aria-label="Okruszki">
-        <ol class="crumbs">
-          <li>
-            <RouterLink to="/#narzedzia">
-              Narzędzia
-            </RouterLink>
-          </li>
-          <li>
-            <RouterLink :to="`/#${group.anchor}`">
-              {{ group.label }}
-            </RouterLink>
-          </li>
-          <li aria-current="page">
-            {{ tool.title }}
-          </li>
-        </ol>
-      </nav>
-      <h1 class="h1">
-        {{ tool.title }}
-      </h1>
-      <p class="lead">
+      <div class="tool-title">
+        <h1>
+          {{ tool.title }}
+        </h1>
+        <span
+          v-if="testBadge"
+          class="badge-test"
+        >Dane testowe</span>
+      </div>
+      <p class="lead landing-lead">
         {{ tool.description }}
       </p>
+      <div
+        v-if="$slots.actions"
+        class="tool-head-actions"
+      >
+        <slot name="actions" />
+      </div>
     </header>
 
     <div class="tool-body stack stack--lg">
-      <section class="tool">
+      <section class="tool tool-workspace">
         <slot />
       </section>
       <ToolNotice
         v-if="tool.disclaimer"
         :text="tool.disclaimer"
       />
-      <p class="lead-mobile">
-        {{ tool.description }}
-      </p>
       <article
         v-if="structure"
         class="prose"
@@ -78,26 +70,8 @@ const related = computed(() => relatedInGroup(props.tool.slug, publicTools()))
         </p>
       </article>
       <slot name="after" />
-    </div>
-
-    <aside class="tool-side">
-      <section
-        class="stack"
-        aria-labelledby="dane-h"
-      >
-        <h2
-          id="dane-h"
-          class="h3"
-        >
-          Co dzieje się z danymi
-        </h2>
-        <p class="small">
-          {{ browserPrivacy }}
-        </p>
-      </section>
       <nav
         v-if="related.length > 0"
-        class="stack"
         aria-labelledby="powiazane-h"
       >
         <h2
@@ -106,17 +80,17 @@ const related = computed(() => relatedInGroup(props.tool.slug, publicTools()))
         >
           Powiązane narzędzia
         </h2>
-        <ul class="foot-links">
-          <li
+        <div class="related-grid">
+          <RouterLink
             v-for="link in related"
             :key="link.slug"
+            class="linia-card related-card"
+            :to="`/${link.slug}`"
           >
-            <RouterLink :to="`/${link.slug}`">
-              {{ link.label }}
-            </RouterLink>
-          </li>
-        </ul>
+            <strong>{{ link.label }}</strong>
+          </RouterLink>
+        </div>
       </nav>
-    </aside>
+    </div>
   </div>
 </template>

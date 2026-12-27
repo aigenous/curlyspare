@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { CSV_DELIMITERS, type CsvDelimiter } from '../../../lib/converters/csv'
 import { csvToMarkdown } from '../../../lib/converters/csv-markdown'
 
@@ -28,10 +32,13 @@ function run(): void {
 
 <template>
   <div class="stack">
-    <label>
-      Separator
+    <UiField
+      v-slot="{ id }"
+      label="Separator"
+    >
       <select
-        class="input"
+        :id="id"
+        class="ui-select"
         :value="delimiter"
         @change="onDelimiter"
       >
@@ -43,42 +50,51 @@ function run(): void {
           {{ item === '\t' ? 'tabulator' : item }}
         </option>
       </select>
-    </label>
-    <label>
-      CSV
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="CSV"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Zamień na tabelę
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Zamień na tabelę
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Markdown
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Markdown"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="8"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

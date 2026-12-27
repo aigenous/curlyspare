@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { isJwtSignAlg, signJwt, type JwtSignAlg } from '../../../lib/converters/jwt-sign'
 
 const alg = ref<JwtSignAlg>('HS256')
@@ -29,10 +33,13 @@ async function run(): Promise<void> {
 
 <template>
   <div class="stack">
-    <label>
-      Algorytm
+    <UiField
+      v-slot="{ id }"
+      label="Algorytm"
+    >
       <select
-        class="input"
+        :id="id"
+        class="ui-select"
         :value="alg"
         @change="onAlg"
       >
@@ -46,63 +53,78 @@ async function run(): Promise<void> {
           HS512
         </option>
       </select>
-    </label>
-    <label>
-      Sekret
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Sekret"
+    >
       <input
+        :id="id"
         v-model="secret"
-        class="input mono"
+        class="ui-input mono"
         type="password"
         autocomplete="off"
         spellcheck="false"
       >
-    </label>
-    <label>
-      Nagłówek JSON (opcjonalnie)
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Nagłówek JSON (opcjonalnie)"
+    >
       <textarea
+        :id="id"
         v-model="header"
-        class="input mono"
+        class="ui-textarea mono"
         rows="3"
         spellcheck="false"
         autocomplete="off"
         placeholder="opcjonalnie, na przykład kid"
       />
-    </label>
-    <label>
-      Payload JSON
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Payload JSON"
+    >
       <textarea
+        :id="id"
         v-model="payload"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Podpisz
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Podpisz
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Token
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Token"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="5"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

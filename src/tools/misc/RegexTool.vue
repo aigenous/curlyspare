@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { highlightSpans, matchRegex, regexFlags, type RegexFlag } from '../../lib/misc/regex'
 
 const pattern = ref('(?<słowo>\\p{L}+)')
@@ -24,19 +26,23 @@ const error = computed(() => (result.value.ok ? '' : result.value.error))
 
 <template>
   <div class="stack">
-    <label>
-      Wyrażenie
+    <UiField
+      v-slot="{ id }"
+      label="Wyrażenie"
+    >
       <input
+        :id="id"
         v-model="pattern"
-        class="input mono"
+        class="ui-input mono"
         spellcheck="false"
       >
-    </label>
+    </UiField>
     <fieldset class="checks">
       <legend>Flagi</legend>
       <label
         v-for="flag in regexFlags"
         :key="flag"
+        class="ui-check"
       >
         <input
           v-model="flags[flag]"
@@ -45,22 +51,25 @@ const error = computed(() => (result.value.ok ? '' : result.value.error))
         {{ flag }}
       </label>
     </fieldset>
-    <label>
-      Tekst
+    <UiField
+      v-slot="{ id }"
+      label="Tekst"
+    >
       <textarea
+        :id="id"
         v-model="text"
-        class="input"
+        class="ui-textarea"
         rows="6"
         spellcheck="false"
       />
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="error"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
+    </ToolBanner>
     <div
       v-else
       class="preview"

@@ -21,6 +21,7 @@ export function pageHead(input: PageMetaInput) {
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: url },
       { property: 'og:locale', content: 'pl_PL' },
+      { property: 'og:site_name', content: brand.name },
       { name: 'robots', content: input.robots ?? 'index,follow' },
     ],
     link: [{ rel: 'canonical', href: url }],

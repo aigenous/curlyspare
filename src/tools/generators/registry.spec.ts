@@ -26,6 +26,7 @@ describe('generator registry', () => {
     const slugs = generatorTools.map((tool) => tool.slug)
     expect(slugs).toEqual([
       'generator-pesel',
+      'walidator-pesel',
       'generator-nip',
       'generator-regon',
       'numer-dowodu-osobistego',
@@ -48,10 +49,14 @@ describe('generator registry', () => {
       'generator-danych-testowych': personTestDisclaimer,
     }
     for (const tool of generatorTools) {
-      expect(tool.category).toBe('generatory')
+      expect(['generatory', 'walidatory']).toContain(tool.category)
       expect(tool.title.trim().length).toBeGreaterThan(0)
       expect(tool.description.trim().length).toBeGreaterThan(0)
       expect(tool.keywords.length).toBeGreaterThan(0)
+      if (tool.slug === 'walidator-pesel') {
+        expect(tool.disclaimer).toBeUndefined()
+        continue
+      }
       if (sharedDisclaimer.has(tool.slug)) {
         expect(tool.disclaimer, tool.slug).toBe(generatorDisclaimer)
         continue

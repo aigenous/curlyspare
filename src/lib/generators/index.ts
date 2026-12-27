@@ -104,3 +104,38 @@ export {
   type RegonValidation,
 } from './regon'
 export type { ValidationErrorCode, ValidationResult } from './validation'
+export {
+  barcodeToSvg,
+  drawBarcode,
+  encodeBarcode,
+  type BarcodeKind,
+  type BarcodeSymbol,
+} from './barcode'
+export {
+  bulkResultsToRecords,
+  splitBulkValues,
+  validateBulk,
+  type BulkValidationResult,
+  type BulkValidationRow,
+  type BulkValidatorKind,
+} from './bulk-validate'
+export {
+  exportRecords,
+  identifierRecords,
+  recordsToCsv,
+  recordsToJson,
+  recordsToNdjson,
+  recordsToSql,
+  sanitizeTableName,
+  type BulkExportFormat,
+  type BulkExportOptions,
+} from './bulk-export'
+export {
+  describeInvalidKind,
+  generateInvalidIbans,
+  generateInvalidNips,
+  generateInvalidPesels,
+  generateInvalidRegons,
+  INVALID_FIXTURE_LABEL,
+  type InvalidFixtureKind,
+} from './invalid'

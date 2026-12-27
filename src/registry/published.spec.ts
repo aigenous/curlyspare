@@ -13,7 +13,24 @@ import {
   sitemapPaths,
 } from './published'
 
-const reservedPaths = new Set<string>(['/', '/regulamin', '/polityka-prywatnosci', '/operator', '/licencje', '/404', '/:pathMatch(.*)*'])
+const reservedPaths = new Set<string>([
+  '/',
+  '/ulubione',
+  '/ostatnio-uzywane',
+  '/narzedzia',
+  '/kategoria/walidatory',
+  '/kategoria/generatory',
+  '/kategoria/konwertery',
+  '/kategoria/kalkulatory',
+  '/kategoria/formatery',
+  '/kategoria/kodowanie',
+  '/regulamin',
+  '/polityka-prywatnosci',
+  '/operator',
+  '/licencje',
+  '/404',
+  '/:pathMatch(.*)*',
+])
 
 describe('publish allowlist', () => {
   it('publishes every registered tool in alphabetical order', () => {

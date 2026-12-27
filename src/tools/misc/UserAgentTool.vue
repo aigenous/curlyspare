@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { parseUserAgent } from '../../lib/misc/useragent'
 
 const input = ref(
@@ -14,22 +17,26 @@ function useBrowser() {
 
 <template>
   <div class="stack">
-    <label>
-      User-Agent
+    <UiField
+      v-slot="{ id }"
+      label="User-Agent"
+    >
       <textarea
+        :id="id"
         v-model="input"
-        class="input mono"
+        class="ui-textarea mono"
         rows="5"
         spellcheck="false"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="useBrowser"
-    >
-      Wstaw nagłówek tej przeglądarki
-    </button>
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="useBrowser"
+      >
+        Wstaw nagłówek tej przeglądarki
+      </UiButton>
+    </ActionBar>
     <dl class="stats">
       <div>
         <dt>Przeglądarka</dt>

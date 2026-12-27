@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ClientOnly from '../../components/ClientOnly.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { renderMarkdown } from '../../lib/misc/markdown'
 
 const source = ref('## Nagłówek\n\n**Pogrubienie** i [link](https://example.com).\n\n- punkt\n')
@@ -9,19 +10,22 @@ const allowRemoteImages = ref(false)
 
 <template>
   <div class="stack">
-    <label>
-      Markdown
+    <UiField
+      v-slot="{ id }"
+      label="Markdown"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="10"
         spellcheck="false"
       />
-    </label>
+    </UiField>
     <p class="hint">
       Podgląd jest czyszczony w przeglądarce. Skrypty i atrybuty zdarzeń są usuwane.
     </p>
-    <label class="check">
+    <label class="ui-check">
       <input
         v-model="allowRemoteImages"
         type="checkbox"

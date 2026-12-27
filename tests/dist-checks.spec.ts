@@ -12,9 +12,9 @@ function tempDir(): string {
   return dir
 }
 
-function run(script: string, args: string[], env: NodeJS.ProcessEnv): { code: number; output: string } {
+function run(command: string, args: string[], env: NodeJS.ProcessEnv): { code: number; output: string } {
   try {
-    const stdout = execFileSync('bash', [script, ...args], { encoding: 'utf8', env })
+    const stdout = execFileSync(command, args, { encoding: 'utf8', env })
     return { code: 0, output: stdout }
   } catch (error) {
     const failed = error as { status?: number; stdout?: string | Buffer; stderr?: string | Buffer }
@@ -22,6 +22,14 @@ function run(script: string, args: string[], env: NodeJS.ProcessEnv): { code: nu
     const stderr = typeof failed.stderr === 'string' ? failed.stderr : (failed.stderr?.toString('utf8') ?? '')
     return { code: failed.status ?? 1, output: `${stdout}${stderr}` }
   }
+}
+
+function runBash(script: string, args: string[], env: NodeJS.ProcessEnv): { code: number; output: string } {
+  return run('bash', [script, ...args], env)
+}
+
+function runNode(script: string, args: string[], env: NodeJS.ProcessEnv): { code: number; output: string } {
+  return run('node', [script, ...args], env)
 }
 
 function baseEnv(overrides: Record<string, string | undefined> = {}): NodeJS.ProcessEnv {
@@ -43,14 +51,14 @@ afterEach(() => {
 describe('check-dist-fonts.sh', () => {
   it('fails when the dist directory is missing', () => {
     const missing = join(tempDir(), 'missing')
-    const result = run('scripts/check-dist-fonts.sh', [missing], baseEnv())
+    const result = runBash('scripts/check-dist-fonts.sh', [missing], baseEnv())
     expect(result.code).not.toBe(0)
     expect(result.output).toContain('FAIL: dist directory not found')
   })
 
   it('fails when the assets directory is missing', () => {
     const dist = tempDir()
-    const result = run('scripts/check-dist-fonts.sh', [dist], baseEnv())
+    const result = runBash('scripts/check-dist-fonts.sh', [dist], baseEnv())
     expect(result.code).not.toBe(0)
     expect(result.output).toContain('FAIL: assets directory not found')
   })
@@ -58,7 +66,7 @@ describe('check-dist-fonts.sh', () => {
   it('fails when the assets directory has no woff2 file', () => {
     const dist = tempDir()
     mkdirSync(join(dist, 'assets'))
-    const result = run('scripts/check-dist-fonts.sh', [dist], baseEnv())
+    const result = runBash('scripts/check-dist-fonts.sh', [dist], baseEnv())
     expect(result.code).not.toBe(0)
     expect(result.output).toContain('FAIL: no .woff2 files')
   })
@@ -69,13 +77,13 @@ describe('check-dist-fonts.sh', () => {
     writeFileSync(join(dist, 'assets', 'inter.woff2'), '')
     writeFileSync(join(dist, 'index.html'), '<link rel="stylesheet" href="/assets/app.css">')
     writeFileSync(join(dist, 'assets', 'app.css'), 'body{font-family:Inter;}')
-    const result = run('scripts/check-dist-fonts.sh', [dist], baseEnv())
+    const result = runBash('scripts/check-dist-fonts.sh', [dist], baseEnv())
     expect(result.output).toContain('PASS: no third-party font/CDN hosts')
     expect(result.code).toBe(0)
   })
 })
 
-describe('check-site-url.sh', () => {
+describe('check-site-url.ts', () => {
   const placeholderSitemap = '<?xml version="1.0"?><urlset><url><loc>https://devnarzedzia.example/</loc></url></urlset>\n'
   const realSitemap = '<?xml version="1.0"?><urlset><url><loc>https://curlyspare.vercel.app/</loc></url></urlset>\n'
 
@@ -86,7 +94,7 @@ describe('check-site-url.sh', () => {
       join(dist, 'index.html'),
       '<link rel="canonical" href="https://devnarzedzia.example/"><meta property="og:url" content="https://devnarzedzia.example/">',
     )
-    const result = run('scripts/check-site-url.sh', [dist], baseEnv({ VERCEL_ENV: 'production' }))
+    const result = runNode('scripts/check-site-url.ts', [dist], baseEnv({ VERCEL_ENV: 'production' }))
     expect(result.code).not.toBe(0)
     expect(result.output).toContain('FAIL: production build still references devnarzedzia.example')
     expect(result.output).toContain('sitemap.xml')
@@ -100,7 +108,7 @@ describe('check-site-url.sh', () => {
       join(dist, 'index.html'),
       '<p>Sample text mentions devnarzedzia.example and must not fail the check.</p><link rel="canonical" href="https://curlyspare.vercel.app/"><meta property="og:url" content="https://curlyspare.vercel.app/">',
     )
-    const result = run('scripts/check-site-url.sh', [dist], baseEnv({ VERCEL_ENV: 'production' }))
+    const result = runNode('scripts/check-site-url.ts', [dist], baseEnv({ VERCEL_ENV: 'production' }))
     expect(result.output).toContain('PASS: production site URL does not use devnarzedzia.example')
     expect(result.code).toBe(0)
   })
@@ -109,7 +117,7 @@ describe('check-site-url.sh', () => {
     const dist = tempDir()
     writeFileSync(join(dist, 'sitemap.xml'), placeholderSitemap)
     writeFileSync(join(dist, 'index.html'), '<link rel="canonical" href="https://devnarzedzia.example/">')
-    const result = run('scripts/check-site-url.sh', [dist], baseEnv({ VERCEL_ENV: undefined }))
+    const result = runNode('scripts/check-site-url.ts', [dist], baseEnv({ VERCEL_ENV: undefined }))
     expect(result.output).toContain('WARN:')
     expect(result.output).toContain('PASS: site URL check skipped outside production')
     expect(result.code).toBe(0)

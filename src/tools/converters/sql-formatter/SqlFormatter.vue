@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { formatSql, isSqlDialect, type SqlDialect } from '../../../lib/converters/sql'
 
 const dialect = ref<SqlDialect>('postgresql')
@@ -37,10 +41,13 @@ function run(): void {
 
 <template>
   <div class="stack">
-    <label>
-      Dialekt
+    <UiField
+      v-slot="{ id }"
+      label="Dialekt"
+    >
       <select
-        class="input"
+        :id="id"
+        class="ui-select"
         :value="dialect"
         @change="onDialect"
       >
@@ -52,42 +59,51 @@ function run(): void {
           {{ item.label }}
         </option>
       </select>
-    </label>
-    <label>
-      Zapytanie SQL
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Zapytanie SQL"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="10"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Formatuj
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Formatuj
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="12"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
 import { adjustPercent, percentChange, percentOf, ratioPercent } from '../../lib/misc/percent'
 
 const percent = ref('20')
@@ -25,7 +26,7 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
         Procent
         <input
           v-model="percent"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -33,7 +34,7 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
         Z liczby
         <input
           v-model="ofWhole"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -41,19 +42,19 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
     <p v-if="share.ok">
       Wynik: <strong>{{ share.text }}</strong>
     </p>
-    <p
+    <ToolBanner
       v-else
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ share.error }}
-    </p>
+    </ToolBanner>
     <div class="row">
       <label>
         Część
         <input
           v-model="part"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -61,7 +62,7 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
         Całość
         <input
           v-model="ratioWhole"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -69,19 +70,19 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
     <p v-if="ratio.ok">
       To jest <strong>{{ ratio.text }}%</strong> całości.
     </p>
-    <p
+    <ToolBanner
       v-else
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ ratio.error }}
-    </p>
+    </ToolBanner>
     <div class="row">
       <label>
         Było
         <input
           v-model="from"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -89,7 +90,7 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
         Jest
         <input
           v-model="to"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -97,19 +98,19 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
     <p v-if="change.ok">
       Zmiana: <strong>{{ change.text }}%</strong>
     </p>
-    <p
+    <ToolBanner
       v-else
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ change.error }}
-    </p>
+    </ToolBanner>
     <div class="row">
       <label>
         Podstawa
         <input
           v-model="base"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>
@@ -117,7 +118,7 @@ const removed = computed(() => adjustPercent(base.value, delta.value, 'subtract'
         Procent zmiany
         <input
           v-model="delta"
-          class="input"
+          class="ui-input"
           inputmode="decimal"
         >
       </label>

@@ -8,6 +8,10 @@ import {
   type Base64Variant,
 } from '../../../lib/converters/base64'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { downloadBytes, readInputFile } from '../browser'
 
 const source = ref('')
@@ -68,22 +72,28 @@ function saveBytes(): void {
 
 <template>
   <div class="cv">
-    <label class="cv-field">
-      Tekst albo Base64
+    <UiField
+      v-slot="{ id }"
+      label="Tekst albo Base64"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input cv-area"
+        class="ui-textarea cv-area"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
       />
-    </label>
-    <div class="cv-options">
-      <label class="cv-field">
-        Wariant
+    </UiField>
+    <div class="form-grid cv-options">
+      <UiField
+        v-slot="{ id }"
+        label="Wariant"
+      >
         <select
+          :id="id"
           v-model="variant"
-          class="input cv-narrow"
+          class="ui-select cv-narrow"
         >
           <option value="auto">
             wykryj
@@ -95,8 +105,8 @@ function saveBytes(): void {
             URL-safe
           </option>
         </select>
-      </label>
-      <label class="cv-check">
+      </UiField>
+      <label class="ui-check">
         <input
           v-model="wrap"
           type="checkbox"
@@ -104,22 +114,17 @@ function saveBytes(): void {
         Zawijaj linie po 76 znakach
       </label>
     </div>
-    <div class="cv-actions">
-      <button
-        class="button"
-        type="button"
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="encodeText"
       >
         Koduj tekst
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="decodeText"
-      >
+      </UiButton>
+      <UiButton @click="decodeText">
         Dekoduj tekst
-      </button>
-      <label class="button-ghost">
+      </UiButton>
+      <label class="ui-btn ui-btn--secondary ui-btn--md cv-file-label">
         Koduj plik
         <input
           class="cv-file"
@@ -127,41 +132,40 @@ function saveBytes(): void {
           @change="encodeFile"
         >
       </label>
-      <button
+      <UiButton
         v-if="binary"
-        class="button-ghost"
-        type="button"
         @click="saveBytes"
       >
         Pobierz bajty
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="cv-message cv-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <p
+    </ToolBanner>
+    <ToolBanner
       v-if="status"
-      class="cv-message cv-ok"
-      role="status"
+      tone="ok"
     >
       {{ status }}
-    </p>
-    <label class="cv-field">
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input cv-area cv-output"
+        :id="id"
+        class="ui-textarea cv-area cv-output"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <div class="cv-actions">
+    </UiField>
+    <ActionBar>
       <CopyButton :text="output" />
-    </div>
+    </ActionBar>
   </div>
 </template>
 
@@ -169,23 +173,3 @@ function saveBytes(): void {
   scoped
   src="../tool.css"
 ></style>
-
-<style scoped>
-.cv-file {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-
-.button-ghost {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.button-ghost:has(.cv-file) {
-  align-items: center;
-}
-</style>

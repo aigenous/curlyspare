@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { jsonToTypeScript } from '../../../lib/converters/typescript'
 
 const source = ref('')
@@ -22,51 +26,63 @@ function run(): void {
 
 <template>
   <div class="stack">
-    <label>
-      Nazwa głównego typu
+    <UiField
+      v-slot="{ id }"
+      label="Nazwa głównego typu"
+    >
       <input
+        :id="id"
         v-model="rootName"
-        class="input mono"
+        class="ui-input mono"
         type="text"
         spellcheck="false"
         autocomplete="off"
       >
-    </label>
-    <label>
-      Przykładowy JSON
+    </UiField>
+    <UiField
+      v-slot="{ id }"
+      label="Przykładowy JSON"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="10"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Zbuduj interfejsy
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Zbuduj interfejsy
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      TypeScript
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="TypeScript"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="12"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

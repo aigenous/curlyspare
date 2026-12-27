@@ -105,7 +105,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
       - name: Fail on GPL, AGPL, or LGPL dependencies
-        run: node scripts/check-licenses.mjs
+        run: node scripts/check-licenses.ts
 
   commit-identity:
     name: Commit identity

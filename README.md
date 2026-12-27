@@ -6,7 +6,7 @@ The shell is Vue 3, TypeScript, Vite, and vite-ssg, installed with pnpm. The too
 
 ## Tools
 
-Sixty-one tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry.
+Seventy-eight tools, in registry order (`generatorTools`, then `converterTools`, then `miscTools`, then `devTools`, then `qaTools`), grouped by `category`. The title and the one-line description are the Polish copy from the registry. Categories are Walidatory, Generatory, Konwertery, Kalkulatory, Formatery, and Kodowanie i hashe.
 
 ### Generatory (`generatory`)
 
@@ -99,6 +99,29 @@ Sixty-one tools, in registry order (`generatorTools`, then `converterTools`, the
 | Wyrażenie cron po polsku | `wyrazenie-cron` | Tłumaczy wyrażenie cron na polski i pokazuje pięć kolejnych uruchomień w strefie Europe/Warsaw. |
 | HEX na RGB i HSL: konwerter kolorów | `hex-na-rgb` | Przelicza kolor między HEX, RGB i HSL. |
 
+### Narzędzia deweloperskie (`devTools`)
+
+| Title | Slug | Description |
+| --- | --- | --- |
+| Kreator plików startowych projektu | `kreator-plikow-startowych` | Układa package.json, tsconfig, lint, Docker i CI dla Vue, Next.js, Node, NestJS albo Pythona. Paczka ZIP powstaje w przeglądarce. |
+| Generator i porównywarka .env | `generator-env` | Z pliku .env robi bezpieczny .env.example, porównuje klucze i wskazuje duplikaty oraz błędy formatu. |
+| Konwerter JSON/CSV na SQL | `json-csv-na-sql` | Z JSON albo CSV buduje CREATE TABLE i INSERT. Dialekty: PostgreSQL, MySQL i SQLite. |
+| Kreator nagłówków bezpieczeństwa | `kreator-naglowkow-bezpieczenstwa` | Składa CSP, HSTS, X-Frame-Options, Referrer-Policy i Permissions-Policy do vercel.json, next.config albo Nginx. |
+| Kalkulator i tester SemVer | `kalkulator-semver` | Podbija major, minor, patch i prerelease, porównuje wersje i sprawdza zakresy ^, ~ oraz >=. |
+| Generator robots.txt i meta tagów SEO | `generator-robots-seo` | Układa robots.txt oraz meta, Open Graph i Twitter Card z podglądem wyniku wyszukiwania i karty społecznościowej. |
+| Generator schematów Zod i JSON Schema | `generator-schematow-zod` | Z przykładowego JSON buduje interfejs TypeScript, schemat Zod oraz JSON Schema draft-07 albo 2020-12. |
+
+### QA i testerzy
+
+| Title | Slug | Description |
+| --- | --- | --- |
+| Generator wartości brzegowych i trudnych ciągów | `generator-wartosci-brzegowych` | Katalog liczb granicznych, długości napisów, Unicode, RTL, emoji, białych znaków i ciągów QA z kopiowaniem oraz eksportem JSON/CSV/TXT. |
+| Generator kombinacji Pairwise (All-Pairs) | `generator-pairwise` | Buduje minimalną macierz testów all-pairs z parametrów i wartości, pokazuje redukcję względem pełnego iloczynu i eksportuje CSV, Markdown oraz JSON. |
+| Lokalny analizator i oczyszczacz plików HAR | `analizator-har` | Wczytuje plik HAR w przeglądarce, pokazuje KPI, błędy i tabelę żądań oraz usuwa nagłówki Authorization, Cookie i tokeny Bearer. |
+| Generator zgłoszeń błędów i przypadków testowych | `generator-zgloszen-bledow` | Układa zgłoszenie QA po polsku i eksportuje Markdown, markup Jira oraz scenariusz Gherkin Given / When / Then. |
+| Tester selektorów CSS i XPath | `tester-selektorow` | Sprawdza selektory CSS i wyrażenia XPath na wklejonym HTML przez DOMParser, bez uruchamiania skryptów i bez wstrzykiwania kodu do strony. |
+| Kalkulator kontrastu WCAG 2.2 i pomocnik a11y | `kalkulator-kontrastu-wcag` | Liczy kontrast WCAG 2.2, pokazuje oceny AA/AAA dla tekstu i komponentów UI oraz podpowiada najbliższe odcienie spełniające próg. |
+
 ## Requirements
 
 - Node.js `>=22` (`engines` in `package.json`)
@@ -113,7 +136,7 @@ pnpm dev
 
 `pnpm dev` starts the Vite dev server. Copy `.env.example` to `.env.local` when the canonical origin should differ from the default in `src/site.ts`.
 
-Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare.theme`. A value stored under the previous key `devnarzedzia.theme` is copied once and then removed.
+`/` is the product landing. `/narzedzia` is the full tool directory. Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare.theme`. A value stored under the previous key `devnarzedzia.theme` is copied once and then removed.
 
 ## Scripts
 
@@ -129,12 +152,12 @@ Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare
 ## Project layout
 
 - `src/registry` — `ToolDefinition` and the `tools` array. Home, search, routes, and the sitemap read it.
-- `src/tools/generators`, `src/tools/converters`, `src/tools/misc` — tool screens, registered from each folder's `index.ts`.
-- `src/lib/generators`, `src/lib/converters`, `src/lib/misc` — logic used by those screens.
-- `src/pages` — home, tool page, legal pages, 404.
+- `src/tools/generators`, `src/tools/converters`, `src/tools/misc`, `src/tools/dev`, `src/tools/qa` — tool screens, registered from each folder's `index.ts`.
+- `src/lib/generators`, `src/lib/converters`, `src/lib/misc`, `src/lib/dev`, `src/lib/qa` — logic used by those screens.
+- `src/pages` — product landing (`/`), tool directory (`/narzedzia`), tool page, legal pages, 404.
 - `src/components`, `src/composables`, `src/router`, `src/styles` — shell, theme, routes, and tokens.
 - `src/site.ts`, `src/brand.ts`, `src/i18n.ts` — site name, operator data, shared disclaimer, and UI strings.
-- `e2e/` — Playwright. `tests/` — Vitest guards and registry checks. `scripts/check-licenses.mjs` — fails the build of the dependency tree when a package is copyleft-only.
+- `e2e/` — Playwright. `tests/` — Vitest guards and registry checks. `scripts/check-licenses.ts` — fails the build of the dependency tree when a package is copyleft-only. `scripts/check-site-url.ts` — fails a production build that still publishes the placeholder host.
 - `public/` — static files such as the favicon.
 - `vercel.json` — hosting settings described below.
 
@@ -143,7 +166,7 @@ Ctrl or Cmd+K searches the registry. The theme `localStorage` key is `curlyspare
 The contract in `src/registry/types.ts` is:
 
 ```ts
-export type ToolCategory = 'generatory' | 'konwertery' | 'kodowanie' | 'tekst' | 'siec' | 'inne'
+export type ToolCategory = 'walidatory' | 'generatory' | 'konwertery' | 'kalkulatory' | 'formatery' | 'kodowanie'
 
 export interface ToolDefinition {
   slug: string
@@ -157,7 +180,7 @@ export interface ToolDefinition {
 ```
 
 1. Put pure logic in the matching `src/lib/...` folder and the screen in the matching `src/tools/...` folder.
-2. Append a `ToolDefinition` to `generatorTools`, `converterTools`, or `miscTools`. `src/registry/index.ts` spreads those arrays in that order.
+2. Append a `ToolDefinition` to `generatorTools`, `converterTools`, `miscTools`, `devTools`, or `qaTools`. `src/registry/index.ts` spreads those arrays in that order.
 3. `slug` is lowercase words separated by single hyphens, unique, and not `regulamin`, `polityka-prywatnosci`, `operator`, `licencje`, or `404`.
 4. `component` must resolve to a Vue module (`{ default: Component }`). The shell renders the title, description, and optional disclaimer, then the component.
 5. `keywords` feed search. No server calls and no analytics.
@@ -207,7 +230,7 @@ The project is [MIT](LICENSE):
 Copyright (c) 2026 Piotr Szewczyk
 ```
 
-Production dependencies, including transitive ones, are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). The file follows `pnpm licenses list --prod`. Each entry has the installed version, the copyright line, and the licence text from that package. The same file also records the three self-hosted font families (Poltawski Nowy, Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono) and the SIL Open Font License 1.1 text.
+Production dependencies, including transitive ones, are listed in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). The file follows `pnpm licenses list --prod`. Each entry has the installed version, the copyright line, and the licence text from that package. The same file also records the two self-hosted font families (Inter and JetBrains Mono) and the SIL Open Font License 1.1 text.
 
 DOMPurify is `(MPL-2.0 OR Apache-2.0)`; both texts are in the notices file. Other licences in the tree include BSD-3-Clause (`diff`, `smol-toml`, `fast-uri`, and others), BSD-2-Clause (`entities`), ISC (`yaml` and others), Apache-2.0 (`typescript`), Python-2.0 (`argparse`), and CC0-1.0 (`railroad-diagrams`).
 

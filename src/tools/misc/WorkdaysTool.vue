@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { addWorkingDays, polishHolidays, workingDaysBetween } from '../../lib/misc/workdays'
 
 const from = ref('2026-11-09')
@@ -14,30 +16,36 @@ const holidays = computed(() => polishHolidays(year.value))
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Data początkowa
+      <UiField
+        v-slot="{ id }"
+        label="Data początkowa"
+      >
         <input
+          :id="id"
           v-model="from"
-          class="input"
+          class="ui-input"
           type="date"
         >
-      </label>
-      <label>
-        Data końcowa
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Data końcowa"
+      >
         <input
+          :id="id"
           v-model="to"
-          class="input"
+          class="ui-input"
           type="date"
         >
-      </label>
+      </UiField>
     </div>
-    <p
+    <ToolBanner
       v-if="!between.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ between.error }}
-    </p>
+    </ToolBanner>
     <dl
       v-else
       class="stats"
@@ -56,22 +64,25 @@ const holidays = computed(() => polishHolidays(year.value))
     <p class="hint">
       Liczone są dni robocze po dacie początkowej, do końcowej włącznie. Weekendy i święta ustawowe nie wchodzą.
     </p>
-    <label>
-      Dodaj dni robocze do daty początkowej
+    <UiField
+      v-slot="{ id }"
+      label="Dodaj dni robocze do daty początkowej"
+    >
       <input
+        :id="id"
         v-model.number="extra"
-        class="input"
+        class="ui-input"
         type="number"
         step="1"
       >
-    </label>
-    <p
+    </UiField>
+    <ToolBanner
       v-if="!added.ok"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ added.error }}
-    </p>
+    </ToolBanner>
     <p v-else>
       Wypada: <strong>{{ added.date }}</strong>
     </p>

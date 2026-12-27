@@ -1,6 +1,6 @@
 /// <reference types="vite-ssg" />
-import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { copyFileSync, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { assertOperatorReadyForLaunch } from './src/lib/operatorLaunch'
@@ -8,7 +8,13 @@ import { shellPaths, visibleSlugs } from './src/registry/published-slugs'
 import { site } from './src/site'
 
 function registeredSlugs(): string[] {
-  const files = ['src/tools/misc/index.ts', 'src/tools/generators/index.ts', 'src/tools/converters/index.ts']
+  const files = [
+    'src/tools/misc/index.ts',
+    'src/tools/generators/index.ts',
+    'src/tools/converters/index.ts',
+    'src/tools/dev/index.ts',
+    'src/tools/qa/index.ts',
+  ]
   return files.flatMap((file) =>
     [...readFileSync(resolve(file), 'utf8').matchAll(/slug:\s*'([^']+)'/g)].map((match) => match[1] ?? ''),
   )
@@ -20,6 +26,22 @@ function visibleToolPaths(showDrafts: boolean): string[] {
 
 function concretePaths(paths: readonly string[]): string[] {
   return paths.filter((path) => !path.includes(':') && !path.includes('*'))
+}
+
+function htmlPages(directory: string, root = directory): string[] {
+  const pages: string[] = []
+  for (const entry of readdirSync(directory)) {
+    const path = resolve(directory, entry)
+    if (statSync(path).isDirectory()) {
+      if (entry === '.vite') continue
+      pages.push(...htmlPages(path, root))
+      continue
+    }
+    if (!entry.endsWith('.html') || entry === '404.html') continue
+    const rel = relative(root, path).replaceAll('\\', '/')
+    pages.push(rel === 'index.html' ? '/' : `/${rel.replace(/\.html$/, '')}`)
+  }
+  return pages
 }
 
 /** Strip HTML comments from Lawyer markdown before it is bundled as a raw import. */
@@ -131,10 +153,7 @@ export default defineConfig(({ mode }) => {
       },
       onFinished() {
         const dist = resolve('dist')
-        const pages = readdirSync(dist)
-          .filter((file) => file.endsWith('.html') && file !== '404.html')
-          .map((file) => (file === 'index.html' ? '/' : `/${file.replace(/\.html$/, '')}`))
-          .sort((a, b) => a.localeCompare(b))
+        const pages = htmlPages(dist).sort((a, b) => a.localeCompare(b))
         const expected = prerendered.filter((path) => path !== '/404').sort((a, b) => a.localeCompare(b))
         const missing = expected.filter((path) => !pages.includes(path))
         const extra = pages.filter((path) => !expected.includes(path))

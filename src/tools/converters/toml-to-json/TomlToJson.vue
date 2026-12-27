@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { jsonToToml, tomlToJson } from '../../../lib/converters/toml'
 
 const source = ref('')
@@ -20,48 +24,51 @@ function show(result: { ok: true; value: string } | { ok: false; error: string }
 
 <template>
   <div class="stack">
-    <label>
-      TOML albo JSON
+    <UiField
+      v-slot="{ id }"
+      label="TOML albo JSON"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="10"
         spellcheck="false"
         autocomplete="off"
       />
-    </label>
-    <div class="row">
-      <button
-        class="button"
-        type="button"
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
         @click="show(tomlToJson(source))"
       >
         TOML na JSON
-      </button>
-      <button
-        class="button-ghost"
-        type="button"
-        @click="show(jsonToToml(source))"
-      >
+      </UiButton>
+      <UiButton @click="show(jsonToToml(source))">
         JSON na TOML
-      </button>
-    </div>
-    <p
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Wynik
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="10"
         readonly
         spellcheck="false"
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>

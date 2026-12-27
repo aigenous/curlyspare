@@ -1,0 +1,60 @@
+import type { ToolDefinition } from '../../registry/types'
+
+export const devTools: ToolDefinition[] = [
+  {
+    slug: 'kreator-plikow-startowych',
+    title: 'Kreator plików startowych projektu',
+    description: 'Układa package.json, tsconfig, lint, Docker i CI dla Vue, Next.js, Node, NestJS albo Pythona. Paczka ZIP powstaje w przeglądarce.',
+    category: 'generatory',
+    keywords: ['package.json', 'tsconfig', 'eslint', 'dockerfile', 'ci', 'vite', 'next', 'nestjs', 'python', 'zip'],
+    component: () => import('./ProjectConfigWizard.vue'),
+  },
+  {
+    slug: 'generator-env',
+    title: 'Generator i porównywarka .env',
+    description: 'Z pliku .env robi bezpieczny .env.example, porównuje klucze i wskazuje duplikaty oraz błędy formatu.',
+    category: 'formatery',
+    keywords: ['env', '.env', 'dotenv', 'example', 'sekrety', 'porównanie'],
+    component: () => import('./EnvTool.vue'),
+  },
+  {
+    slug: 'json-csv-na-sql',
+    title: 'Konwerter JSON/CSV na SQL',
+    description: 'Z JSON albo CSV buduje CREATE TABLE i INSERT. Dialekty: PostgreSQL, MySQL i SQLite.',
+    category: 'konwertery',
+    keywords: ['sql', 'json', 'csv', 'create table', 'insert', 'postgresql', 'mysql', 'sqlite'],
+    component: () => import('./SqlFromDataTool.vue'),
+  },
+  {
+    slug: 'kreator-naglowkow-bezpieczenstwa',
+    title: 'Kreator nagłówków bezpieczeństwa',
+    description: 'Składa CSP, HSTS, X-Frame-Options, Referrer-Policy i Permissions-Policy do vercel.json, next.config albo Nginx.',
+    category: 'generatory',
+    keywords: ['csp', 'hsts', 'vercel.json', 'nginx', 'next.config', 'nagłówki', 'security'],
+    component: () => import('./SecurityHeadersTool.vue'),
+  },
+  {
+    slug: 'kalkulator-semver',
+    title: 'Kalkulator i tester SemVer',
+    description: 'Podbija major, minor, patch i prerelease, porównuje wersje i sprawdza zakresy ^, ~ oraz >=.',
+    category: 'kalkulatory',
+    keywords: ['semver', 'wersja', 'zakres', 'caret', 'npm', 'porównanie'],
+    component: () => import('./SemverTool.vue'),
+  },
+  {
+    slug: 'generator-robots-seo',
+    title: 'Generator robots.txt i meta tagów SEO',
+    description: 'Układa robots.txt oraz meta, Open Graph i Twitter Card z podglądem wyniku wyszukiwania i karty społecznościowej.',
+    category: 'generatory',
+    keywords: ['robots.txt', 'seo', 'open graph', 'meta', 'twitter', 'canonical'],
+    component: () => import('./SeoRobotsTool.vue'),
+  },
+  {
+    slug: 'generator-schematow-zod',
+    title: 'Generator schematów Zod i JSON Schema',
+    description: 'Z przykładowego JSON buduje interfejs TypeScript, schemat Zod oraz JSON Schema draft-07 albo 2020-12.',
+    category: 'konwertery',
+    keywords: ['zod', 'json schema', 'typescript', 'schemat', 'walidacja'],
+    component: () => import('./ZodSchemaTool.vue'),
+  },
+]

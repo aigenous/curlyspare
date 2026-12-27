@@ -88,7 +88,7 @@ Obowiązuje od [DATA].
 
 1. Nazwa, wygląd i teksty Serwisu są chronione prawem. Można z nich korzystać w zakresie dozwolonym przez prawo, w tym w ramach dozwolonego użytku.
 2. Własny kod źródłowy Serwisu jest udostępniany na **licencji MIT** (Copyright (c) 2026 Piotr Szewczyk). Licencja nie obejmuje nazwy, logotypu ani tekstów Serwisu.
-3. Serwis zawiera komponenty open source stron trzecich, udostępniane na ich własnych licencjach (m.in. MIT, ISC, BSD, Apache-2.0), oraz kroje pisma **Poltawski Nowy, Atkinson Hyperlegible Next i Atkinson Hyperlegible Mono na licencji SIL Open Font License 1.1**. Wykaz komponentów, informacje o prawach autorskich i pełne teksty licencji są na stronie [Licencje oprogramowania stron trzecich](/licencje). Licencje stron trzecich mają pierwszeństwo przed Regulaminem w zakresie tych komponentów.
+3. Serwis zawiera komponenty open source stron trzecich, udostępniane na ich własnych licencjach (m.in. MIT, ISC, BSD, Apache-2.0), oraz kroje pisma **Inter i JetBrains Mono na licencji SIL Open Font License 1.1**. Wykaz komponentów, informacje o prawach autorskich i pełne teksty licencji są na stronie [Licencje oprogramowania stron trzecich](/licencje). Licencje stron trzecich mają pierwszeństwo przed Regulaminem w zakresie tych komponentów.
 4. Wyniki działania Narzędzi należą do Użytkownika w zakresie, w jakim mogą być przedmiotem praw.
 
 ## § 11. Reklamacje

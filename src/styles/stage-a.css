@@ -1,0 +1,108 @@
+.qr-layout,
+.bulk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 16px;
+}
+
+.qr-preview-frame {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background:
+    linear-gradient(45deg, var(--color-surface-2) 25%, transparent 25%) 0 0 / 16px 16px,
+    linear-gradient(-45deg, var(--color-surface-2) 25%, transparent 25%) 0 8px / 16px 16px,
+    var(--color-surface);
+}
+
+.qr-preview-frame img,
+.barcode-preview svg,
+.barcode-preview img {
+  max-width: 100%;
+  height: auto;
+}
+
+.bulk-presets button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+
+.bulk-presets,
+.bulk-export,
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.bulk-export {
+  display: grid;
+  align-items: stretch;
+}
+
+.color-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.drop-zone {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+}
+
+.contrast-warn,
+.invalid-banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
+}
+
+.file-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.file-picker-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.copied-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .qr-layout,
+  .bulk-layout,
+  .color-row {
+    grid-template-columns: 1fr;
+  }
+}

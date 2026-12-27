@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { validateIbanPl } from './iban'
+import { validateNip } from './nip'
 import { validatePesel } from './pesel'
 import {
   formatTestPersonCopyLine,
@@ -14,6 +16,22 @@ import {
 import { sequenceRng } from './sequence-rng'
 
 const birthDate = { year: 1944, month: 5, day: 14 }
+
+const fixture: TestPerson = {
+  firstName: 'Ewa',
+  lastName: 'Nowak',
+  sex: 'kobieta',
+  birthDate: '1990-01-02',
+  pesel: '90010200002',
+  phone: '+48 500 000 002',
+  email: 'ewa.nowak.0002@example.test',
+  nip: '5260250274',
+  iban: 'PL61 1090 1014 0000 0712 1981 2874',
+  postalCode: '00-001',
+  city: 'Testowo, gmina',
+  street: 'ul. "Fikcyjna"',
+  houseNumber: '4',
+}
 
 describe('fictional test person', () => {
   it('builds a man whose PESEL matches the chosen date and sex', () => {
@@ -32,6 +50,10 @@ describe('fictional test person', () => {
       postalCode: '12-345',
       houseNumber: '7',
     })
+    expect(person.phone).toMatch(/^\+48 500 \d{3} \d{3}$/)
+    expect(person.email).toBe('piotr.kowalski.1359@example.test')
+    expect(validateNip(person.nip).valid).toBe(true)
+    expect(validateIbanPl(person.iban).valid).toBe(true)
   })
 
   it('uses the feminine surname and an even PESEL sex digit', () => {
@@ -54,6 +76,7 @@ describe('fictional test person', () => {
     expect(new Set(people.map((person) => person.pesel)).size).toBe(8)
     for (const person of people) {
       expect(person.postalCode).toMatch(/^\d{2}-\d{3}$/)
+      expect(person.email.endsWith('@example.test')).toBe(true)
       expect(validatePesel(person.pesel)).toMatchObject({
         valid: true,
         sex: person.sex,
@@ -63,32 +86,23 @@ describe('fictional test person', () => {
           day: Number(person.birthDate.slice(8, 10)),
         },
       })
+      expect(validateNip(person.nip).valid).toBe(true)
+      expect(validateIbanPl(person.iban).valid).toBe(true)
     }
   })
 
   it('exports CSV and JSON with Polish field names', () => {
-    const person: TestPerson = {
-      firstName: 'Ewa',
-      lastName: 'Nowak',
-      sex: 'kobieta',
-      birthDate: '1990-01-02',
-      pesel: '90010200002',
-      postalCode: '00-001',
-      city: 'Testowo, gmina',
-      street: 'ul. "Fikcyjna"',
-      houseNumber: '4',
-    }
-    const csv = testPeopleToCsv([person])
+    const csv = testPeopleToCsv([fixture])
     const [header, row] = csv.split('\n')
     expect(TEST_DATA_FIELD).toBe('dane_testowe')
     expect(header).toBe(
-      'imie,nazwisko,plec,data_urodzenia,pesel,kod_pocztowy,miejscowosc,ulica,numer,dane_testowe',
+      'imie,nazwisko,plec,data_urodzenia,pesel,telefon,email,nip,iban,kod_pocztowy,miejscowosc,ulica,numer,dane_testowe',
     )
     expect(header?.split(',').at(-1)).toBe('dane_testowe')
     expect(row?.endsWith(`,${TEST_DATA_MARKER}`)).toBe(true)
     expect(csv).toContain('"Testowo, gmina"')
     expect(csv).toContain('"ul. ""Fikcyjna"""')
-    const parsed: unknown = JSON.parse(testPeopleToJson([person]))
+    const parsed: unknown = JSON.parse(testPeopleToJson([fixture]))
     expect(parsed).toEqual([
       {
         imie: 'Ewa',
@@ -96,6 +110,10 @@ describe('fictional test person', () => {
         plec: 'kobieta',
         data_urodzenia: '1990-01-02',
         pesel: '90010200002',
+        telefon: '+48 500 000 002',
+        email: 'ewa.nowak.0002@example.test',
+        nip: '5260250274',
+        iban: 'PL61 1090 1014 0000 0712 1981 2874',
         kod_pocztowy: '00-001',
         miejscowosc: 'Testowo, gmina',
         ulica: 'ul. "Fikcyjna"',
@@ -109,7 +127,7 @@ describe('fictional test person', () => {
     expect(row?.endsWith(`,${record?.dane_testowe}`)).toBe(true)
   })
 
-  it('marks every exported record as test data and adds no other fields', () => {
+  it('marks every exported record as test data and includes synthetic contact fields', () => {
     const person = generateTestPerson(
       { sex: 'kobieta', birthDate: { year: 1991, month: 3, day: 4 } },
       sequenceRng([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0]),
@@ -126,15 +144,19 @@ describe('fictional test person', () => {
       'plec',
       'data_urodzenia',
       'pesel',
+      'telefon',
+      'email',
+      'nip',
+      'iban',
       'kod_pocztowy',
       'miejscowosc',
       'ulica',
       'numer',
       'dane_testowe',
     ])
-    expect(Object.hasOwn(record, 'dane_testowe')).toBe(true)
     expect(record.dane_testowe).toBe('tak')
-    const banned = ['dowod', 'paszport', 'telefon', 'email', 'e-mail', 'nrb', 'iban', 'nip', 'phone']
+    expect(record.email).toContain('@example.test')
+    const banned = ['dowod', 'paszport', 'nrb']
     for (const key of Object.keys(record)) {
       expect(banned.includes(key)).toBe(false)
     }
@@ -147,24 +169,13 @@ describe('fictional test person', () => {
       { sex: 'mezczyzna', birthDate },
       sequenceRng([1, 1, 0, 1, 3, 2, 0, 0, 12, 345, 6]),
     )
-    const second: TestPerson = {
-      firstName: 'Ewa',
-      lastName: 'Nowak',
-      sex: 'kobieta',
-      birthDate: '1990-01-02',
-      pesel: '90010200002',
-      postalCode: '00-001',
-      city: 'Testowo',
-      street: 'ul. Fikcyjna',
-      houseNumber: '4',
-    }
-    const lines = [first, second].map((person) =>
+    const lines = [first, fixture].map((person) =>
       formatTestPersonCopyLine(person, person.sex === 'kobieta' ? 'kobieta' : 'mężczyzna'),
     )
     expect(TEST_COPY_PREFIX).toBe('[TEST]')
-    expect(lines[0]).toBe(
-      '[TEST] Piotr Kowalski, mężczyzna, 14.05.1944, PESEL 44051401359, ul. Testowa 7, 12-345 Testowo',
-    )
+    expect(lines[0]).toContain('[TEST] Piotr Kowalski, mężczyzna, 14.05.1944, PESEL 44051401359')
+    expect(lines[0]).toContain(first.phone)
+    expect(lines[0]).toContain(first.email)
     expect(lines.every((line) => line.startsWith('[TEST]'))).toBe(true)
     expect(lines.join('\n').split('\n')).toHaveLength(2)
   })

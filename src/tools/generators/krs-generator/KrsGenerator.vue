@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { generateKrsNumbers, validateKrs } from '../../../lib/generators'
 import CheckResult from '../CheckResult.vue'
 import { COUNT_RANGE_ERROR, readCount, validationMessage } from '../messages'
@@ -45,70 +49,80 @@ function check() {
       <p class="muted">
         Numer KRS ma 10 cyfr, także z zerami na początku. Nie ma sumy kontrolnej i nie jest sprawdzany w rejestrze.
       </p>
-      <label>
-        Ile numerów
+      <UiField
+        v-slot="{ id }"
+        label="Ile numerów"
+      >
         <input
+          :id="id"
           v-model.number="count"
-          class="input"
+          class="ui-input"
           type="number"
           min="1"
           max="100"
         >
-      </label>
-      <button
-        class="button"
-        type="button"
-        @click="generate"
-      >
-        Generuj
-      </button>
-      <p
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="generate"
+        >
+          Generuj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
         v-if="error"
-        class="message-error"
-        role="alert"
+        tone="error"
       >
         {{ error }}
-      </p>
+      </ToolBanner>
       <p
         v-if="generated"
         class="muted"
       >
         {{ GENERATED_NUMBER_LABEL }}
       </p>
-      <label v-if="generated">
-        Wynik
+      <UiField
+        v-if="generated"
+        v-slot="{ id }"
+        label="Wynik"
+      >
         <textarea
-          class="input mono"
+          :id="id"
+          class="ui-textarea mono"
           rows="6"
           readonly
           :value="generated"
         />
-      </label>
-      <CopyButton
-        v-if="generated"
-        :text="generated"
-      />
+      </UiField>
+      <ActionBar v-if="generated">
+        <CopyButton :text="generated" />
+      </ActionBar>
     </section>
     <section class="stack">
       <h2>Sprawdzanie</h2>
-      <label>
-        Numer KRS
+      <UiField
+        v-slot="{ id }"
+        label="Numer KRS"
+      >
         <input
+          :id="id"
           v-model="probe"
-          class="input mono"
+          class="ui-input mono"
           type="text"
           inputmode="numeric"
           autocomplete="off"
           spellcheck="false"
         >
-      </label>
-      <button
-        class="button"
-        type="button"
-        @click="check"
-      >
-        Sprawdź
-      </button>
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="check"
+        >
+          Sprawdź
+        </UiButton>
+      </ActionBar>
       <CheckResult
         :message="verdict"
         :error="verdictError"

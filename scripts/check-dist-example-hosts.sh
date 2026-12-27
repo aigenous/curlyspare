@@ -14,14 +14,16 @@ scan() {
     echo "FAIL: not a directory: $dir" >&2
     return 1
   fi
-  grep -rEnI -e "$pattern" "$dir"
+  raw="$(grep -rEnI -e "$pattern" "$dir")"
   status=$?
-  if [ "$status" -eq 0 ]; then
-    echo "FAIL: .example host in $dir" >&2
+  if [ "$status" -gt 1 ]; then
+    echo "FAIL: could not scan $dir (grep exit $status)" >&2
     return 1
   fi
-  if [ "$status" -ne 1 ]; then
-    echo "FAIL: could not scan $dir (grep exit $status)" >&2
+  matches="$(printf '%s\n' "$raw" | grep -v '\.env\.example' || true)"
+  if [ -n "$matches" ]; then
+    printf '%s\n' "$matches"
+    echo "FAIL: .example host in $dir" >&2
     return 1
   fi
   echo "PASS: no .example hosts in $dir"
@@ -37,6 +39,7 @@ self_test() {
   printf '%s\n' 'https://planted.example/qr' > "$planted/page.html"
   printf '%s\n' 'Przykładowy tekst do kodu QR' > "$clean/page.html"
   printf '%s\n' 'https://curlyspare.vercel.app/generator-qr' > "$clean/site.html"
+  printf '%s\n' 'Przykład `.env.example` usuwa sekrety.' > "$clean/dotenv.html"
   printf '%s\n' 'https://example.com/not-a-dot-example-tld' > "$clean/example-com.html"
   printf '%s\n' 'page.examples' > "$clean/examples.txt"
 

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
+import ActionBar from '../../../components/ui/ActionBar.vue'
+import ToolBanner from '../../../components/ui/ToolBanner.vue'
+import UiButton from '../../../components/ui/UiButton.vue'
+import UiField from '../../../components/ui/UiField.vue'
 import { curlToCode } from '../../../lib/converters/curl'
 
 const source = ref('')
@@ -27,52 +31,66 @@ function run(): void {
     <p class="hint">
       Parser czyta metodę, adres, nagłówki, treść, -G, --json i podstawowe uwierzytelnienie.
     </p>
-    <label>
-      Polecenie curl
+    <UiField
+      v-slot="{ id }"
+      label="Polecenie curl"
+    >
       <textarea
+        :id="id"
         v-model="source"
-        class="input mono"
+        class="ui-textarea mono"
         rows="8"
         spellcheck="false"
         autocomplete="off"
         @keydown.ctrl.enter.prevent="run"
         @keydown.meta.enter.prevent="run"
       />
-    </label>
-    <button
-      class="button"
-      type="button"
-      @click="run"
-    >
-      Zamień
-    </button>
-    <p
+    </UiField>
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="run"
+      >
+        Zamień
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
-      class="message-error"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      fetch
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="fetch"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="8"
         readonly
         spellcheck="false"
         :value="fetchCode"
       />
-    </label>
-    <CopyButton :text="fetchCode" />
-    <label>
-      axios
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="fetchCode" />
+    </ActionBar>
+    <UiField
+      v-slot="{ id }"
+      label="axios"
+    >
       <textarea
-        class="input mono"
+        :id="id"
+        class="ui-textarea mono"
         rows="8"
         readonly
         spellcheck="false"
         :value="axiosCode"
       />
-    </label>
-    <CopyButton :text="axiosCode" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="axiosCode" />
+    </ActionBar>
   </div>
 </template>

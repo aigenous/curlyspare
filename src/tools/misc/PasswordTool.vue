@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import ToolBanner from '../../components/ui/ToolBanner.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiField from '../../components/ui/UiField.vue'
 import {
   cryptoRandomInt,
   entropyBits,
@@ -43,32 +47,35 @@ function generate() {
 
 <template>
   <div class="stack">
-    <label>
-      Długość ({{ passwordMinLength }}–{{ passwordMaxLength }})
+    <UiField
+      v-slot="{ id }"
+      :label="`Długość (${passwordMinLength}–${passwordMaxLength})`"
+    >
       <input
+        :id="id"
         v-model.number="length"
-        class="input"
+        class="ui-input"
         type="number"
         :min="passwordMinLength"
         :max="passwordMaxLength"
         step="1"
       >
-    </label>
+    </UiField>
     <fieldset class="checks">
       <legend>Zestawy znaków</legend>
-      <label><input
+      <label class="ui-check"><input
         v-model="classes.lower"
         type="checkbox"
       > Małe litery</label>
-      <label><input
+      <label class="ui-check"><input
         v-model="classes.upper"
         type="checkbox"
       > Wielkie litery</label>
-      <label><input
+      <label class="ui-check"><input
         v-model="classes.digits"
         type="checkbox"
       > Cyfry</label>
-      <label><input
+      <label class="ui-check"><input
         v-model="classes.symbols"
         type="checkbox"
       > Znaki specjalne</label>
@@ -76,28 +83,34 @@ function generate() {
     <p class="hint">
       Szacunek entropii: {{ bits }} bitów ({{ levelLabel[level] }}). Losowanie używa crypto.getRandomValues i zostaje w przeglądarce.
     </p>
-    <button
-      class="button"
-      type="button"
-      @click="generate"
-    >
-      Generuj
-    </button>
-    <p
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="generate"
+      >
+        Generuj
+      </UiButton>
+    </ActionBar>
+    <ToolBanner
       v-if="error"
       class="message-error"
-      role="alert"
+      tone="error"
     >
       {{ error }}
-    </p>
-    <label>
-      Hasło
+    </ToolBanner>
+    <UiField
+      v-slot="{ id }"
+      label="Hasło"
+    >
       <input
-        class="input mono"
+        :id="id"
+        class="ui-input mono"
         readonly
         :value="password"
       >
-    </label>
-    <CopyButton :text="password" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="password" />
+    </ActionBar>
   </div>
 </template>

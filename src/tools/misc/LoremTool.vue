@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
+import ActionBar from '../../components/ui/ActionBar.vue'
+import UiButton from '../../components/ui/UiButton.vue'
+import UiField from '../../components/ui/UiField.vue'
 import { polishLorem } from '../../lib/misc/lorem'
 
 const paragraphs = ref(2)
@@ -15,43 +18,55 @@ function generate() {
 <template>
   <div class="stack">
     <div class="row">
-      <label>
-        Akapity
+      <UiField
+        v-slot="{ id }"
+        label="Akapity"
+      >
         <input
+          :id="id"
           v-model.number="paragraphs"
-          class="input"
+          class="ui-input"
           type="number"
           min="1"
           max="12"
         >
-      </label>
-      <label>
-        Zdania w akapicie
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Zdania w akapicie"
+      >
         <input
+          :id="id"
           v-model.number="sentences"
-          class="input"
+          class="ui-input"
           type="number"
           min="1"
           max="8"
         >
-      </label>
+      </UiField>
     </div>
-    <button
-      class="button"
-      type="button"
-      @click="generate"
+    <ActionBar>
+      <UiButton
+        variant="primary"
+        @click="generate"
+      >
+        Generuj
+      </UiButton>
+    </ActionBar>
+    <UiField
+      v-slot="{ id }"
+      label="Wynik"
     >
-      Generuj
-    </button>
-    <label>
-      Wynik
       <textarea
-        class="input"
+        :id="id"
+        class="ui-textarea"
         rows="10"
         readonly
         :value="output"
       />
-    </label>
-    <CopyButton :text="output" />
+    </UiField>
+    <ActionBar>
+      <CopyButton :text="output" />
+    </ActionBar>
   </div>
 </template>
