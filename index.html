@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CurlySpare — narzędzia dla programistów i testerów</title>
+    <title>CurlySpare – 78 narzędzi dla programistów i testerów</title>
     <meta
       name="description"
-      content="78 darmowych narzędzi dla programistów i testerów. Bez konta, 100% lokalnie w przeglądarce, zero wysyłania danych."
+      content="Generatory, walidatory i konwertery w jednym miejscu. 78 bezpłatnych narzędzi dla programistów i testerów QA. Bez konta, 100% lokalnie w przeglądarce."
     />
-    <meta property="og:title" content="CurlySpare — narzędzia dla programistów i testerów" />
+    <meta property="og:title" content="CurlySpare – 78 narzędzi dla programistów i testerów" />
     <meta
       property="og:description"
       content="78 darmowych narzędzi. Bez konta, 100% lokalnie w przeglądarce, zero wysyłania danych."
@@ -35,6 +35,14 @@
       } catch (error) {
         document.documentElement.dataset.theme = 'light'
       }
+      var paintBody = function () {
+        if (!document.body) return
+        document.body.id = 'start'
+        if (location.pathname === '/') document.body.classList.add('landing')
+        else document.body.classList.add('app')
+      }
+      if (document.body) paintBody()
+      else document.addEventListener('DOMContentLoaded', paintBody)
     </script>
   </head>
   <body>

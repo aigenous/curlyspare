@@ -87,7 +87,7 @@ function go(next: number) {
       :aria-label="caption"
     >
       <table
-        class="data-table"
+        class="data-table output-table"
         :class="`data-table--${density}`"
       >
         <caption class="sr-only">

@@ -66,7 +66,7 @@ describe('CopyButton', () => {
       expect(mounted.button.textContent?.trim()).toBe('Skopiowano')
     })
     expect(writeText).toHaveBeenCalledOnce()
-    expect(mounted.button.querySelector('.linia-icon')).not.toBeNull()
+    expect(mounted.button.querySelector('.icon')).not.toBeNull()
     await vi.waitFor(() => {
       expect(mounted.toastHost.querySelector('.toast')?.textContent).toContain('Skopiowano do schowka')
     })

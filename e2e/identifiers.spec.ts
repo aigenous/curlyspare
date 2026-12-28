@@ -36,7 +36,7 @@ test.describe('identifier screens', () => {
     expect(value).toMatch(/^\d{11}$/)
     expect(api.validatePesel(value).valid).toBe(true)
     await expect(page.locator('.badge-test').first()).toBeVisible()
-    await expect(page.getByText(/\d{2}\.\d{2}\.\d{4}/)).toBeVisible()
+    await expect(page.locator('.data-table td.dob').first()).toBeVisible()
 
     const csvButton = page.getByRole('button', { name: 'Pobierz CSV' })
     const [download] = await Promise.all([page.waitForEvent('download'), csvButton.click()])

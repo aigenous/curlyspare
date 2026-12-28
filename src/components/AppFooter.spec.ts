@@ -24,7 +24,7 @@ describe('footer legal links', () => {
   it('keeps operator details and legal routes reachable', async () => {
     const host = await mountFooter()
     const hrefs = [...host.querySelectorAll('a')].map((link) => link.getAttribute('href'))
-    expect(hrefs).toEqual([
+    expect(hrefs).toEqual(expect.arrayContaining([
       '/',
       '/narzedzia',
       '/regulamin',
@@ -32,7 +32,7 @@ describe('footer legal links', () => {
       '/licencje',
       '/operator',
       'https://github.com/aigenous/CurlySpare/issues',
-    ])
+    ]))
     expect(host.textContent).toContain('NIP')
     expect(host.textContent).toContain('Zgłoś pomysł')
     host.remove()

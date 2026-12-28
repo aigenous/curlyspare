@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useToast } from '../composables/useToast'
-import LiniaIcon from './LiniaIcon.vue'
 import UiButton from './ui/UiButton.vue'
+import V2Icon from './V2Icon.vue'
 
 const props = defineProps<{ text: string }>()
 
@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
     :disabled="!canCopy"
     @click="copy"
   >
-    <LiniaIcon
+    <V2Icon
       v-if="state === 'copied'"
       name="check"
     />

@@ -17,7 +17,7 @@ const emit = defineEmits<{
 
 <template>
   <div
-    class="ui-segmented"
+    class="ui-segmented segmented"
     role="group"
     :aria-label="label"
   >

@@ -1,17 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import LiniaIcon from '../../../components/LiniaIcon.vue'
-import ActionBar from '../../../components/ui/ActionBar.vue'
-import DataTable, { type DataTableColumn } from '../../../components/ui/DataTable.vue'
 import ToolBanner from '../../../components/ui/ToolBanner.vue'
-import UiBadge from '../../../components/ui/UiBadge.vue'
-import UiButton from '../../../components/ui/UiButton.vue'
-import UiField from '../../../components/ui/UiField.vue'
-import UiSegmented from '../../../components/ui/UiSegmented.vue'
 import {
   formatPolishDate,
   generateInvalidPesels,
   generatePesels,
+  exportRecords,
   identifierRecords,
   INVALID_FIXTURE_LABEL,
   parseIsoDate,
@@ -20,8 +14,9 @@ import {
   type InvalidFixtureKind,
   type PeselSex,
 } from '../../../lib/generators'
+import V2Icon from '../../../components/V2Icon.vue'
 import BulkCount from '../BulkCount.vue'
-import BulkExportBar from '../BulkExportBar.vue'
+import { downloadText } from '../download'
 import { BULK_COUNT_RANGE_ERROR, peselSexLabel, readBulkCount } from '../messages'
 
 interface GeneratedRow {
@@ -40,37 +35,8 @@ const invalidMode = ref(false)
 const invalidKind = ref<InvalidFixtureKind>('checksum')
 const rows = ref<GeneratedRow[]>([])
 const error = ref('')
-
-const dateModeOptions = [
-  { value: 'range', label: 'Zakres dat' },
-  { value: 'exact', label: 'Konkretna data' },
-] as const
-
-const sexOptions = [
-  { value: 'kobieta', label: 'Kobieta' },
-  { value: 'mezczyzna', label: 'Mężczyzna' },
-  { value: 'losowo', label: 'Losowo' },
-] as const
-
-const columns: DataTableColumn[] = [
-  { key: 'index', label: '#', kind: 'numeric' },
-  { key: 'pesel', label: 'PESEL', kind: 'id' },
-  { key: 'birthDate', label: 'Data urodzenia' },
-  { key: 'sex', label: 'Płeć' },
-  { key: 'mark', label: 'Oznaczenie' },
-  { key: 'copy', label: 'Akcje', kind: 'action' },
-]
-
-const tableRows = computed(() =>
-  rows.value.map((row, index) => ({
-    index: index + 1,
-    pesel: row.pesel,
-    birthDate: row.birthDate,
-    sex: row.sex,
-    mark: 'TEST',
-    copy: row.pesel,
-  })),
-)
+const format = ref<'0' | '1' | '2' | '3'>('0')
+const showDetails = ref(true)
 
 const exportRecordsList = computed(() =>
   identifierRecords(
@@ -83,12 +49,6 @@ const exportRecordsList = computed(() =>
     plec: rows.value[index]?.sex ?? '',
   })),
 )
-const resultLabel = computed(() =>
-  invalidMode.value
-    ? `${rows.value.length} numerów · QA niepoprawne`
-    : `${rows.value.length} numerów · test`,
-)
-
 function parsePlDate(value: string): CalendarDate | null {
   const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value.trim())
   if (!match) return parseIsoDate(value)
@@ -154,6 +114,50 @@ function copyOne(pesel: string) {
   void navigator.clipboard.writeText(pesel)
 }
 
+const previewJson = computed(() =>
+  exportRecords(exportRecordsList.value, { format: 'json', filenameStem: 'pesel' }).content,
+)
+const previewCsv = computed(() =>
+  exportRecords(exportRecordsList.value, { format: 'csv', filenameStem: 'pesel' }).content,
+)
+const previewTxt = computed(() => rows.value.map((row) => row.pesel).join('\n'))
+
+function downloadCurrent() {
+  if (rows.value.length === 0) return
+  if (format.value === '3') {
+    downloadText('pesel.txt', previewTxt.value, 'text/plain;charset=utf-8')
+    return
+  }
+  const exported = exportRecords(exportRecordsList.value, {
+    format: format.value === '1' ? 'json' : 'csv',
+    filenameStem: 'pesel',
+  })
+  downloadText(exported.filename, exported.content, exported.mimeType)
+}
+
+function downloadExtra(kind: 'ndjson' | 'sql') {
+  if (rows.value.length === 0) return
+  const exported = exportRecords(exportRecordsList.value, {
+    format: kind,
+    filenameStem: 'pesel',
+  })
+  downloadText(exported.filename, exported.content, exported.mimeType)
+}
+
+function resetOptions() {
+  dateMode.value = 'range'
+  fromDate.value = '01.01.1975'
+  toDate.value = '31.12.2005'
+  exactDate.value = '01.01.1975'
+  sex.value = 'losowo'
+  count.value = 8
+  invalidMode.value = false
+  invalidKind.value = 'checksum'
+  format.value = '0'
+  showDetails.value = true
+  generate()
+}
+
 function onShortcut(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
     event.preventDefault()
@@ -169,111 +173,167 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
 </script>
 
 <template>
-  <div>
-    <div class="pesel-layout">
-      <section class="linia-card pesel-options stack">
-        <h2>Opcje</h2>
-        <p class="field-label">
-          Data urodzenia
-        </p>
-        <UiSegmented
-          :model-value="dateMode"
-          :options="dateModeOptions"
-          label="Tryb daty urodzenia"
-          @update:model-value="dateMode = $event === 'exact' ? 'exact' : 'range'"
-        />
-        <div
-          v-if="dateMode === 'range'"
-          class="date-grid"
+  <div class="tool-layout">
+    <section class="panel settings pesel-options">
+      <div class="panel-top">
+        <h2>
+          <V2Icon name="sliders-horizontal" />
+          Parametry
+        </h2>
+        <button
+          class="reset"
+          type="button"
+          title="Przywróć ustawienia początkowe"
+          @click="resetOptions"
         >
-          <label>
-            Od
-            <span class="date-field">
-              <LiniaIcon name="calendar" />
+          <V2Icon name="rotate-ccw" />
+          Resetuj
+        </button>
+      </div>
+      <div class="panel-body stack">
+        <BulkCount v-model="count" />
+        <fieldset class="field">
+          <legend>Płeć</legend>
+          <div class="segmented">
+            <label>
               <input
-                v-model="fromDate"
-                class="ui-input"
-                aria-label="Od"
+                v-model="sex"
+                class="sr-only"
+                type="radio"
+                value="losowo"
               >
+              Dowolna
+            </label>
+            <label>
+              <input
+                v-model="sex"
+                class="sr-only"
+                type="radio"
+                value="kobieta"
+              >
+              Kobieta
+            </label>
+            <label>
+              <input
+                v-model="sex"
+                class="sr-only"
+                type="radio"
+                value="mezczyzna"
+              >
+              Mężczyzna
+            </label>
+          </div>
+        </fieldset>
+        <div class="birth">
+          <label class="field">
+            <span>Data urodzenia</span>
+            <span class="select-wrap">
+              <select
+                aria-label="Data urodzenia"
+                :value="dateMode === 'exact' ? '1' : '0'"
+                @change="dateMode = ($event.target as HTMLSelectElement).value === '1' ? 'exact' : 'range'"
+              >
+                <option value="0">Zakres dat</option>
+                <option value="1">Konkretna data</option>
+              </select>
+              <V2Icon name="chevron-down" />
             </span>
           </label>
-          <label>
-            Do
-            <span class="date-field">
-              <LiniaIcon name="calendar" />
+          <div
+            v-if="dateMode === 'range'"
+            class="field-pair date-range"
+          >
+            <label class="field">
+              <span>Od</span>
+              <span class="control">
+                <input
+                  v-model="fromDate"
+                  aria-label="Od"
+                >
+              </span>
+            </label>
+            <label class="field">
+              <span>Do</span>
+              <span class="control">
+                <input
+                  v-model="toDate"
+                  aria-label="Do"
+                >
+              </span>
+            </label>
+          </div>
+          <label
+            v-else
+            class="field date-exact"
+          >
+            <span>Data</span>
+            <span class="control">
               <input
-                v-model="toDate"
-                class="ui-input"
-                aria-label="Do"
+                v-model="exactDate"
+                aria-label="Data urodzenia"
               >
             </span>
           </label>
         </div>
-        <label v-else>
-          Data
-          <span class="date-field">
-            <LiniaIcon name="calendar" />
+        <div class="extra-options stack">
+          <label class="toggle">
+            <span>Tylko unikalne numery</span>
             <input
-              v-model="exactDate"
-              class="ui-input"
-              aria-label="Data urodzenia"
+              type="checkbox"
+              role="switch"
+              checked
+              disabled
             >
+          </label>
+          <label class="toggle details-switch">
+            <span>Pokaż datę i płeć w tabeli</span>
+            <input
+              v-model="showDetails"
+              type="checkbox"
+              role="switch"
+            >
+          </label>
+          <label class="toggle">
+            <span>Tryb niepoprawnych danych testowych (QA)</span>
+            <input
+              v-model="invalidMode"
+              type="checkbox"
+              role="switch"
+            >
+          </label>
+        </div>
+        <label
+          v-if="invalidMode"
+          class="field"
+        >
+          <span>Rodzaj błędu</span>
+          <span class="select-wrap">
+            <select
+              v-model="invalidKind"
+              aria-label="Rodzaj błędu"
+            >
+              <option value="checksum">Zła suma kontrolna</option>
+              <option value="length">Zła długość</option>
+              <option value="date">Nieistniejąca data</option>
+            </select>
+            <V2Icon name="chevron-down" />
           </span>
         </label>
-        <p class="field-label">
-          Płeć
-        </p>
-        <UiSegmented
-          :model-value="sex"
-          :options="sexOptions"
-          label="Płeć"
-          @update:model-value="sex = $event === 'kobieta' || $event === 'mezczyzna' ? $event : 'losowo'"
-        />
-        <BulkCount v-model="count" />
-        <label class="ui-check">
-          <input
-            v-model="invalidMode"
-            type="checkbox"
-          >
-          Tryb niepoprawnych danych testowych (QA)
-        </label>
-        <UiField
-          v-if="invalidMode"
-          v-slot="{ id }"
-          label="Rodzaj błędu"
-        >
-          <select
-            :id="id"
-            v-model="invalidKind"
-            class="ui-select"
-          >
-            <option value="checksum">
-              Zła suma kontrolna
-            </option>
-            <option value="length">
-              Zła długość
-            </option>
-            <option value="date">
-              Nieistniejąca data
-            </option>
-          </select>
-        </UiField>
         <ToolBanner
           v-if="invalidMode"
           tone="warn"
         >
           {{ INVALID_FIXTURE_LABEL }}
         </ToolBanner>
-        <UiButton
-          class="generate-btn"
-          variant="primary"
-          block
+        <button
+          class="btn btn-primary full generate-btn"
+          type="button"
           @click="generate"
         >
-          <LiniaIcon name="refresh" />
+          <V2Icon name="refresh-cw" />
           Generuj
-        </UiButton>
-        <p class="hint hint--icon">
+        </button>
+        <p class="hint">
           Skrót: Ctrl + Enter
         </p>
         <ToolBanner
@@ -282,56 +342,202 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
         >
           {{ error }}
         </ToolBanner>
-      </section>
+      </div>
+    </section>
 
-      <section class="linia-card pesel-results">
-        <div class="results-head">
-          <h2>Wyniki</h2>
-          <UiBadge tone="info">
-            {{ resultLabel }}
-          </UiBadge>
-          <ActionBar
-            class="results-actions"
-            align="end"
+    <section class="panel results pesel-results">
+      <div class="panel-top">
+        <h2>
+          <V2Icon name="table-2" />
+          Wyniki
+          <span class="total">{{ rows.length }}</span>
+        </h2>
+        <div class="downloads">
+          <button
+            class="btn save save-csv"
+            type="button"
+            @click="format = '0'; downloadCurrent()"
           >
-            <UiButton
-              variant="primary"
-              @click="copyAll"
-            >
-              <LiniaIcon name="copy" />
-              Kopiuj wszystkie
-            </UiButton>
-          </ActionBar>
+            <V2Icon name="download" />
+            Pobierz CSV
+          </button>
+          <button
+            class="btn save save-json"
+            type="button"
+            @click="format = '1'; downloadCurrent()"
+          >
+            <V2Icon name="download" />
+            Pobierz JSON
+          </button>
+          <button
+            class="btn save save-txt"
+            type="button"
+            @click="format = '3'; downloadCurrent()"
+          >
+            <V2Icon name="download" />
+            Pobierz TXT
+          </button>
         </div>
-        <DataTable
-          :columns="columns"
-          :rows="tableRows"
-          caption="Wygenerowane numery PESEL"
-          :page-size="50"
-        >
-          <template #cell-mark>
-            <UiBadge>TEST</UiBadge>
-          </template>
-          <template #cell-copy="{ row }">
-            <UiButton
-              size="sm"
-              icon-only
-              :aria-label="`Kopiuj ${String(row.pesel)}`"
-              @click="copyOne(String(row.pesel))"
+      </div>
+      <div class="output-format">
+        <fieldset class="segmented">
+          <legend class="sr-only">
+            Format wyników
+          </legend>
+          <label>
+            <input
+              v-model="format"
+              class="sr-only"
+              type="radio"
+              name="format"
+              value="0"
             >
-              <LiniaIcon name="copyRow" />
-            </UiButton>
-          </template>
-        </DataTable>
-        <BulkExportBar
-          :records="exportRecordsList"
-          filename-stem="pesel"
-        />
-        <p class="hint hint--icon">
-          <LiniaIcon name="info" />
-          Eksport CSV/JSON/NDJSON/SQL dodaje pole dane_testowe: true do każdego rekordu.
-        </p>
-      </section>
-    </div>
+            Tabela
+          </label>
+          <label>
+            <input
+              v-model="format"
+              class="sr-only"
+              type="radio"
+              name="format"
+              value="1"
+            >
+            JSON
+          </label>
+          <label>
+            <input
+              v-model="format"
+              class="sr-only"
+              type="radio"
+              name="format"
+              value="2"
+            >
+            CSV
+          </label>
+          <label>
+            <input
+              v-model="format"
+              class="sr-only"
+              type="radio"
+              name="format"
+              value="3"
+            >
+            TXT
+          </label>
+        </fieldset>
+      </div>
+      <div class="data">
+        <table class="data-table output-table">
+          <caption class="sr-only">
+            Wygenerowane numery PESEL
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                Lp.
+              </th>
+              <th scope="col">
+                Numer PESEL
+              </th>
+              <th
+                v-if="showDetails"
+                scope="col"
+                class="dob"
+              >
+                Data urodzenia
+              </th>
+              <th
+                v-if="showDetails"
+                scope="col"
+                class="sex"
+              >
+                Płeć
+              </th>
+              <th scope="col">
+                Oznaczenie
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(row, index) in rows"
+              :key="row.pesel + String(index)"
+            >
+              <td>{{ index + 1 }}</td>
+              <td class="is-id pesel-selection">
+                <button
+                  class="copy-pesel"
+                  type="button"
+                  :aria-label="`Kopiuj ${row.pesel}`"
+                  @click="copyOne(row.pesel)"
+                >
+                  {{ row.pesel }}
+                </button>
+              </td>
+              <td
+                v-if="showDetails"
+                class="dob"
+              >
+                {{ row.birthDate }}
+              </td>
+              <td
+                v-if="showDetails"
+                class="sex"
+              >
+                {{ row.sex }}
+              </td>
+              <td>
+                <span class="badge-test">TEST</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <pre
+          v-if="format === '1'"
+          class="file-preview show-1"
+          tabindex="0"
+          aria-label="Podgląd JSON"
+        ><code>{{ previewJson }}</code></pre>
+        <pre
+          v-if="format === '2'"
+          class="file-preview show-2"
+          tabindex="0"
+          aria-label="Podgląd CSV"
+        ><code>{{ previewCsv }}</code></pre>
+        <pre
+          v-if="format === '3'"
+          class="file-preview show-3"
+          tabindex="0"
+          aria-label="Podgląd TXT"
+        ><code>{{ previewTxt }}</code></pre>
+      </div>
+      <div class="action-bar">
+        <button
+          class="btn"
+          type="button"
+          @click="copyAll"
+        >
+          Kopiuj wszystkie
+        </button>
+        <button
+          class="btn"
+          type="button"
+          @click="downloadExtra('ndjson')"
+        >
+          Pobierz NDJSON
+        </button>
+        <button
+          class="btn"
+          type="button"
+          @click="downloadExtra('sql')"
+        >
+          Pobierz SQL
+        </button>
+      </div>
+      <p class="note">
+        <V2Icon name="info" />
+        Numery są przeznaczone do testów. Mogą pokrywać się z rzeczywistymi numerami PESEL. Eksport CSV/JSON/NDJSON/SQL dodaje pole dane_testowe: true do każdego rekordu.
+      </p>
+    </section>
   </div>
 </template>

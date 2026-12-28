@@ -3,7 +3,7 @@ import { idDocumentDocumentTitle } from '../src/tools/generators/id-document-cop
 import { tools } from '../src/registry'
 
 const shellPages = [
-  { path: '/', heading: 'Narzędzia dla programistów i testerów', title: /Narzędzia dla programistów i testerów — CurlySpare/ },
+  { path: '/', heading: '78 narzędzi. Jedno miejsce.', title: /CurlySpare – 78 narzędzi dla programistów i testerów/ },
   { path: '/regulamin', heading: 'Regulamin serwisu CurlySpare', title: /Regulamin — CurlySpare/ },
   { path: '/polityka-prywatnosci', heading: 'Polityka prywatności serwisu CurlySpare', title: /Polityka prywatności — CurlySpare/ },
   { path: '/operator', heading: 'Operator', title: /Operator — CurlySpare/ },

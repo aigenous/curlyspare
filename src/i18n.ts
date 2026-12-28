@@ -39,9 +39,9 @@ const categories: Record<ToolCategory, string> = {
   walidatory: 'Walidatory',
   generatory: 'Generatory',
   konwertery: 'Konwertery',
-  kalkulatory: 'Kalkulatory',
-  formatery: 'Formatery',
-  kodowanie: 'Kodowanie i hashe',
+  kalkulatory: 'Pozostałe',
+  formatery: 'Formatowanie',
+  kodowanie: 'Kodowanie',
 }
 
 export function t(key: MessageKey): string {

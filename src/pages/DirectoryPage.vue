@@ -1,197 +1,221 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import { brand } from '../brand'
-import ToolRow from '../components/ToolRow.vue'
-import UiSegmented from '../components/ui/UiSegmented.vue'
+import CatalogCard from '../components/CatalogCard.vue'
+import V2Icon from '../components/V2Icon.vue'
 import { useLibrary } from '../composables/useLibrary'
 import { usePageMeta } from '../composables/usePageMeta'
-import { categoryLabel, categoryPath } from '../i18n'
+import { categoryLabel } from '../i18n'
 import { directoryDescription } from '../lib/landing/copy'
-import { markFromTitle, popularTools, recentTools, resolveListedTools, toolsWord } from '../lib/landing/linia'
 import { filterTools } from '../lib/search'
-import { categories, findTool } from '../registry'
 import { publicTools } from '../registry/published'
-import type { ToolCategory, ToolDefinition } from '../registry/types'
+import type { ToolCategory } from '../registry/types'
+
+const catalogCategories: readonly ToolCategory[] = [
+  'generatory',
+  'walidatory',
+  'konwertery',
+  'formatery',
+  'kodowanie',
+  'kalkulatory',
+]
+
+const featured = [
+  'generator-pesel',
+  'walidator-pesel',
+  'generator-qr',
+  'formatowanie-json',
+  'generator-uuid',
+  'kodowanie-base64',
+  'generator-nip',
+  'generator-regon',
+  'generator-danych-testowych',
+]
 
 const library = useLibrary()
-const tools = publicTools()
+const tools = [...publicTools()].sort((left, right) => {
+  const leftRank = featured.indexOf(left.slug)
+  const rightRank = featured.indexOf(right.slug)
+  if (leftRank === -1 && rightRank === -1) return 0
+  if (leftRank === -1) return 1
+  if (rightRank === -1) return -1
+  return leftRank - rightRank
+})
 const query = ref('')
-const category = ref<ToolCategory | 'all'>('all')
+const filter = ref<'all' | 'favourites' | ToolCategory>('all')
+const view = ref<'grid' | 'list'>('grid')
 
-const popular = computed(() => resolveListedTools(popularTools, tools))
-const recent = computed(() => resolveListedTools(recentTools, tools))
-const favourites = computed(() =>
-  library.favourites.value
-    .map((slug) => findTool(slug))
-    .filter((tool): tool is ToolDefinition => tool !== undefined),
-)
+const counts = computed(() => {
+  const map = new Map<ToolCategory, number>()
+  for (const category of catalogCategories) {
+    map.set(category, tools.filter((tool) => tool.category === category).length)
+  }
+  return map
+})
 
 const filtered = computed(() => {
-  const scoped = category.value === 'all' ? tools : tools.filter((tool) => tool.category === category.value)
+  let scoped = tools
+  if (filter.value === 'favourites') {
+    const set = new Set(library.favourites.value)
+    scoped = tools.filter((tool) => set.has(tool.slug))
+  } else if (filter.value !== 'all') {
+    scoped = tools.filter((tool) => tool.category === filter.value)
+  }
   return filterTools(scoped, query.value)
 })
 
-const searching = computed(() => query.value.trim().length > 0 || category.value !== 'all')
-
-const categoryOptions = computed(() => [
-  { value: 'all', label: 'Wszystkie' },
-  ...categories.map((item) => ({ value: item, label: categoryLabel(item) })),
-])
-
 usePageMeta({
-  title: `Wszystkie narzędzia — ${brand.name}`,
+  title: `Katalog narzędzi — ${brand.name}`,
   description: directoryDescription,
   path: '/narzedzia',
 })
 
-function setCategory(next: string) {
-  if (next === 'all' || categories.includes(next as ToolCategory)) {
-    category.value = next as ToolCategory | 'all'
+function setFilter(next: string) {
+  if (next === 'all' || next === 'favourites' || catalogCategories.includes(next as ToolCategory)) {
+    filter.value = next as 'all' | 'favourites' | ToolCategory
   }
 }
 </script>
 
 <template>
-  <div class="directory">
-    <div class="section-head">
-      <div>
-        <h1>Wszystkie narzędzia</h1>
-        <p class="landing-lead">
-          {{ toolsWord(tools.length) }} w katalogu. Szukaj, filtruj kategorię i otwieraj narzędzie bez wysyłania danych.
-        </p>
+  <div class="wrap catalog">
+    <div class="catalog-top">
+      <h1>
+        Katalog narzędzi
+        <span class="total">{{ tools.length }}</span>
+      </h1>
+      <div class="catalog-controls">
+        <label class="searchbox">
+          <V2Icon name="search" />
+          <input
+            id="directory-query"
+            v-model="query"
+            type="search"
+            aria-label="Szukaj w katalogu"
+            placeholder="Szukaj narzędzia…"
+            autocomplete="off"
+          >
+        </label>
+        <div class="mobile-filters select-wrap">
+          <V2Icon name="list-filter" />
+          <select
+            aria-label="Kategoria narzędzi"
+            :value="filter"
+            @change="setFilter(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="all">
+              Wszystkie ({{ tools.length }})
+            </option>
+            <option value="favourites">
+              Ulubione
+            </option>
+            <option
+              v-for="category in catalogCategories"
+              :key="category"
+              :value="category"
+            >
+              {{ categoryLabel(category) }} ({{ counts.get(category) ?? 0 }})
+            </option>
+          </select>
+          <V2Icon name="chevron-down" />
+        </div>
+        <fieldset class="segmented views">
+          <legend class="sr-only">
+            Widok katalogu
+          </legend>
+          <label>
+            <input
+              v-model="view"
+              class="sr-only"
+              type="radio"
+              value="grid"
+              aria-label="Siatka"
+            >
+            <V2Icon name="grid-2x2" />
+          </label>
+          <label>
+            <input
+              v-model="view"
+              class="sr-only"
+              type="radio"
+              value="list"
+              aria-label="Lista"
+            >
+            <V2Icon name="list" />
+          </label>
+        </fieldset>
       </div>
     </div>
-
-    <div class="directory-toolbar linia-card">
-      <label
-        class="directory-search"
-        for="directory-query"
-      >
-        <span>Szukaj w katalogu</span>
-        <input
-          id="directory-query"
-          v-model="query"
-          class="ui-input"
-          type="search"
-          autocomplete="off"
-          placeholder="Nazwa, opis albo słowo kluczowe"
+    <div class="catalog-layout">
+      <fieldset class="filters">
+        <legend class="sr-only">
+          Filtruj narzędzia
+        </legend>
+        <label>
+          <input
+            class="sr-only"
+            type="radio"
+            name="filter"
+            value="all"
+            :checked="filter === 'all'"
+            @change="filter = 'all'"
+          >
+          <V2Icon name="layout-grid" />
+          Wszystkie
+          <span class="count">{{ tools.length }}</span>
+        </label>
+        <label>
+          <input
+            class="sr-only"
+            type="radio"
+            name="filter"
+            value="favourites"
+            :checked="filter === 'favourites'"
+            @change="filter = 'favourites'"
+          >
+          <V2Icon name="star" />
+          Ulubione
+        </label>
+        <span class="filter-title">Kategorie</span>
+        <label
+          v-for="category in catalogCategories"
+          :key="category"
         >
-      </label>
-      <UiSegmented
-        :model-value="category"
-        :options="categoryOptions"
-        label="Filtr kategorii"
-        @update:model-value="setCategory"
-      />
-    </div>
-
-    <section v-if="!searching">
-      <div class="section-head">
-        <h2>Popularne</h2>
-      </div>
-      <div class="linia-card">
-        <ToolRow
-          v-for="item in popular"
-          :key="item.slug"
-          :to="`/${item.slug}`"
-          :mark="item.mark"
-          :title="item.title"
-          :description="item.description"
-          :meta="categoryLabel(item.category)"
-          :category="item.category"
-        />
-      </div>
-    </section>
-
-    <section
-      v-if="!searching"
-      class="split-lists"
-    >
-      <div>
-        <div class="section-head">
-          <h2>Ostatnio dodane</h2>
-        </div>
-        <div class="linia-card">
-          <ToolRow
-            v-for="item in recent"
-            :key="item.slug"
-            :to="`/${item.slug}`"
-            :mark="item.mark"
-            :title="item.title"
-            :description="item.description"
-            :meta="categoryLabel(item.category)"
-            :category="item.category"
-          />
-        </div>
-      </div>
-      <div>
-        <div class="section-head">
-          <h2>Ulubione</h2>
-          <RouterLink to="/ulubione">
-            Pełna lista
-          </RouterLink>
-        </div>
-        <p
-          v-if="favourites.length === 0"
-          class="landing-lead"
-        >
-          Nie masz jeszcze ulubionych. Oznacz narzędzie gwiazdką na jego stronie.
-        </p>
-        <div
-          v-else
-          class="linia-card"
-        >
-          <ToolRow
-            v-for="tool in favourites"
-            :key="tool.slug"
-            :to="`/${tool.slug}`"
-            :mark="markFromTitle(tool.title)"
-            :title="tool.title"
-            :description="tool.description"
-            :meta="categoryLabel(tool.category)"
-            :category="tool.category"
-          />
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-head">
-        <h2>{{ searching ? 'Wyniki' : 'Pełna lista' }}</h2>
-        <span class="category-card__count">{{ toolsWord(filtered.length) }}</span>
-      </div>
-      <p
-        v-if="filtered.length === 0"
-        class="landing-lead"
-      >
-        Nie znaleziono pasujących narzędzi.
-      </p>
+          <input
+            class="sr-only"
+            type="radio"
+            name="filter"
+            :value="category"
+            :checked="filter === category"
+            @change="filter = category"
+          >
+          <V2Icon :name="category === 'generatory' ? 'wand-sparkles' : category === 'walidatory' ? 'shield-check' : category === 'konwertery' ? 'arrow-left-right' : category === 'formatery' ? 'align-left' : category === 'kodowanie' ? 'code-xml' : 'shapes'" />
+          {{ categoryLabel(category) }}
+          <span class="count">{{ counts.get(category) ?? 0 }}</span>
+        </label>
+      </fieldset>
       <div
-        v-else
-        class="linia-card"
+        class="catalog-grid"
+        :class="{ 'is-list': view === 'list' }"
       >
-        <ToolRow
+        <CatalogCard
           v-for="tool in filtered"
           :key="tool.slug"
-          :to="`/${tool.slug}`"
-          :mark="markFromTitle(tool.title)"
-          :title="tool.title"
-          :description="tool.description"
-          :meta="categoryLabel(tool.category)"
-          :category="tool.category"
+          :tool="tool"
         />
-      </div>
-      <p class="directory-categories">
-        Kategorie:
-        <RouterLink
-          v-for="item in categories"
-          :key="item"
-          :to="categoryPath(item)"
+        <p
+          v-if="filtered.length === 0"
+          class="empty"
         >
-          {{ categoryLabel(item) }}
-        </RouterLink>
-      </p>
-    </section>
+          <V2Icon
+            v-if="filter === 'favourites' && !query"
+            name="star"
+          />
+          {{ filter === 'favourites' && !query
+            ? 'Oznacz narzędzie gwiazdką, aby dodać je do ulubionych.'
+            : 'Nie znaleziono pasujących narzędzi.' }}
+        </p>
+      </div>
+    </div>
   </div>
 </template>

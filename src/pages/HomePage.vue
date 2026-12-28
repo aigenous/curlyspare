@@ -1,62 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { brand } from '../brand'
-import CommandPalette from '../components/CommandPalette.vue'
-import LandingPreview from '../components/landing/LandingPreview.vue'
-import LiniaIcon, { type LiniaIconName } from '../components/LiniaIcon.vue'
-import UiButton from '../components/ui/UiButton.vue'
+import V2Icon from '../components/V2Icon.vue'
 import { usePageMeta } from '../composables/usePageMeta'
-import { usePalette } from '../composables/usePalette'
-import { categoryLabel, categoryPath } from '../i18n'
-import {
-  categoryExamples,
-  developerWorkflow,
-  landingPopularTools,
-  pillarExamples,
-  resolveListedTools,
-  testerWorkflow,
-  toolsWord,
-} from '../lib/landing/linia'
-import { homeDescription, homeLead, homeTitle } from '../lib/landing/copy'
-import { categories } from '../registry'
+import { homeDescription } from '../lib/landing/copy'
 import { legacyAnchorRedirect } from '../registry/catalogue'
-import { publicTools } from '../registry/published'
-import type { ToolCategory } from '../registry/types'
 
 const router = useRouter()
-const palette = usePalette()
-const publishedTools = publicTools()
-const toolCount = publishedTools.length
-
-const categoryIcons: Record<ToolCategory, LiniaIconName> = {
-  walidatory: 'ccheckCard',
-  generatory: 'shuffleCard',
-  konwertery: 'swapCard',
-  kalkulatory: 'calcCard',
-  formatery: 'bracesCard',
-  kodowanie: 'hashCard',
-}
-
-const counts = computed(() => {
-  const map = new Map<ToolCategory, number>()
-  for (const category of categories) {
-    map.set(category, publishedTools.filter((tool) => tool.category === category).length)
-  }
-  return map
-})
-
-const popular = computed(() => resolveListedTools(landingPopularTools, publishedTools))
-
-function examplesFor(category: ToolCategory) {
-  const slugs = pillarExamples[category]
-  return slugs
-    .map((slug) => publishedTools.find((tool) => tool.slug === slug))
-    .filter((tool) => tool !== undefined)
-}
 
 usePageMeta({
-  title: `${homeTitle} — ${brand.name}`,
+  title: `CurlySpare – 78 narzędzi dla programistów i testerów`,
   description: homeDescription,
   path: '/',
 })
@@ -68,172 +22,242 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="landing landing--product">
-    <section class="landing-hero landing-hero--product">
-      <div>
-        <p class="landing-kicker">
-          100% lokalnie w przeglądarce
-        </p>
-        <h1>{{ homeTitle }}</h1>
-        <p class="landing-lead">
-          {{ homeLead }}
-        </p>
-        <ul class="landing-highlights">
-          <li>100% darmowe</li>
-          <li>Bez zakładania konta</li>
-          <li>Działa w 100% lokalnie w przeglądarce</li>
-        </ul>
-        <div class="landing-actions">
-          <UiButton
-            as="RouterLink"
-            variant="primary"
-            to="/narzedzia"
-          >
-            Przeglądaj wszystkie narzędzia
-          </UiButton>
-          <UiButton
-            aria-keyshortcuts="Control+K Meta+K"
-            @click="palette.show()"
-          >
-            Szukaj narzędzi
-            <kbd class="kbd-chip">Ctrl K</kbd>
-          </UiButton>
-        </div>
-        <div class="landing-search">
-          <CommandPalette
-            inline
-            initial-query=""
-          />
-        </div>
-      </div>
-      <LandingPreview />
-    </section>
-
-    <section id="kategorie">
-      <div class="section-head">
-        <h2>Generatory, walidatory i pozostałe filary</h2>
-        <RouterLink to="/narzedzia">
-          Katalog ({{ toolCount }})
-        </RouterLink>
-      </div>
-      <div class="category-grid">
-        <article
-          v-for="category in categories"
-          :key="category"
-          class="linia-card category-card"
-        >
-          <div class="category-card__top">
-            <LiniaIcon :name="categoryIcons[category]" />
-            <span class="category-card__count">{{ toolsWord(counts.get(category) ?? 0) }}</span>
-          </div>
-          <h3>
-            <RouterLink :to="categoryPath(category)">
-              {{ categoryLabel(category) }}
-            </RouterLink>
-          </h3>
-          <p>{{ categoryExamples[category] }}</p>
-          <ul class="pillar-examples">
-            <li
-              v-for="tool in examplesFor(category)"
-              :key="tool.slug"
-            >
-              <RouterLink :to="`/${tool.slug}`">
-                {{ tool.title }}
-              </RouterLink>
-            </li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section
-      id="lokalnie"
-      class="trust-section"
-    >
-      <div class="section-head">
-        <h2>Dlaczego 100% lokalnie?</h2>
-      </div>
-      <div class="trust-grid">
-        <article class="linia-card trust-card">
-          <span class="why-icon"><LiniaIcon name="shieldAccent" /></span>
-          <h3>Zero wywołań serwera</h3>
-          <p>Wpisane i wygenerowane wartości zostają w tej karcie. Narzędzia nie wysyłają ich do API ani na hosting.</p>
-        </article>
-        <article class="linia-card trust-card">
-          <span class="why-icon"><LiniaIcon name="lock" /></span>
-          <h3>Zero śledzenia</h3>
-          <p>Brak analityki, reklam i kont. Nie zbieramy tego, co wpisujesz, i nie budujemy profilu użycia.</p>
-        </article>
-        <article class="linia-card trust-card">
-          <span class="why-icon"><LiniaIcon name="gift" /></span>
-          <h3>Bezpieczne do pracy wewnętrznej</h3>
-          <p>QA i zespoły mogą sprawdzać PESEL, tokeny i pliki JSON bez wynoszenia danych poza stację roboczą.</p>
-        </article>
-        <article class="linia-card trust-card">
-          <span class="why-icon"><LiniaIcon name="codeAccent" /></span>
-          <h3>Działa offline po wczytaniu</h3>
-          <p>Po otwarciu strony obliczenia idą w przeglądarce. Kolejne narzędzia działają bez ponownego wysyłania danych.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="zastosowania">
-      <div class="section-head">
-        <h2>Do codziennej pracy</h2>
-      </div>
-      <div class="workflow-grid">
-        <article class="linia-card workflow-card">
-          <h3>Dla programisty</h3>
-          <p>JSON, JWT, regex, QR, kody kreskowe i konfiguracja — bez wklejania sekretów do obcych serwisów.</p>
-          <ul>
-            <li
-              v-for="item in developerWorkflow"
-              :key="item.slug"
-            >
-              <RouterLink :to="`/${item.slug}`">
-                <strong>{{ item.title }}</strong>
-                <span>{{ item.description }}</span>
-              </RouterLink>
-            </li>
-          </ul>
-        </article>
-        <article class="linia-card workflow-card">
-          <h3>Dla testera QA</h3>
-          <p>Paczki danych testowych, przypadki negatywne i walidacja masowa polskich identyfikatorów.</p>
-          <ul>
-            <li
-              v-for="item in testerWorkflow"
-              :key="item.slug"
-            >
-              <RouterLink :to="`/${item.slug}`">
-                <strong>{{ item.title }}</strong>
-                <span>{{ item.description }}</span>
-              </RouterLink>
-            </li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section id="popularne">
-      <div class="section-head">
-        <h2>Popularne narzędzia</h2>
-        <RouterLink to="/narzedzia">
-          Zobacz katalog
-        </RouterLink>
-      </div>
-      <div class="popular-strip">
+  <section
+    class="wrap hero"
+    aria-labelledby="headline"
+  >
+    <div class="hero-copy">
+      <h1 id="headline">
+        78 narzędzi.
+        <br>
+        <span>Jedno miejsce.</span>
+      </h1>
+      <p>
+        Generatory, walidatory i konwertery dla programistów i&nbsp;testerów QA. Bez logowania, zawsze za
+        darmo.
+      </p>
+      <div class="hero-actions">
         <RouterLink
-          v-for="item in popular"
-          :key="item.slug"
-          class="linia-card popular-chip"
-          :to="`/${item.slug}`"
+          class="btn btn-primary hero-btn"
+          to="/narzedzia"
         >
-          <span class="tool-badge">{{ item.mark }}</span>
-          <strong>{{ item.title }}</strong>
-          <span>{{ item.description }}</span>
+          Przeglądaj narzędzia
+          <V2Icon name="arrow-right" />
+        </RouterLink>
+        <a
+          class="btn hero-more"
+          href="#jak"
+        >
+          Jak to działa?
+          <V2Icon name="arrow-down" />
+        </a>
+      </div>
+    </div>
+    <div class="showcase">
+      <div
+        class="editor"
+        role="group"
+        aria-label="Przykładowa konfiguracja kodu QR"
+      >
+        <div class="editor-bar">
+          <span class="dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>
+            <V2Icon name="braces" />
+            qr-config.json
+          </span>
+        </div>
+        <code class="editor-body">
+          <span>{</span>
+          <span> <b>"type"</b>: <em>"url"</em>, </span>
+          <span> <b>"value"</b>: <em>"https://curlyspare.pl"</em>, </span>
+          <span> <b>"format"</b>: <em>"png"</em>, </span>
+          <span> <b>"size"</b>: <strong>1024</strong>, </span>
+          <span> <b>"margin"</b>: <strong>4</strong>, </span>
+          <span> <b>"color"</b>: <em>"#171714"</em> </span>
+          <span>}</span>
+        </code>
+      </div>
+      <RouterLink
+        to="/generator-qr"
+        class="qr-card"
+        aria-label="Otwórz generator kodu QR"
+      >
+        <span class="qr-scan">
+          <img
+            width="1024"
+            height="1024"
+            src="/qr-sample.svg"
+            alt="Kod QR z adresem strony CurlySpare"
+          >
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      </RouterLink>
+    </div>
+  </section>
+
+  <section
+    id="popularne"
+    class="featured"
+    aria-labelledby="popularne-tytul"
+  >
+    <div class="wrap">
+      <div class="section-top">
+        <h2 id="popularne-tytul">
+          Popularne narzędzia
+        </h2>
+        <RouterLink
+          class="text-link"
+          to="/narzedzia"
+        >
+          Zobacz wszystkie
+          <V2Icon name="arrow-right" />
         </RouterLink>
       </div>
-    </section>
-  </div>
+      <div class="popular-grid">
+        <RouterLink
+          to="/generator-pesel"
+          class="feature-card"
+        >
+          <span class="tool-art color-0">
+            <V2Icon name="id-card" />
+          </span>
+          <V2Icon
+            class="go"
+            name="arrow-up-right"
+          />
+          <div>
+            <h3>Generator PESEL</h3>
+            <p>Wygeneruj numery PESEL dla wybranej daty urodzenia i płci.</p>
+          </div>
+        </RouterLink>
+        <RouterLink
+          to="/walidator-pesel"
+          class="feature-card"
+        >
+          <span class="tool-art color-1">
+            <V2Icon name="shield-check" />
+          </span>
+          <V2Icon
+            class="go"
+            name="arrow-up-right"
+          />
+          <div>
+            <h3>Walidator PESEL</h3>
+            <p>Sprawdź poprawność numeru PESEL i odczytaj zakodowane dane.</p>
+          </div>
+        </RouterLink>
+        <RouterLink
+          to="/generator-qr"
+          class="feature-card"
+        >
+          <span class="tool-art color-2">
+            <V2Icon name="qr-code" />
+          </span>
+          <V2Icon
+            class="go"
+            name="arrow-up-right"
+          />
+          <div>
+            <h3>Generator kodu QR</h3>
+            <p>Zamień link, tekst lub dane sieci Wi-Fi w kod QR.</p>
+          </div>
+        </RouterLink>
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="jak"
+    class="wrap how"
+    aria-labelledby="how-title"
+  >
+    <h2 id="how-title">
+      Jak to działa?
+    </h2>
+    <ol class="steps">
+      <li>
+        <span>01</span>
+        <h3>Wybierz narzędzie</h3>
+        <p>
+          Otwórz
+          <RouterLink to="/narzedzia">
+            katalog
+          </RouterLink>
+          i wybierz kategorię. Często używane narzędzia oznacz gwiazdką.
+        </p>
+      </li>
+      <li>
+        <span>02</span>
+        <h3>Ustaw parametry</h3>
+        <p>Wpisz dane lub skorzystaj z przykładu. Dopasuj ustawienia do swojego testu.</p>
+      </li>
+      <li>
+        <span>03</span>
+        <h3>Wykorzystaj wynik</h3>
+        <p>Sprawdź szczegóły walidacji, pobierz tabelę z danymi lub zapisz grafikę z kodem QR.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section
+    id="faq"
+    class="questions"
+    aria-labelledby="faq-title"
+  >
+    <div class="wrap faq-grid">
+      <h2 id="faq-title">
+        Częste pytania
+      </h2>
+      <div>
+        <details>
+          <summary>
+            Czy korzystanie z CurlySpare jest bezpłatne?
+            <V2Icon name="plus" />
+          </summary>
+          <p>
+            Tak. Wszystkie narzędzia są dostępne bez opłat. Nie musisz zakładać konta ani podawać adresu
+            e-mail.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Czy moje dane trafiają na serwer?
+            <V2Icon name="plus" />
+          </summary>
+          <p>
+            Wprowadzane dane pozostają w Twojej przeglądarce. Do testów używaj przykładowych danych i unikaj
+            wpisywania prawdziwych numerów dokumentów.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Czy mogę korzystać z narzędzi na telefonie?
+            <V2Icon name="plus" />
+          </summary>
+          <p>
+            Tak. Otwórz katalog w przeglądarce telefonu. Formularz i wyniki znajdziesz jeden pod drugim, a
+            ustawienia kodu QR możesz rozwijać osobno.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Czy poprawny PESEL potwierdza tożsamość?
+            <V2Icon name="plus" />
+          </summary>
+          <p>
+            Nie. Walidator sprawdza budowę numeru, zakodowaną datę i cyfrę kontrolną. Nie ma połączenia z
+            rejestrem PESEL.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <span class="sr-only">{{ brand.name }}</span>
 </template>

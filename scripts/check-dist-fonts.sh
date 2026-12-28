@@ -26,7 +26,7 @@ if [ "$n" -eq 0 ]; then
   fail=1
 fi
 if [ "${REQUIRE_DESIGN_FONTS:-0}" = "1" ]; then
-  for f in 'Inter' 'JetBrains Mono'; do
+  for f in 'Geist' 'Geist Mono'; do
     grep -rEqI "font-family:[\"']?$f[\"']?;[^}]*src:url\(/assets/[^)]+\.woff2\)|src:url\(/assets/[^)]+\.woff2\)[^}]*font-family:[\"']?$f" "$D/assets" --include='*.css' \
       && echo "ok: @font-face $f -> /assets/*.woff2" || { echo "FAIL: no bundled @font-face for $f"; fail=1; }
   done

@@ -20,6 +20,10 @@ const idCopy = computed(() => {
   const current = tool.value
   return current ? idDocumentPage(current.slug) : null
 })
+const customShell = computed(() => {
+  const slug = tool.value?.slug
+  return slug === 'generator-pesel' || slug === 'walidator-pesel' || slug === 'generator-qr' || slug === 'formatowanie-json'
+})
 
 const AsyncTool = computed(() => {
   const current = tool.value
@@ -63,9 +67,17 @@ useHead(() => {
         {{ line }}
       </p>
     </div>
+    <div
+      v-if="AsyncTool && !customShell"
+      class="panel"
+    >
+      <div class="panel-body stack">
+        <component :is="AsyncTool" />
+      </div>
+    </div>
     <component
       :is="AsyncTool"
-      v-if="AsyncTool"
+      v-else-if="AsyncTool"
     />
     <template #after>
       <IdDocumentGuide
