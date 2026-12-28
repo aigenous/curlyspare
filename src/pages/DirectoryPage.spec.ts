@@ -9,7 +9,7 @@ vi.mock('../composables/usePageMeta', () => ({
 }))
 
 describe('tool directory', () => {
-  it('lists popular, recent and every published tool', async () => {
+  it('lists every published tool in the catalog', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -27,9 +27,7 @@ describe('tool directory', () => {
     app.mount(host)
     await nextTick()
 
-    expect(host.querySelector('h1')?.textContent).toBe('Wszystkie narzędzia')
-    expect(host.textContent).toContain('Popularne')
-    expect(host.textContent).toContain('Ostatnio dodane')
+    expect(host.querySelector('h1')?.textContent).toContain('Katalog narzędzi')
     expect(host.textContent).toContain('Ulubione')
     expect(host.querySelector('a.tool-row[href="/walidator-pesel"]')).not.toBeNull()
     expect(host.querySelector('a.tool-row[href="/generator-qr"]')).not.toBeNull()

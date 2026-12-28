@@ -8,18 +8,16 @@ vi.mock('../composables/usePageMeta', () => ({
   usePageMeta: () => undefined,
 }))
 
-vi.mock('../registry/published', () => ({
-  publishedSlugs: new Set<string>(),
-  publicTools: () => [],
-}))
-
-describe('home with an empty allowlist', () => {
-  it('still renders the product landing', async () => {
+describe('home landing', () => {
+  it('renders the v2 product landing and catalog CTA', async () => {
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
         { path: '/', component: HomePage },
         { path: '/narzedzia', component: { template: '<div />' } },
+        { path: '/generator-pesel', component: { template: '<div />' } },
+        { path: '/walidator-pesel', component: { template: '<div />' } },
+        { path: '/generator-qr', component: { template: '<div />' } },
       ],
     })
     const host = document.createElement('div')
@@ -31,14 +29,13 @@ describe('home with an empty allowlist', () => {
     app.mount(host)
     await nextTick()
 
-    expect(host.querySelector('h1')?.textContent).toContain('Narzędzia dla programistów i testerów')
-    expect(host.textContent).toContain('100% lokalnie w przeglądarce, zero wysyłania danych')
-    expect(host.querySelector('a[href="/narzedzia"]')?.textContent).toContain('Przeglądaj wszystkie narzędzia')
-    expect(host.querySelectorAll('.category-card')).toHaveLength(6)
-    expect(host.textContent).toContain('Dlaczego 100% lokalnie?')
-    expect(host.textContent).toContain('Dla programisty')
-    expect(host.textContent).toContain('Dla testera QA')
-    expect(host.querySelector('.landing-preview')).not.toBeNull()
+    expect(host.querySelector('h1')?.textContent).toContain('78 narzędzi')
+    expect(host.textContent).toContain('Jedno miejsce')
+    expect(host.querySelector('a[href="/narzedzia"]')?.textContent).toContain('Przeglądaj narzędzia')
+    expect(host.textContent).toContain('Popularne narzędzia')
+    expect(host.textContent).toContain('Jak to działa?')
+    expect(host.textContent).toContain('Częste pytania')
+    expect(host.querySelector('.showcase')).not.toBeNull()
 
     app.unmount()
     host.remove()

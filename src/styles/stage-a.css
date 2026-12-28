@@ -9,13 +9,10 @@
   display: grid;
   place-items: center;
   min-height: 280px;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background:
-    linear-gradient(45deg, var(--color-surface-2) 25%, transparent 25%) 0 0 / 16px 16px,
-    linear-gradient(-45deg, var(--color-surface-2) 25%, transparent 25%) 0 8px / 16px 16px,
-    var(--color-surface);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: radial-gradient(var(--edge) 0.9px, transparent 1px) center / 14px 14px var(--tint);
 }
 
 .qr-preview-frame img,

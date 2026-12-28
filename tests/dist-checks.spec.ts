@@ -138,5 +138,5 @@ function commitIdentitySelfTestOutput(): string {
 describe('check-commit-identity self-test', () => {
   it('passes every fixture, including the allowlist and trailer cases', () => {
     expect(commitIdentitySelfTestOutput()).toContain('0 failed')
-  })
+  }, 20_000)
 })

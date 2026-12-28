@@ -7,11 +7,13 @@ const props = withDefaults(
     hint?: string
     error?: string
     id?: string
+    hideLabel?: boolean
   }>(),
   {
     hint: '',
     error: '',
     id: undefined,
+    hideLabel: false,
   },
 )
 
@@ -28,9 +30,10 @@ const describedBy = computed(() => {
 </script>
 
 <template>
-  <div class="ui-field">
+  <div class="ui-field field">
     <label
       class="ui-field__label"
+      :class="{ 'sr-only': hideLabel }"
       :for="fieldId"
     >{{ label }}</label>
     <slot

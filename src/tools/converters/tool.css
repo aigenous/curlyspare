@@ -1,6 +1,10 @@
 .cv {
   display: grid;
-  gap: 0.85rem;
+  gap: 16px;
+}
+
+.cv.tool-layout {
+  gap: 26px;
 }
 
 .cv-field {
@@ -12,13 +16,13 @@
 .cv-area {
   min-height: 14rem;
   resize: vertical;
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-weight: 400;
   line-height: 1.45;
 }
 
 .cv-output {
-  min-height: 8rem;
+  min-height: 14rem;
 }
 
 .cv-options,

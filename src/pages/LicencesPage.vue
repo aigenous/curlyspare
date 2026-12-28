@@ -10,29 +10,21 @@ usePageMeta({
 
 const families = [
   {
-    name: 'Inter',
-    copyright: 'Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)',
-    upstream: 'https://github.com/rsms/inter',
+    name: 'Geist',
+    copyright: 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)',
+    upstream: 'https://github.com/vercel/geist-font',
     files: [
-      'inter-400-latin.woff2',
-      'inter-400-latin-ext.woff2',
-      'inter-500-latin.woff2',
-      'inter-500-latin-ext.woff2',
-      'inter-600-latin.woff2',
-      'inter-600-latin-ext.woff2',
+      'geist-latin-wght-normal.woff2',
+      'geist-latin-ext-wght-normal.woff2',
     ],
   },
   {
-    name: 'JetBrains Mono',
-    copyright: 'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
-    upstream: 'https://github.com/JetBrains/JetBrainsMono',
+    name: 'Geist Mono',
+    copyright: 'Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)',
+    upstream: 'https://github.com/vercel/geist-font',
     files: [
-      'jetbrains-mono-400-latin.woff2',
-      'jetbrains-mono-400-latin-ext.woff2',
-      'jetbrains-mono-500-latin.woff2',
-      'jetbrains-mono-500-latin-ext.woff2',
-      'jetbrains-mono-700-latin.woff2',
-      'jetbrains-mono-700-latin-ext.woff2',
+      'geist-mono-latin-wght-normal.woff2',
+      'geist-mono-latin-ext-wght-normal.woff2',
     ],
   },
 ] as const
@@ -49,7 +41,7 @@ const families = [
       <a href="/THIRD-PARTY-LICENSES.txt">THIRD-PARTY-LICENSES.txt</a>.
     </p>
     <p>
-      Pliki WOFF2 pochodzą z pakietów Fontsource 5.2.8 i są zapisane w repozytorium.
+      Pliki WOFF2 krojów Geist i Geist Mono są zapisane w repozytorium i serwowane lokalnie.
     </p>
     <section
       v-for="family in families"

@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import LiniaIcon from '../../../components/LiniaIcon.vue'
-import ActionBar from '../../../components/ui/ActionBar.vue'
-import ToolBanner from '../../../components/ui/ToolBanner.vue'
-import UiButton from '../../../components/ui/UiButton.vue'
-import UiField from '../../../components/ui/UiField.vue'
+import V2Icon from '../../../components/V2Icon.vue'
 import { PESEL_WEIGHTS, parsePesel, validatePesel } from '../../../lib/generators/pesel'
 import { takePaste } from '../../../lib/paste-handoff'
 import BulkValidatePanel from '../BulkValidatePanel.vue'
@@ -72,6 +68,16 @@ function measure() {
   elapsed.value = ms.toFixed(1).replace('.', ',')
 }
 
+function useExample(kind: 'ok' | 'bad') {
+  probe.value = kind === 'ok' ? '44051401359' : '44051401358'
+}
+
+function resetProbe() {
+  probe.value = '44051401359'
+  bulkMode.value = 'single'
+  measure()
+}
+
 watch(digits, measure)
 onMounted(() => {
   const pasted = takePaste()
@@ -82,168 +88,212 @@ onMounted(() => {
 
 <template>
   <div>
+    <div
+      v-if="bulkMode === 'single'"
+      class="tool-layout"
+    >
+      <div class="column">
+        <section class="panel settings validator-input">
+          <div class="panel-top">
+            <h2>
+              <V2Icon name="text-cursor-input" />
+              Dane wejściowe
+            </h2>
+            <button
+              class="reset"
+              type="button"
+              title="Przywróć ustawienia początkowe"
+              @click="resetProbe"
+            >
+              <V2Icon name="rotate-ccw" />
+              Resetuj
+            </button>
+          </div>
+          <div class="panel-body stack">
+            <label class="field">
+              <span>Numer PESEL</span>
+              <span class="control pesel-control">
+                <input
+                  v-model="probe"
+                  aria-label="Numer PESEL"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="11"
+                >
+                <span class="unit">{{ digits.length }} / 11</span>
+              </span>
+            </label>
+            <p class="hint">
+              Wpisz 11 cyfr bez spacji i myślników.
+            </p>
+            <fieldset class="field">
+              <legend>Przykładowy numer</legend>
+              <div class="segmented">
+                <label>
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    name="example"
+                    value="0"
+                    :checked="probe === '44051401359'"
+                    @change="useExample('ok')"
+                  >
+                  Poprawny
+                </label>
+                <label>
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    name="example"
+                    value="1"
+                    :checked="probe === '44051401358'"
+                    @change="useExample('bad')"
+                  >
+                  Błędny
+                </label>
+              </div>
+            </fieldset>
+            <button
+              class="btn btn-primary full"
+              type="button"
+              @click="measure"
+            >
+              <V2Icon name="shield-check" />
+              Sprawdź PESEL
+            </button>
+          </div>
+        </section>
+        <p class="note">
+          <V2Icon name="info" />
+          Walidacja sprawdza strukturę numeru. Nie potwierdza, czy nadano go konkretnej osobie.
+        </p>
+      </div>
+      <section class="panel verification validator-result">
+        <div class="panel-top">
+          <h2>
+            <V2Icon name="list-checks" />
+            Wynik weryfikacji
+          </h2>
+        </div>
+        <div class="panel-body">
+          <div
+            v-if="validation.valid"
+            class="status valid"
+            role="status"
+          >
+            <V2Icon name="circle-check" />
+            <div>
+              <h3>PESEL poprawny</h3>
+              <p>Długość, data urodzenia i cyfra kontrolna są poprawne. Sprawdzono lokalnie · {{ elapsed }} ms</p>
+            </div>
+          </div>
+          <div
+            v-else-if="digits.length === 11"
+            class="status invalid"
+            role="alert"
+          >
+            <V2Icon name="circle-x" />
+            <div>
+              <h3>PESEL niepoprawny</h3>
+              <p v-if="parsed.expected !== undefined && parsed.checksumOk === false">
+                Niepoprawna cyfra kontrolna: wpisano {{ digits[10] }}, oczekiwano {{ parsed.expected }}.
+              </p>
+              <p v-else>
+                Sprawdź format, datę urodzenia i cyfrę kontrolną.
+              </p>
+            </div>
+          </div>
+          <p
+            v-else
+            class="hint"
+          >
+            Wpisano {{ digits.length }} z 11 cyfr.
+          </p>
+
+          <template v-if="digits.length === 11">
+            <h3 class="subheading">
+              Struktura numeru
+            </h3>
+            <dl class="breakdown">
+              <div class="digit-group group-0">
+                <dt>Rok</dt>
+                <dd>{{ digits.slice(0, 2) }}</dd>
+              </div>
+              <div class="digit-group group-1">
+                <dt>Miesiąc</dt>
+                <dd>{{ digits.slice(2, 4) }}</dd>
+              </div>
+              <div class="digit-group group-2">
+                <dt>Dzień</dt>
+                <dd>{{ digits.slice(4, 6) }}</dd>
+              </div>
+              <div class="digit-group group-3">
+                <dt>Seria</dt>
+                <dd>{{ digits.slice(6, 9) }}</dd>
+              </div>
+              <div class="digit-group group-4">
+                <dt>Płeć</dt>
+                <dd>{{ digits[9] }}</dd>
+              </div>
+              <div class="digit-group group-5">
+                <dt>Kontrola</dt>
+                <dd>{{ digits[10] }}</dd>
+              </div>
+            </dl>
+          </template>
+
+          <template v-if="validation.valid">
+            <dl class="checks">
+              <div>
+                <dt>Data urodzenia</dt>
+                <dd>{{ birthLabel }}</dd>
+              </div>
+              <div>
+                <dt>Płeć</dt>
+                <dd>{{ sexLabel }}</dd>
+              </div>
+              <div>
+                <dt>Numer serii (cyfry 7–10)</dt>
+                <dd>{{ digits.slice(6, 10) }}</dd>
+              </div>
+              <div>
+                <dt>Cyfra kontrolna</dt>
+                <dd class="valid">
+                  <V2Icon name="check" />
+                  {{ digits[10] }} · zgodna
+                </dd>
+              </div>
+            </dl>
+          </template>
+
+          <details class="math">
+            <summary>
+              Jak obliczono cyfrę kontrolną?
+              <V2Icon name="chevron-down" />
+            </summary>
+            <p>Pierwsze 10 cyfr mnożymy kolejno przez wagi 1, 3, 7, 9, 1, 3, 7, 9, 1, 3 i sumujemy wyniki.</p>
+            <code>{{ products.map((item) => item.product).join(' + ') }} = {{ parsed.sum ?? '—' }}</code>
+            <p>Od 10 odejmujemy ostatnią cyfrę sumy. Ostatnia cyfra różnicy jest cyfrą kontrolną.</p>
+            <code v-if="parsed.sum !== undefined && parsed.expected !== undefined">
+              (10 − ({{ parsed.sum }} mod 10)) mod 10 = {{ parsed.expected }}
+            </code>
+          </details>
+
+          <section class="example-card">
+            <strong>Przykład błędu</strong>
+            <p class="mono example-pesel">
+              44051401358
+            </p>
+            <p>Niepoprawna cyfra kontrolna: wpisano 8, oczekiwano 9. Sprawdź, czy nie zamieniono cyfr miejscami.</p>
+          </section>
+        </div>
+      </section>
+    </div>
     <BulkValidatePanel
       v-model:mode="bulkMode"
       kind="pesel"
       field-label="PESEL"
-    >
-      <section class="linia-card validator-input">
-        <UiField
-          v-slot="{ id }"
-          label="Numer PESEL"
-        >
-          <div class="validator-bar">
-            <div class="validator-field">
-              <input
-                :id="id"
-                v-model="probe"
-                class="ui-input"
-                aria-label="Numer PESEL"
-                inputmode="numeric"
-                autocomplete="off"
-                spellcheck="false"
-                maxlength="11"
-              >
-              <span class="validator-count">{{ digits.length }}/11</span>
-            </div>
-            <ActionBar>
-              <UiButton
-                variant="primary"
-                @click="measure"
-              >
-                Sprawdź
-              </UiButton>
-            </ActionBar>
-          </div>
-        </UiField>
-      </section>
-    </BulkValidatePanel>
-
-    <div
-      v-if="bulkMode === 'single'"
-      class="validator-split"
-    >
-      <section class="linia-card validator-result">
-        <ToolBanner
-          v-if="validation.valid"
-          tone="ok"
-        >
-          <strong>
-            <LiniaIcon name="ccheckActive" />
-            PESEL poprawny
-          </strong>
-          <span>Sprawdzono lokalnie · {{ elapsed }} ms</span>
-        </ToolBanner>
-        <ToolBanner
-          v-else-if="digits.length === 11"
-          tone="error"
-        >
-          <strong>PESEL niepoprawny</strong>
-          <span v-if="parsed.expected !== undefined && parsed.checksumOk === false">
-            Niepoprawna cyfra kontrolna: wpisano {{ digits[10] }}, oczekiwano {{ parsed.expected }}.
-          </span>
-          <span v-else>Sprawdź format, datę urodzenia i cyfrę kontrolną.</span>
-        </ToolBanner>
-        <p
-          v-else
-          class="hint"
-        >
-          Wpisano {{ digits.length }} z 11 cyfr.
-        </p>
-
-        <template v-if="validation.valid">
-          <div class="detail-row">
-            <span>Data urodzenia</span>
-            <strong>{{ birthLabel }}</strong>
-          </div>
-          <div class="detail-row">
-            <span>Płeć</span>
-            <strong>{{ sexLabel }}</strong>
-          </div>
-          <div class="detail-row">
-            <span>Cyfra kontrolna</span>
-            <strong>{{ digits[10] }} — zgodna z wyliczoną</strong>
-          </div>
-          <div class="detail-row">
-            <span>Numer serii</span>
-            <strong>{{ digits.slice(6, 10) }}</strong>
-          </div>
-        </template>
-
-        <h2 class="h3 calc-heading">
-          Wyliczenie cyfry kontrolnej
-        </h2>
-        <div class="table-scroll">
-          <table class="calc-table">
-            <tbody>
-              <tr>
-                <td
-                  v-for="item in products"
-                  :key="`d-${item.weight}-${item.digit}`"
-                >
-                  {{ item.digit }}
-                </td>
-                <td class="check-col">
-                  {{ digits[10] ?? '' }}
-                </td>
-              </tr>
-              <tr>
-                <td
-                  v-for="item in products"
-                  :key="`w-${item.weight}`"
-                >
-                  ×{{ item.weight }}
-                </td>
-                <td class="check-col">
-                  kontr.
-                </td>
-              </tr>
-              <tr>
-                <td
-                  v-for="item in products"
-                  :key="`p-${item.weight}-${item.product}`"
-                >
-                  {{ item.product }}
-                </td>
-                <td class="check-col">
-                  = {{ parsed.expected ?? '' }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p
-          v-if="parsed.sum !== undefined && parsed.expected !== undefined"
-          class="hint"
-        >
-          Suma iloczynów = {{ parsed.sum }} → ostatnia cyfra {{ parsed.sum % 10 }} → cyfra kontrolna = (10 − {{ parsed.sum % 10 }}) mod 10 = {{ parsed.expected }}.
-        </p>
-      </section>
-
-      <aside>
-        <section class="linia-card example-card">
-          <strong>
-            <LiniaIcon name="close" />
-            Przykład błędu
-          </strong>
-          <p class="mono example-pesel">
-            44051401358
-          </p>
-          <p>Niepoprawna cyfra kontrolna: wpisano 8, oczekiwano 9. Sprawdź, czy nie zamieniono cyfr miejscami.</p>
-        </section>
-      </aside>
-    </div>
+    />
   </div>
 </template>
-
-<style scoped>
-.calc-heading {
-  margin-top: 16px;
-}
-
-.example-pesel {
-  margin: 10px 0;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-}
-</style>

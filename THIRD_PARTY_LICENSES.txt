@@ -3497,31 +3497,27 @@ ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Vendored fonts
 
-These WOFF2 files are committed under src/assets/fonts and emitted by Vite as /assets/*.woff2.
-They were taken from Fontsource 5.2.8 (latin and latin-ext subsets).
-Each family is SIL Open Font License 1.1. The licence text below is the upstream OFL.txt, copied once per family.
+These WOFF2 files are committed under src/assets/fonts/geist and emitted by Vite as /assets/*.woff2.
+They are the Geist and Geist Mono families from the CurlySpare v2 design archive.
+Each family is SIL Open Font License 1.1. The licence text below is the upstream OFL, copied once per family.
 ---
 
-Name: Inter
+Name: Geist
 License: OFL-1.1
-Copyright: Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
-Upstream: https://github.com/rsms/inter
-Fontsource: @fontsource/inter 5.2.8
+Copyright: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+Upstream: https://github.com/vercel/geist-font
 Files:
-- inter-400-latin.woff2
-- inter-400-latin-ext.woff2
-- inter-500-latin.woff2
-- inter-500-latin-ext.woff2
-- inter-600-latin.woff2
-- inter-600-latin-ext.woff2
+- geist-latin-wght-normal.woff2
+- geist-latin-ext-wght-normal.woff2
 Licence text:
 ===
 
-Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
+
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -3536,7 +3532,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
+fonts, including any derivative works, can be bundled, embedded, 
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -3562,7 +3558,7 @@ new environment.
 "Author" refers to any designer, engineer, programmer, technical
 writer or other person who contributed to the Font Software.
 
-PERMISSION AND CONDITIONS
+PERMISSION & CONDITIONS
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of the Font Software, to use, study, copy, merge, embed, modify,
 redistribute, and sell modified and unmodified copies of the Font
@@ -3611,22 +3607,17 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ---
 
-Name: JetBrains Mono
+Name: Geist Mono
 License: OFL-1.1
-Copyright: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Upstream: https://github.com/JetBrains/JetBrainsMono
-Fontsource: @fontsource/jetbrains-mono 5.2.8
+Copyright: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+Upstream: https://github.com/vercel/geist-font
 Files:
-- jetbrains-mono-400-latin.woff2
-- jetbrains-mono-400-latin-ext.woff2
-- jetbrains-mono-500-latin.woff2
-- jetbrains-mono-500-latin-ext.woff2
-- jetbrains-mono-700-latin.woff2
-- jetbrains-mono-700-latin-ext.woff2
+- geist-mono-latin-wght-normal.woff2
+- geist-mono-latin-ext-wght-normal.woff2
 Licence text:
 ===
 
-Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

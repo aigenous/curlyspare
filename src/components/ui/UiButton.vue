@@ -52,11 +52,14 @@ const isDisabled = computed(() => props.disabled || props.loading)
 
 const classes = computed(() => [
   'ui-btn',
+  'btn',
+  props.variant === 'primary' ? 'btn-primary' : '',
   `ui-btn--${props.variant}`,
   `ui-btn--${props.size}`,
   {
     'ui-btn--icon': props.iconOnly,
     'ui-btn--block': props.block,
+    full: props.block,
     'is-loading': props.loading,
   },
 ])
