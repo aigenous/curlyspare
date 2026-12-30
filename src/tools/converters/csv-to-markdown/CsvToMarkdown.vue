@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -31,70 +33,80 @@ function run(): void {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Separator"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <select
-        :id="id"
-        class="ui-select"
-        :value="delimiter"
-        @change="onDelimiter"
+      <UiField
+        v-slot="{ id }"
+        label="Separator"
       >
-        <option
-          v-for="item in CSV_DELIMITERS"
-          :key="item"
-          :value="item"
+        <select
+          :id="id"
+          class="ui-select"
+          :value="delimiter"
+          @change="onDelimiter"
         >
-          {{ item === '\t' ? 'tabulator' : item }}
-        </option>
-      </select>
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="CSV"
-    >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="8"
-        spellcheck="false"
-        autocomplete="off"
-        @keydown.ctrl.enter.prevent="run"
-        @keydown.meta.enter.prevent="run"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="run"
+          <option
+            v-for="item in CSV_DELIMITERS"
+            :key="item"
+            :value="item"
+          >
+            {{ item === '\t' ? 'tabulator' : item }}
+          </option>
+        </select>
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="CSV"
       >
-        Zamień na tabelę
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <textarea
+          :id="id"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="8"
+          spellcheck="false"
+          autocomplete="off"
+          @keydown.ctrl.enter.prevent="run"
+          @keydown.meta.enter.prevent="run"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="run"
+        >
+          Zamień na tabelę
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Markdown"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="8"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Markdown"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="8"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

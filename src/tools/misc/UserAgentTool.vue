@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
 import UiButton from '../../components/ui/UiButton.vue'
@@ -16,43 +18,53 @@ function useBrowser() {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="User-Agent"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="input"
-        class="ui-textarea mono"
-        rows="5"
-        spellcheck="false"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="useBrowser"
+      <UiField
+        v-slot="{ id }"
+        label="User-Agent"
       >
-        Wstaw nagłówek tej przeglądarki
-      </UiButton>
-    </ActionBar>
-    <dl class="stats">
-      <div>
-        <dt>Przeglądarka</dt>
-        <dd>{{ info.browser }} {{ info.browserVersion }}</dd>
-      </div>
-      <div>
-        <dt>System</dt>
-        <dd>{{ info.os }} {{ info.osVersion }}</dd>
-      </div>
-      <div>
-        <dt>Urządzenie</dt>
-        <dd>{{ info.device }}</dd>
-      </div>
-    </dl>
-    <p class="hint">
-      Odczyt jest przybliżony. Nagłówek zostaje w przeglądarce.
-    </p>
-  </div>
+        <textarea
+          :id="id"
+          v-model="input"
+          class="ui-textarea mono"
+          rows="5"
+          spellcheck="false"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="useBrowser"
+        >
+          Wstaw nagłówek tej przeglądarki
+        </UiButton>
+      </ActionBar>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <dl class="stats">
+        <div>
+          <dt>Przeglądarka</dt>
+          <dd>{{ info.browser }} {{ info.browserVersion }}</dd>
+        </div>
+        <div>
+          <dt>System</dt>
+          <dd>{{ info.os }} {{ info.osVersion }}</dd>
+        </div>
+        <div>
+          <dt>Urządzenie</dt>
+          <dd>{{ info.device }}</dd>
+        </div>
+      </dl>
+      <p class="hint">
+        Odczyt jest przybliżony. Nagłówek zostaje w przeglądarce.
+      </p>
+    </ToolPanel>
+  </ToolLayout>
 </template>

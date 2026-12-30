@@ -1,31 +1,26 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import CopyButton from '../../../components/CopyButton.vue'
-import ActionBar from '../../../components/ui/ActionBar.vue'
+import ActionRow from '../../../components/tool/ActionRow.vue'
+import PairLink from '../../../components/tool/PairLink.vue'
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import ToolBanner from '../../../components/ui/ToolBanner.vue'
-import UiButton from '../../../components/ui/UiButton.vue'
-import UiField from '../../../components/ui/UiField.vue'
+import CopyButton from '../../../components/CopyButton.vue'
 import {
   barcodeToSvg,
   drawBarcode,
   encodeBarcode,
   generateGtins,
-  validateGtin,
   type BarcodeKind,
   type GtinGenerateLength,
 } from '../../../lib/generators'
-import CheckResult from '../CheckResult.vue'
-import { COUNT_RANGE_ERROR, readCount, validationMessage } from '../messages'
-import { GENERATED_NUMBER_LABEL, VALID_NUMBER_LABEL } from '../verdicts'
+import { COUNT_RANGE_ERROR, readCount } from '../messages'
+import { GENERATED_NUMBER_LABEL } from '../verdicts'
 
 const length = ref<GtinGenerateLength>(13)
 const count = ref(1)
 const generated = ref('')
 const error = ref('')
-const probe = ref('')
-const verdict = ref('')
-const verdictDetail = ref('')
-const verdictError = ref(false)
 const barcodeKind = ref<BarcodeKind>('EAN-13')
 const barcodeValue = ref('5901234123457')
 const barcodeError = ref('')
@@ -36,9 +31,7 @@ const barcodePreview = computed(() =>
 )
 
 function selectedLength(): GtinGenerateLength {
-  if (length.value === 8 || length.value === 14) {
-    return length.value
-  }
+  if (length.value === 8 || length.value === 14) return length.value
   return 13
 }
 
@@ -58,18 +51,6 @@ function generate() {
     barcodeValue.value = first
     renderBarcode()
   }
-}
-
-function check() {
-  verdictDetail.value = ''
-  const result = validateGtin(probe.value)
-  verdictError.value = !result.valid
-  if (!result.valid) {
-    verdict.value = validationMessage(result.error)
-    return
-  }
-  verdict.value = VALID_NUMBER_LABEL
-  verdictDetail.value = `${result.kind}: ${result.gtin}.`
 }
 
 function renderBarcode() {
@@ -113,135 +94,125 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(href)
 }
 
+function resetOptions() {
+  length.value = 13
+  count.value = 1
+  generated.value = ''
+  error.value = ''
+}
+
 renderBarcode()
 </script>
 
 <template>
-  <div class="stack">
-    <section class="stack">
-      <h2>Generowanie</h2>
-      <div class="form-grid">
-        <UiField
-          v-slot="{ id }"
-          label="Rodzaj"
-        >
+  <ToolLayout>
+    <ToolPanel
+      title="Parametry"
+      icon="sliders-horizontal"
+      resettable
+      @reset="resetOptions"
+    >
+      <label class="field">
+        <span>Rodzaj</span>
+        <span class="select-wrap">
           <select
-            :id="id"
             v-model.number="length"
-            class="ui-select"
+            aria-label="Rodzaj"
           >
-            <option :value="8">
-              EAN-8
-            </option>
-            <option :value="13">
-              EAN-13
-            </option>
-            <option :value="14">
-              GTIN-14
-            </option>
+            <option :value="8">EAN-8</option>
+            <option :value="13">EAN-13</option>
+            <option :value="14">GTIN-14</option>
           </select>
-        </UiField>
-        <UiField
-          v-slot="{ id }"
-          label="Ile numerów"
-        >
+        </span>
+      </label>
+      <label class="field">
+        <span>Ile numerów</span>
+        <span class="control">
           <input
-            :id="id"
             v-model.number="count"
-            class="ui-input"
+            aria-label="Ile numerów"
             type="number"
             min="1"
             max="100"
           >
-        </UiField>
-      </div>
-      <ActionBar>
-        <UiButton
-          variant="primary"
-          @click="generate"
-        >
-          Generuj
-        </UiButton>
-      </ActionBar>
+        </span>
+      </label>
+      <button
+        class="btn btn-primary full"
+        type="button"
+        @click="generate"
+      >
+        Generuj
+      </button>
       <ToolBanner
         v-if="error"
         tone="error"
       >
         {{ error }}
       </ToolBanner>
+      <PairLink
+        to="/walidator-ean"
+        label="Walidator EAN i GTIN"
+        icon="shield-check"
+      />
+    </ToolPanel>
+    <ToolPanel
+      title="Wyniki"
+      icon="table-2"
+    >
       <p
         v-if="generated"
-        class="muted"
+        class="hint"
       >
         {{ GENERATED_NUMBER_LABEL }}
       </p>
-      <UiField
-        v-if="generated"
-        v-slot="{ id }"
-        label="Wynik"
-      >
+      <label class="field">
+        <span>Wynik</span>
         <textarea
-          :id="id"
-          class="ui-textarea mono"
+          aria-label="Wynik"
           rows="6"
           readonly
           :value="generated"
         />
-      </UiField>
-      <ActionBar v-if="generated">
+      </label>
+      <ActionRow v-if="generated">
         <CopyButton :text="generated" />
-      </ActionBar>
-    </section>
-    <section class="stack">
-      <h2>Obraz kodu kreskowego</h2>
-      <p class="muted">
+      </ActionRow>
+      <p class="hint">
         Rysunek powstaje lokalnie. GTIN-14 nie ma osobnego obrazu EAN — wybierz EAN-13, EAN-8, UPC-A albo Code 128.
       </p>
-      <div class="form-grid">
-        <UiField
-          v-slot="{ id }"
-          label="Symbol"
-        >
+      <label class="field">
+        <span>Symbol</span>
+        <span class="select-wrap">
           <select
-            :id="id"
             v-model="barcodeKind"
-            class="ui-select"
+            aria-label="Symbol"
             @change="renderBarcode"
           >
-            <option value="EAN-13">
-              EAN-13
-            </option>
-            <option value="EAN-8">
-              EAN-8
-            </option>
-            <option value="UPC-A">
-              UPC-A
-            </option>
-            <option value="CODE-128">
-              Code 128
-            </option>
+            <option value="EAN-13">EAN-13</option>
+            <option value="EAN-8">EAN-8</option>
+            <option value="UPC-A">UPC-A</option>
+            <option value="CODE-128">Code 128</option>
           </select>
-        </UiField>
-        <UiField
-          v-slot="{ id }"
-          label="Wartość kodu"
-        >
+        </span>
+      </label>
+      <label class="field">
+        <span>Wartość kodu</span>
+        <span class="control">
           <input
-            :id="id"
             v-model="barcodeValue"
-            class="ui-input mono"
+            aria-label="Wartość kodu"
             @change="renderBarcode"
           >
-        </UiField>
-      </div>
-      <ActionBar>
-        <UiButton
-          variant="primary"
-          @click="renderBarcode"
-        >
-          Rysuj kod
-        </UiButton>
-      </ActionBar>
+        </span>
+      </label>
+      <button
+        class="btn btn-primary"
+        type="button"
+        @click="renderBarcode"
+      >
+        Rysuj kod
+      </button>
       <ToolBanner
         v-if="barcodeError"
         tone="error"
@@ -250,54 +221,29 @@ renderBarcode()
       </ToolBanner>
       <div
         v-if="barcodePreview"
-        class="barcode-preview linia-card"
+        class="barcode-preview"
       >
         <img
           :src="barcodePreview"
           alt="Podgląd kodu kreskowego"
         >
       </div>
-      <ActionBar v-if="barcodePreview">
-        <UiButton @click="downloadSvg">
+      <ActionRow v-if="barcodePreview">
+        <button
+          class="btn"
+          type="button"
+          @click="downloadSvg"
+        >
           Pobierz SVG
-        </UiButton>
-        <UiButton @click="downloadPng">
+        </button>
+        <button
+          class="btn"
+          type="button"
+          @click="downloadPng"
+        >
           Pobierz PNG
-        </UiButton>
-      </ActionBar>
-    </section>
-    <section class="stack">
-      <h2>Sprawdzanie</h2>
-      <p class="muted">
-        Sprawdzane są EAN-8, UPC-A (12 cyfr), EAN-13 i GTIN-14.
-      </p>
-      <UiField
-        v-slot="{ id }"
-        label="Numer"
-      >
-        <input
-          :id="id"
-          v-model="probe"
-          class="ui-input mono"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          spellcheck="false"
-        >
-      </UiField>
-      <ActionBar>
-        <UiButton
-          variant="primary"
-          @click="check"
-        >
-          Sprawdź
-        </UiButton>
-      </ActionBar>
-      <CheckResult
-        :message="verdict"
-        :error="verdictError"
-        :detail="verdictDetail"
-      />
-    </section>
-  </div>
+        </button>
+      </ActionRow>
+    </ToolPanel>
+  </ToolLayout>
 </template>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import ActionRow from '../../../components/tool/ActionRow.vue'
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import CopyButton from '../../../components/CopyButton.vue'
-import ActionBar from '../../../components/ui/ActionBar.vue'
-import UiButton from '../../../components/ui/UiButton.vue'
-import UiField from '../../../components/ui/UiField.vue'
 import { validateIsbn } from '../../../lib/generators'
 import CheckResult from '../CheckResult.vue'
 import { validationMessage } from '../messages'
@@ -31,67 +31,88 @@ function check() {
   verdict.value = VALID_NUMBER_LABEL
   verdictDetail.value = result.isbn10 === null ? 'Prefiks 979 nie ma odpowiednika ISBN-10.' : ''
 }
+
+function resetProbe() {
+  probe.value = ''
+  verdict.value = ''
+  verdictDetail.value = ''
+  verdictError.value = false
+  isbn10.value = ''
+  isbn13.value = ''
+}
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="ISBN"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="text-cursor-input"
+      resettable
+      @reset="resetProbe"
     >
-      <input
-        :id="id"
-        v-model="probe"
-        class="ui-input mono"
-        type="text"
-        autocomplete="off"
-        spellcheck="false"
-      >
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
+      <label class="field">
+        <span>ISBN</span>
+        <span class="control">
+          <input
+            v-model="probe"
+            aria-label="ISBN"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </span>
+      </label>
+      <button
+        class="btn btn-primary full"
+        type="button"
         @click="check"
       >
         Sprawdź
-      </UiButton>
-    </ActionBar>
-    <CheckResult
-      :message="verdict"
-      :error="verdictError"
-      :detail="verdictDetail"
-    />
-    <UiField
-      v-if="isbn10"
-      v-slot="{ id }"
-      label="ISBN-10"
+      </button>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik weryfikacji"
+      icon="list-checks"
     >
-      <input
-        :id="id"
-        class="ui-input mono"
-        type="text"
-        readonly
-        :value="isbn10"
+      <CheckResult
+        :message="verdict"
+        :error="verdictError"
+        :detail="verdictDetail"
+      />
+      <label
+        v-if="isbn10"
+        class="field"
       >
-    </UiField>
-    <ActionBar v-if="isbn10">
-      <CopyButton :text="isbn10" />
-    </ActionBar>
-    <UiField
-      v-if="isbn13"
-      v-slot="{ id }"
-      label="ISBN-13"
-    >
-      <input
-        :id="id"
-        class="ui-input mono"
-        type="text"
-        readonly
-        :value="isbn13"
+        <span>ISBN-10</span>
+        <span class="control">
+          <input
+            aria-label="ISBN-10"
+            type="text"
+            readonly
+            :value="isbn10"
+          >
+        </span>
+      </label>
+      <ActionRow v-if="isbn10">
+        <CopyButton :text="isbn10" />
+      </ActionRow>
+      <label
+        v-if="isbn13"
+        class="field"
       >
-    </UiField>
-    <ActionBar v-if="isbn13">
-      <CopyButton :text="isbn13" />
-    </ActionBar>
-  </div>
+        <span>ISBN-13</span>
+        <span class="control">
+          <input
+            aria-label="ISBN-13"
+            type="text"
+            readonly
+            :value="isbn13"
+          >
+        </span>
+      </label>
+      <ActionRow v-if="isbn13">
+        <CopyButton :text="isbn13" />
+      </ActionRow>
+    </ToolPanel>
+  </ToolLayout>
 </template>

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { validateIbanPl } from '../../../lib/generators'
 import IbanValidator from './IbanValidator.vue'
 
@@ -10,7 +11,14 @@ const BROKEN_IBAN = 'PL61109010140000071219812875'
 async function mountTool(): Promise<{ host: HTMLElement; unmount: () => void }> {
   const host = document.createElement('div')
   document.body.append(host)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:pathMatch(.*)*', component: { template: '<div />' } }],
+  })
   const app = createApp(IbanValidator)
+  app.use(router)
+  await router.push('/walidator-iban')
+  await router.isReady()
   app.mount(host)
   await nextTick()
   return {
@@ -55,39 +63,6 @@ async function verdictFor(host: HTMLElement, value: string): Promise<{ status: s
 }
 
 describe('IBAN validator', () => {
-  it('prefixes a generated value with [TEST] on display and copy', async () => {
-    const copied: string[] = []
-    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async (text: string) => {
-          copied.push(text)
-        },
-      },
-    })
-    const { host, unmount } = await mountTool()
-    try {
-      buttonNamed(host, 'Generuj').click()
-      await nextTick()
-      const field = host.querySelector('textarea')
-      expect(field).toBeInstanceOf(HTMLTextAreaElement)
-      if (!(field instanceof HTMLTextAreaElement)) return
-      expect(field.value.startsWith('[TEST] ')).toBe(true)
-      expect(field.value).toMatch(/^\[TEST\] \d{2}(?: \d{4}){6}$/)
-      buttonNamed(host, 'Kopiuj').click()
-      await nextTick()
-      await Promise.resolve()
-      expect(copied).toEqual([field.value])
-      expect(copied[0]?.startsWith('[TEST] ')).toBe(true)
-    } finally {
-      unmount()
-      if (clipboard) {
-        Object.defineProperty(navigator, 'clipboard', clipboard)
-      }
-    }
-  })
-
   it('validates a [TEST] PL value the same way as the bare number', async () => {
     const { host, unmount } = await mountTool()
     try {

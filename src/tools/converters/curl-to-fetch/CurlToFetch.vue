@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -27,70 +29,80 @@ function run(): void {
 </script>
 
 <template>
-  <div class="stack">
-    <p class="hint">
-      Parser czyta metodę, adres, nagłówki, treść, -G, --json i podstawowe uwierzytelnienie.
-    </p>
-    <UiField
-      v-slot="{ id }"
-      label="Polecenie curl"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="8"
-        spellcheck="false"
-        autocomplete="off"
-        @keydown.ctrl.enter.prevent="run"
-        @keydown.meta.enter.prevent="run"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="run"
+      <p class="hint">
+        Parser czyta metodę, adres, nagłówki, treść, -G, --json i podstawowe uwierzytelnienie.
+      </p>
+      <UiField
+        v-slot="{ id }"
+        label="Polecenie curl"
       >
-        Zamień
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <textarea
+          :id="id"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="8"
+          spellcheck="false"
+          autocomplete="off"
+          @keydown.ctrl.enter.prevent="run"
+          @keydown.meta.enter.prevent="run"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="run"
+        >
+          Zamień
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="fetch"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="8"
-        readonly
-        spellcheck="false"
-        :value="fetchCode"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="fetchCode" />
-    </ActionBar>
-    <UiField
-      v-slot="{ id }"
-      label="axios"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="8"
-        readonly
-        spellcheck="false"
-        :value="axiosCode"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="axiosCode" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="fetch"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="8"
+          readonly
+          spellcheck="false"
+          :value="fetchCode"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="fetchCode" />
+      </ActionBar>
+      <UiField
+        v-slot="{ id }"
+        label="axios"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="8"
+          readonly
+          spellcheck="false"
+          :value="axiosCode"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="axiosCode" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

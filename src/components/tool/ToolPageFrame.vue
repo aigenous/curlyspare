@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { t } from '../../i18n'
 import { relatedInGroup } from '../../registry/catalogue'
+import { counterpartSlug } from '../../registry/pairs'
 import { publicTools } from '../../registry/published'
 import { structureTableFor } from '../../registry/tool-structure'
 import type { ToolCategory, ToolDefinition } from '../../registry/types'
@@ -17,10 +18,17 @@ const props = defineProps<{
 }>()
 
 const library = useLibrary()
-const customPesel = computed(() => props.tool.slug === 'generator-pesel' || props.tool.slug === 'walidator-pesel')
-const customShell = computed(() => customPesel.value || props.tool.slug === 'generator-qr' || props.tool.slug === 'formatowanie-json')
+const customShell = computed(() => true)
 const structure = computed(() => (customShell.value ? null : structureTableFor(props.tool.slug)))
-const related = computed(() => relatedInGroup(props.tool.slug, publicTools()))
+const related = computed(() => {
+  const listed = relatedInGroup(props.tool.slug, publicTools())
+  const pair = counterpartSlug(props.tool.slug)
+  if (!pair) return listed
+  const pairTool = publicTools().find((tool) => tool.slug === pair)
+  if (!pairTool) return listed
+  const withoutPair = listed.filter((item) => item.slug !== pair)
+  return [{ slug: pairTool.slug, label: pairTool.title }, ...withoutPair].slice(0, 4)
+})
 const favourite = computed(() => library.isFavourite(props.tool.slug))
 
 const colorClass: Record<ToolCategory, string> = {

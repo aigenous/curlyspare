@@ -18,7 +18,7 @@ const sharedDisclaimer = new Set([
   'generator-nip',
   'generator-regon',
   'generator-krs',
-  'walidator-iban',
+  'generator-iban',
 ])
 
 describe('generator registry', () => {
@@ -28,21 +28,31 @@ describe('generator registry', () => {
       'generator-pesel',
       'walidator-pesel',
       'generator-nip',
+      'walidator-nip',
       'generator-regon',
+      'walidator-regon',
       'numer-dowodu-osobistego',
+      'generator-numeru-dowodu',
       'numer-paszportu',
+      'generator-numeru-paszportu',
       'generator-krs',
+      'walidator-krs',
       'generator-ean',
+      'walidator-ean',
       'walidator-vat-ue',
       'walidator-vin',
       'konwerter-isbn',
       'generator-danych-testowych',
+      'generator-iban',
       'walidator-iban',
     ])
     const own: Record<string, string> = {
       'numer-dowodu-osobistego': idDocumentDisclaimer,
+      'generator-numeru-dowodu': idDocumentDisclaimer,
       'numer-paszportu': idDocumentDisclaimer,
+      'generator-numeru-paszportu': idDocumentDisclaimer,
       'generator-ean': gtinDisclaimer,
+      'walidator-ean': gtinDisclaimer,
       'walidator-vat-ue': vatValidatorDisclaimer,
       'walidator-vin': vinValidatorDisclaimer,
       'konwerter-isbn': isbnValidatorDisclaimer,
@@ -53,7 +63,13 @@ describe('generator registry', () => {
       expect(tool.title.trim().length).toBeGreaterThan(0)
       expect(tool.description.trim().length).toBeGreaterThan(0)
       expect(tool.keywords.length).toBeGreaterThan(0)
-      if (tool.slug === 'walidator-pesel') {
+      if (
+        tool.slug === 'walidator-pesel' ||
+        tool.slug === 'walidator-nip' ||
+        tool.slug === 'walidator-regon' ||
+        tool.slug === 'walidator-krs' ||
+        tool.slug === 'walidator-iban'
+      ) {
         expect(tool.disclaimer).toBeUndefined()
         continue
       }

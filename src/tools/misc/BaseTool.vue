@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
@@ -23,79 +25,89 @@ function onBase(event: Event, target: 'from' | 'to') {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Liczba"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model="input"
-        class="ui-input mono"
-        inputmode="text"
-        spellcheck="false"
-      >
-    </UiField>
-    <div class="row">
       <UiField
         v-slot="{ id }"
-        label="Z systemu"
+        label="Liczba"
       >
-        <select
+        <input
           :id="id"
-          class="ui-select"
-          :value="from"
-          @change="onBase($event, 'from')"
+          v-model="input"
+          class="ui-input mono"
+          inputmode="text"
+          spellcheck="false"
         >
-          <option
-            v-for="base in numberBases"
-            :key="base"
-            :value="base"
-          >
-            {{ base }}
-          </option>
-        </select>
       </UiField>
+      <div class="row">
+        <UiField
+          v-slot="{ id }"
+          label="Z systemu"
+        >
+          <select
+            :id="id"
+            class="ui-select"
+            :value="from"
+            @change="onBase($event, 'from')"
+          >
+            <option
+              v-for="base in numberBases"
+              :key="base"
+              :value="base"
+            >
+              {{ base }}
+            </option>
+          </select>
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Na system"
+        >
+          <select
+            :id="id"
+            class="ui-select"
+            :value="to"
+            @change="onBase($event, 'to')"
+          >
+            <option
+              v-for="base in numberBases"
+              :key="base"
+              :value="base"
+            >
+              {{ base }}
+            </option>
+          </select>
+        </UiField>
+      </div>
+      <ToolBanner
+        v-if="error"
+        class="message-error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
       <UiField
         v-slot="{ id }"
-        label="Na system"
+        label="Wynik"
       >
-        <select
+        <input
           :id="id"
-          class="ui-select"
-          :value="to"
-          @change="onBase($event, 'to')"
+          class="ui-input mono"
+          readonly
+          :value="output"
         >
-          <option
-            v-for="base in numberBases"
-            :key="base"
-            :value="base"
-          >
-            {{ base }}
-          </option>
-        </select>
       </UiField>
-    </div>
-    <ToolBanner
-      v-if="error"
-      class="message-error"
-      tone="error"
-    >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
-    >
-      <input
-        :id="id"
-        class="ui-input mono"
-        readonly
-        :value="output"
-      >
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

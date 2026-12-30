@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { generateUuids, inspectUuid, type UuidVersion } from '../../../lib/converters/uuid'
-import CopyButton from '../../../components/CopyButton.vue'
-import ActionBar from '../../../components/ui/ActionBar.vue'
+import ActionRow from '../../../components/tool/ActionRow.vue'
+import PairLink from '../../../components/tool/PairLink.vue'
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import ToolBanner from '../../../components/ui/ToolBanner.vue'
-import UiButton from '../../../components/ui/UiButton.vue'
-import UiField from '../../../components/ui/UiField.vue'
+import CopyButton from '../../../components/CopyButton.vue'
+import { generateUuids, type UuidVersion } from '../../../lib/converters/uuid'
 
 const version = ref<UuidVersion>(4)
 const count = ref(5)
 const uppercase = ref(false)
 const output = ref('')
 const error = ref('')
-const probe = ref('')
-const info = ref('')
 
 function generate(): void {
   const result = generateUuids({
@@ -30,119 +29,105 @@ function generate(): void {
   output.value = result.value.join('\n')
 }
 
-function check(): void {
-  const result = inspectUuid(probe.value)
-  if (!result.valid) {
-    info.value = result.error
-    return
-  }
-  const stamp = result.timestampMs === null ? '' : ` Znacznik czasu v7: ${result.timestampMs}.`
-  info.value = `Poprawny UUID, wersja ${result.versionLabel}, wariant ${result.variantLabel}.${stamp}`
+function resetOptions() {
+  version.value = 4
+  count.value = 5
+  uppercase.value = false
+  output.value = ''
+  error.value = ''
 }
 </script>
 
 <template>
-  <div class="cv">
-    <div class="form-grid cv-options">
-      <label class="cv-check">
-        <input
-          v-model="version"
-          type="radio"
-          name="wersja-uuid"
-          :value="4"
-        >
-        v4 — losowy
+  <ToolLayout>
+    <ToolPanel
+      title="Parametry"
+      icon="sliders-horizontal"
+      resettable
+      @reset="resetOptions"
+    >
+      <fieldset class="field">
+        <legend>Wersja</legend>
+        <div class="segmented">
+          <label>
+            <input
+              v-model="version"
+              class="sr-only"
+              type="radio"
+              name="wersja-uuid"
+              :value="4"
+            >
+            v4 — losowy
+          </label>
+          <label>
+            <input
+              v-model="version"
+              class="sr-only"
+              type="radio"
+              name="wersja-uuid"
+              :value="7"
+            >
+            v7 — czas uniksowy
+          </label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span>Liczba</span>
+        <span class="control">
+          <input
+            v-model.number="count"
+            aria-label="Liczba"
+            type="number"
+            min="1"
+            max="1000"
+            step="1"
+          >
+        </span>
       </label>
-      <label class="cv-check">
-        <input
-          v-model="version"
-          type="radio"
-          name="wersja-uuid"
-          :value="7"
-        >
-        v7 — czas uniksowy
-      </label>
-      <UiField
-        v-slot="{ id }"
-        label="Liczba"
-      >
-        <input
-          :id="id"
-          v-model.number="count"
-          class="ui-input cv-narrow"
-          type="number"
-          min="1"
-          max="1000"
-          step="1"
-        >
-      </UiField>
-      <label class="ui-check">
+      <label class="toggle">
+        <span>Wielkie litery</span>
         <input
           v-model="uppercase"
           type="checkbox"
+          role="switch"
         >
-        Wielkie litery
       </label>
-    </div>
-    <ActionBar>
-      <UiButton
-        variant="primary"
+      <button
+        class="btn btn-primary full"
+        type="button"
         @click="generate"
       >
         Generuj
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
-    >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Identyfikatory"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea cv-area cv-output"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-    <h2>Sprawdzenie</h2>
-    <UiField
-      v-slot="{ id }"
-      label="UUID"
-    >
-      <input
-        :id="id"
-        v-model="probe"
-        class="ui-input"
-        type="text"
-        spellcheck="false"
-        autocomplete="off"
-        @keydown.enter.prevent="check"
+      </button>
+      <ToolBanner
+        v-if="error"
+        tone="error"
       >
-    </UiField>
-    <ActionBar>
-      <UiButton @click="check">
-        Sprawdź
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="info"
-      tone="ok"
+        {{ error }}
+      </ToolBanner>
+      <PairLink
+        to="/walidator-uuid"
+        label="Walidator UUID"
+        icon="shield-check"
+      />
+    </ToolPanel>
+    <ToolPanel
+      title="Wyniki"
+      icon="table-2"
     >
-      {{ info }}
-    </ToolBanner>
-  </div>
+      <label class="field">
+        <span>Identyfikatory</span>
+        <textarea
+          aria-label="Identyfikatory"
+          class="cv-output"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </label>
+      <ActionRow>
+        <CopyButton :text="output" />
+      </ActionRow>
+    </ToolPanel>
+  </ToolLayout>
 </template>
-
-<style
-  scoped
-  src="../tool.css"
-></style>

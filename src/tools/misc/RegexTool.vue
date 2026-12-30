@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, reactive, ref } from 'vue'
 import ToolBanner from '../../components/ui/ToolBanner.vue'
 import UiField from '../../components/ui/UiField.vue'
@@ -25,86 +27,96 @@ const error = computed(() => (result.value.ok ? '' : result.value.error))
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Wyrażenie"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model="pattern"
-        class="ui-input mono"
-        spellcheck="false"
-      >
-    </UiField>
-    <fieldset class="checks">
-      <legend>Flagi</legend>
-      <label
-        v-for="flag in regexFlags"
-        :key="flag"
-        class="ui-check"
+      <UiField
+        v-slot="{ id }"
+        label="Wyrażenie"
       >
         <input
-          v-model="flags[flag]"
-          type="checkbox"
+          :id="id"
+          v-model="pattern"
+          class="ui-input mono"
+          spellcheck="false"
         >
-        {{ flag }}
-      </label>
-    </fieldset>
-    <UiField
-      v-slot="{ id }"
-      label="Tekst"
-    >
-      <textarea
-        :id="id"
-        v-model="text"
-        class="ui-textarea"
-        rows="6"
-        spellcheck="false"
-      />
-    </UiField>
-    <ToolBanner
-      v-if="error"
-      class="message-error"
-      tone="error"
-    >
-      {{ error }}
-    </ToolBanner>
-    <div
-      v-else
-      class="preview"
-    >
-      <span
-        v-for="(span, index) in spans"
-        :key="index"
-        :class="{ mark: span.match }"
-      >{{ span.text }}</span>
-    </div>
-    <p
-      v-if="!error && matches.length === 0"
-      class="hint"
-    >
-      Brak dopasowań.
-    </p>
-    <ol
-      v-if="matches.length > 0"
-      class="match-list"
-    >
-      <li
-        v-for="(match, index) in matches"
-        :key="`${match.index}-${index}`"
-      >
-        <code>{{ match.text }}</code>
-        <span class="hint">od pozycji {{ match.index }}</span>
-        <ul v-if="match.groups.length > 0">
-          <li
-            v-for="group in match.groups"
-            :key="group.key"
+      </UiField>
+      <fieldset class="checks">
+        <legend>Flagi</legend>
+        <label
+          v-for="flag in regexFlags"
+          :key="flag"
+          class="ui-check"
+        >
+          <input
+            v-model="flags[flag]"
+            type="checkbox"
           >
-            {{ group.key }}: {{ group.value ?? 'brak' }}
-          </li>
-        </ul>
-      </li>
-    </ol>
-  </div>
+          {{ flag }}
+        </label>
+      </fieldset>
+      <UiField
+        v-slot="{ id }"
+        label="Tekst"
+      >
+        <textarea
+          :id="id"
+          v-model="text"
+          class="ui-textarea"
+          rows="6"
+          spellcheck="false"
+        />
+      </UiField>
+      <ToolBanner
+        v-if="error"
+        class="message-error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+      <div
+        v-else
+        class="preview"
+      >
+        <span
+          v-for="(span, index) in spans"
+          :key="index"
+          :class="{ mark: span.match }"
+        >{{ span.text }}</span>
+      </div>
+      <p
+        v-if="!error && matches.length === 0"
+        class="hint"
+      >
+        Brak dopasowań.
+      </p>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <ol
+        v-if="matches.length > 0"
+        class="match-list"
+      >
+        <li
+          v-for="(match, index) in matches"
+          :key="`${match.index}-${index}`"
+        >
+          <code>{{ match.text }}</code>
+          <span class="hint">od pozycji {{ match.index }}</span>
+          <ul v-if="match.groups.length > 0">
+            <li
+              v-for="group in match.groups"
+              :key="group.key"
+            >
+              {{ group.key }}: {{ group.value ?? 'brak' }}
+            </li>
+          </ul>
+        </li>
+      </ol>
+    </ToolPanel>
+  </ToolLayout>
 </template>

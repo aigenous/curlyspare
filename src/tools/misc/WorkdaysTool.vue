@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import ToolBanner from '../../components/ui/ToolBanner.vue'
 import UiField from '../../components/ui/UiField.vue'
@@ -14,86 +16,96 @@ const holidays = computed(() => polishHolidays(year.value))
 </script>
 
 <template>
-  <div class="stack">
-    <div class="row">
-      <UiField
-        v-slot="{ id }"
-        label="Data początkowa"
-      >
-        <input
-          :id="id"
-          v-model="from"
-          class="ui-input"
-          type="date"
-        >
-      </UiField>
-      <UiField
-        v-slot="{ id }"
-        label="Data końcowa"
-      >
-        <input
-          :id="id"
-          v-model="to"
-          class="ui-input"
-          type="date"
-        >
-      </UiField>
-    </div>
-    <ToolBanner
-      v-if="!between.ok"
-      class="message-error"
-      tone="error"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      {{ between.error }}
-    </ToolBanner>
-    <dl
-      v-else
-      class="stats"
-    >
-      <div>
-        <dt>Dni robocze między datami</dt>
-        <dd>{{ between.days }}</dd>
+      <div class="row">
+        <UiField
+          v-slot="{ id }"
+          label="Data początkowa"
+        >
+          <input
+            :id="id"
+            v-model="from"
+            class="ui-input"
+            type="date"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Data końcowa"
+        >
+          <input
+            :id="id"
+            v-model="to"
+            class="ui-input"
+            type="date"
+          >
+        </UiField>
       </div>
-    </dl>
-    <p
-      v-if="between.ok && between.holidays.length"
-      class="hint"
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      Święta w tym zakresie: {{ between.holidays.map((holiday) => `${holiday.date} ${holiday.name}`).join('; ') }}.
-    </p>
-    <p class="hint">
-      Liczone są dni robocze po dacie początkowej, do końcowej włącznie. Weekendy i święta ustawowe nie wchodzą.
-    </p>
-    <UiField
-      v-slot="{ id }"
-      label="Dodaj dni robocze do daty początkowej"
-    >
-      <input
-        :id="id"
-        v-model.number="extra"
-        class="ui-input"
-        type="number"
-        step="1"
+      <ToolBanner
+        v-if="!between.ok"
+        class="message-error"
+        tone="error"
       >
-    </UiField>
-    <ToolBanner
-      v-if="!added.ok"
-      class="message-error"
-      tone="error"
-    >
-      {{ added.error }}
-    </ToolBanner>
-    <p v-else>
-      Wypada: <strong>{{ added.date }}</strong>
-    </p>
-    <h2>Święta w {{ year }}</h2>
-    <ul class="match-list">
-      <li
-        v-for="holiday in holidays"
-        :key="holiday.date + holiday.name"
+        {{ between.error }}
+      </ToolBanner>
+      <dl
+        v-else
+        class="stats"
       >
-        {{ holiday.date }} — {{ holiday.name }}
-      </li>
-    </ul>
-  </div>
+        <div>
+          <dt>Dni robocze między datami</dt>
+          <dd>{{ between.days }}</dd>
+        </div>
+      </dl>
+      <p
+        v-if="between.ok && between.holidays.length"
+        class="hint"
+      >
+        Święta w tym zakresie: {{ between.holidays.map((holiday) => `${holiday.date} ${holiday.name}`).join('; ') }}.
+      </p>
+      <p class="hint">
+        Liczone są dni robocze po dacie początkowej, do końcowej włącznie. Weekendy i święta ustawowe nie wchodzą.
+      </p>
+      <UiField
+        v-slot="{ id }"
+        label="Dodaj dni robocze do daty początkowej"
+      >
+        <input
+          :id="id"
+          v-model.number="extra"
+          class="ui-input"
+          type="number"
+          step="1"
+        >
+      </UiField>
+      <ToolBanner
+        v-if="!added.ok"
+        class="message-error"
+        tone="error"
+      >
+        {{ added.error }}
+      </ToolBanner>
+      <p v-else>
+        Wypada: <strong>{{ added.date }}</strong>
+      </p>
+      <h2>Święta w {{ year }}</h2>
+      <ul class="match-list">
+        <li
+          v-for="holiday in holidays"
+          :key="holiday.date + holiday.name"
+        >
+          {{ holiday.date }} — {{ holiday.name }}
+        </li>
+      </ul>
+    </ToolPanel>
+  </ToolLayout>
 </template>

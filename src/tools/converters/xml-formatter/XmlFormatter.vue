@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -31,61 +33,71 @@ function show(result: { ok: true; value: string } | { ok: false; error: string }
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Dokument XML"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="10"
-        spellcheck="false"
-        autocomplete="off"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="show(formatXml(source))"
+      <UiField
+        v-slot="{ id }"
+        label="Dokument XML"
       >
-        Formatuj
-      </UiButton>
-      <UiButton @click="show(minifyXml(source))">
-        Minimalizuj
-      </UiButton>
-      <UiButton @click="show(validateXml(source), true)">
-        Sprawdź
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <textarea
+          :id="id"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="10"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="show(formatXml(source))"
+        >
+          Formatuj
+        </UiButton>
+        <UiButton @click="show(minifyXml(source))">
+          Minimalizuj
+        </UiButton>
+        <UiButton @click="show(validateXml(source), true)">
+          Sprawdź
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+      <ToolBanner
+        v-if="status"
+        tone="ok"
+      >
+        {{ status }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <ToolBanner
-      v-if="status"
-      tone="ok"
-    >
-      {{ status }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="10"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="10"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

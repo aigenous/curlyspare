@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable.vue'
@@ -86,174 +88,184 @@ function downloadSanitized() {
 </script>
 
 <template>
-  <div class="stack qa-tool">
-    <p class="muted">
-      Plik HAR zostaje w przeglądarce. Nic nie jest wysyłane na serwer.
-    </p>
-    <div
-      class="qa-drop"
-      :class="{ 'is-active': dragActive }"
-      @dragenter.prevent="dragActive = true"
-      @dragover.prevent="dragActive = true"
-      @dragleave.prevent="dragActive = false"
-      @drop.prevent="onDrop"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <strong>Upuść plik .har</strong>
-      <label class="file-picker">
-        Wybierz plik HAR
-        <input
-          class="file-picker-input"
-          type="file"
-          accept=".har,application/json"
-          @change="onFile"
-        >
-      </label>
-      <span
-        v-if="fileName"
-        class="muted"
-      >Wczytano: {{ fileName }}</span>
-    </div>
-    <ToolBanner
-      v-if="error || (analysis && !analysis.ok)"
-      tone="error"
-    >
-      {{ error || (analysis && !analysis.ok ? analysis.error : '') }}
-    </ToolBanner>
-    <template v-if="parsed">
+      <p class="muted">
+        Plik HAR zostaje w przeglądarce. Nic nie jest wysyłane na serwer.
+      </p>
+      <div
+        class="qa-drop"
+        :class="{ 'is-active': dragActive }"
+        @dragenter.prevent="dragActive = true"
+        @dragover.prevent="dragActive = true"
+        @dragleave.prevent="dragActive = false"
+        @drop.prevent="onDrop"
+      >
+        <strong>Upuść plik .har</strong>
+        <label class="file-picker">
+          Wybierz plik HAR
+          <input
+            class="file-picker-input"
+            type="file"
+            accept=".har,application/json"
+            @change="onFile"
+          >
+        </label>
+        <span
+          v-if="fileName"
+          class="muted"
+        >Wczytano: {{ fileName }}</span>
+      </div>
       <ToolBanner
-        v-if="parsed.findings.length > 0"
+        v-if="error || (analysis && !analysis.ok)"
         tone="error"
       >
-        Znaleziono {{ parsed.findings.length }} wrażliwych pól (Authorization, Cookie, Set-Cookie albo token Bearer).
-        Przed udostępnieniem pliku usuń je lokalnie.
+        {{ error || (analysis && !analysis.ok ? analysis.error : '') }}
       </ToolBanner>
-      <ActionBar>
-        <UiButton
-          variant="primary"
-          @click="downloadSanitized"
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <template v-if="parsed">
+        <ToolBanner
+          v-if="parsed.findings.length > 0"
+          tone="error"
         >
-          Usuń wrażliwe nagłówki i pobierz oczyszczony HAR
-        </UiButton>
-      </ActionBar>
-      <div class="qa-kpis">
-        <div class="qa-kpi">
-          <strong>{{ parsed.kpis.totalRequests }}</strong>
-          <span>żądań</span>
+          Znaleziono {{ parsed.findings.length }} wrażliwych pól (Authorization, Cookie, Set-Cookie albo token Bearer).
+          Przed udostępnieniem pliku usuń je lokalnie.
+        </ToolBanner>
+        <ActionBar>
+          <UiButton
+            variant="primary"
+            @click="downloadSanitized"
+          >
+            Usuń wrażliwe nagłówki i pobierz oczyszczony HAR
+          </UiButton>
+        </ActionBar>
+        <div class="qa-kpis">
+          <div class="qa-kpi">
+            <strong>{{ parsed.kpis.totalRequests }}</strong>
+            <span>żądań</span>
+          </div>
+          <div class="qa-kpi">
+            <strong>{{ formatBytes(parsed.kpis.totalSize) }}</strong>
+            <span>łączny rozmiar</span>
+          </div>
+          <div class="qa-kpi">
+            <strong>{{ parsed.kpis.errorCount }}</strong>
+            <span>błędy 4xx/5xx</span>
+          </div>
+          <div class="qa-kpi">
+            <strong>{{ parsed.kpis.slowest[0] ? formatMs(parsed.kpis.slowest[0].time) : '—' }}</strong>
+            <span>najwolniejsze żądanie</span>
+          </div>
         </div>
-        <div class="qa-kpi">
-          <strong>{{ formatBytes(parsed.kpis.totalSize) }}</strong>
-          <span>łączny rozmiar</span>
+        <div class="grid-2">
+          <div>
+            <h2 class="h3">
+              Statusy
+            </h2>
+            <ul>
+              <li
+                v-for="(count, bucket) in parsed.kpis.statusBreakdown"
+                :key="bucket"
+              >
+                {{ bucket }}: {{ count }}
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="h3">
+              Typy
+            </h2>
+            <ul>
+              <li
+                v-for="(count, bucket) in parsed.kpis.typeBreakdown"
+                :key="bucket"
+              >
+                {{ bucket }}: {{ count }}
+              </li>
+            </ul>
+          </div>
         </div>
-        <div class="qa-kpi">
-          <strong>{{ parsed.kpis.errorCount }}</strong>
-          <span>błędy 4xx/5xx</span>
-        </div>
-        <div class="qa-kpi">
-          <strong>{{ parsed.kpis.slowest[0] ? formatMs(parsed.kpis.slowest[0].time) : '—' }}</strong>
-          <span>najwolniejsze żądanie</span>
-        </div>
-      </div>
-      <div class="grid-2">
         <div>
           <h2 class="h3">
-            Statusy
+            Najwolniejsze żądania
           </h2>
-          <ul>
+          <ol>
             <li
-              v-for="(count, bucket) in parsed.kpis.statusBreakdown"
-              :key="bucket"
+              v-for="row in parsed.kpis.slowest"
+              :key="`slow-${row.index}`"
             >
-              {{ bucket }}: {{ count }}
+              {{ formatMs(row.time) }} · {{ row.method }} {{ row.url }}
             </li>
-          </ul>
+          </ol>
         </div>
-        <div>
-          <h2 class="h3">
-            Typy
-          </h2>
-          <ul>
-            <li
-              v-for="(count, bucket) in parsed.kpis.typeBreakdown"
-              :key="bucket"
+        <div class="row">
+          <label>
+            Filtr
+            <input
+              v-model="query"
+              class="ui-input"
+              type="search"
+              placeholder="URL, metoda, status"
             >
-              {{ bucket }}: {{ count }}
-            </li>
-          </ul>
+          </label>
+          <label>
+            Status
+            <select
+              v-model="status"
+              class="ui-select"
+            >
+              <option value="">
+                Wszystkie
+              </option>
+              <option value="2xx">
+                2xx
+              </option>
+              <option value="3xx">
+                3xx
+              </option>
+              <option value="4xx">
+                4xx
+              </option>
+              <option value="5xx">
+                5xx
+              </option>
+            </select>
+          </label>
+          <label>
+            Typ
+            <select
+              v-model="type"
+              class="ui-select"
+            >
+              <option value="">
+                Wszystkie
+              </option>
+              <option
+                v-for="item in types"
+                :key="item"
+                :value="item"
+              >
+                {{ item }}
+              </option>
+            </select>
+          </label>
         </div>
-      </div>
-      <div>
-        <h2 class="h3">
-          Najwolniejsze żądania
-        </h2>
-        <ol>
-          <li
-            v-for="row in parsed.kpis.slowest"
-            :key="`slow-${row.index}`"
-          >
-            {{ formatMs(row.time) }} · {{ row.method }} {{ row.url }}
-          </li>
-        </ol>
-      </div>
-      <div class="row">
-        <label>
-          Filtr
-          <input
-            v-model="query"
-            class="ui-input"
-            type="search"
-            placeholder="URL, metoda, status"
-          >
-        </label>
-        <label>
-          Status
-          <select
-            v-model="status"
-            class="ui-select"
-          >
-            <option value="">
-              Wszystkie
-            </option>
-            <option value="2xx">
-              2xx
-            </option>
-            <option value="3xx">
-              3xx
-            </option>
-            <option value="4xx">
-              4xx
-            </option>
-            <option value="5xx">
-              5xx
-            </option>
-          </select>
-        </label>
-        <label>
-          Typ
-          <select
-            v-model="type"
-            class="ui-select"
-          >
-            <option value="">
-              Wszystkie
-            </option>
-            <option
-              v-for="item in types"
-              :key="item"
-              :value="item"
-            >
-              {{ item }}
-            </option>
-          </select>
-        </label>
-      </div>
-      <DataTable
-        :columns="columns"
-        :rows="tableRows"
-        caption="Żądania z pliku HAR"
-        :page-size="50"
-      />
-    </template>
-  </div>
+        <DataTable
+          :columns="columns"
+          :rows="tableRows"
+          caption="Żądania z pliku HAR"
+          :page-size="50"
+        />
+      </template>
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style scoped src="./qa.css"></style>

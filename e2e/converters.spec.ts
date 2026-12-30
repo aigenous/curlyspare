@@ -85,12 +85,14 @@ test.describe('converter screens', () => {
     for (const line of lines) {
       expect(line).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
     }
+    await page.goto('/walidator-uuid')
     await page.getByLabel('UUID').fill(lines[0] ?? '')
     await page.getByRole('button', { name: 'Sprawdź' }).click()
-    await expect(page.getByRole('status')).toContainText('losowy (v4)')
+    await expect(page.getByRole('status')).toContainText('Poprawny UUID')
+    await expect(page.getByText(/losowy \(v4\)/)).toBeVisible()
     await page.getByLabel('UUID').fill('nie-uuid')
     await page.getByRole('button', { name: 'Sprawdź' }).click()
-    await expect(page.getByRole('status')).toHaveText('To nie jest UUID.')
+    await expect(page.getByRole('alert')).toHaveText('To nie jest UUID.')
   })
 
   test('SHA-256 of abc matches the known vector', async ({ page }) => {

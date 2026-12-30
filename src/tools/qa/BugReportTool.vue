@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, reactive, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import UiSegmented from '../../components/ui/UiSegmented.vue'
@@ -38,92 +40,102 @@ function setTab(value: string): void {
 </script>
 
 <template>
-  <div class="stack qa-tool">
-    <p class="muted">
-      Uzupełnij zgłoszenie po polsku. Markdown, Jira i Gherkin powstają lokalnie.
-    </p>
-    <label>
-      Tytuł
-      <input
-        v-model="form.title"
-        class="ui-input"
-        type="text"
-      >
-    </label>
-    <div class="row">
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
+    >
+      <p class="muted">
+        Uzupełnij zgłoszenie po polsku. Markdown, Jira i Gherkin powstają lokalnie.
+      </p>
       <label>
-        Środowisko
+        Tytuł
         <input
-          v-model="form.environment"
+          v-model="form.title"
           class="ui-input"
           type="text"
         >
       </label>
-      <label>
-        Priorytet
-        <select
-          v-model="form.priority"
-          class="ui-select"
-        >
-          <option
-            v-for="priority in BUG_PRIORITIES"
-            :key="priority"
-            :value="priority"
+      <div class="row">
+        <label>
+          Środowisko
+          <input
+            v-model="form.environment"
+            class="ui-input"
+            type="text"
           >
-            {{ priority }}
-          </option>
-        </select>
+        </label>
+        <label>
+          Priorytet
+          <select
+            v-model="form.priority"
+            class="ui-select"
+          >
+            <option
+              v-for="priority in BUG_PRIORITIES"
+              :key="priority"
+              :value="priority"
+            >
+              {{ priority }}
+            </option>
+          </select>
+        </label>
+      </div>
+      <label>
+        Warunki wstępne
+        <textarea
+          v-model="form.preconditions"
+          class="ui-textarea"
+          rows="3"
+        />
       </label>
-    </div>
-    <label>
-      Warunki wstępne
-      <textarea
-        v-model="form.preconditions"
-        class="ui-textarea"
-        rows="3"
+      <label>
+        Kroki reprodukcji
+        <textarea
+          v-model="form.steps"
+          class="ui-textarea"
+          rows="5"
+        />
+      </label>
+      <label>
+        Wynik oczekiwany
+        <textarea
+          v-model="form.expected"
+          class="ui-textarea"
+          rows="3"
+        />
+      </label>
+      <label>
+        Wynik aktualny
+        <textarea
+          v-model="form.actual"
+          class="ui-textarea"
+          rows="3"
+        />
+      </label>
+      <UiSegmented
+        :model-value="tab"
+        :options="tabOptions"
+        label="Format zgłoszenia"
+        @update:model-value="setTab"
       />
-    </label>
-    <label>
-      Kroki reprodukcji
-      <textarea
-        v-model="form.steps"
-        class="ui-textarea"
-        rows="5"
-      />
-    </label>
-    <label>
-      Wynik oczekiwany
-      <textarea
-        v-model="form.expected"
-        class="ui-textarea"
-        rows="3"
-      />
-    </label>
-    <label>
-      Wynik aktualny
-      <textarea
-        v-model="form.actual"
-        class="ui-textarea"
-        rows="3"
-      />
-    </label>
-    <UiSegmented
-      :model-value="tab"
-      :options="tabOptions"
-      label="Format zgłoszenia"
-      @update:model-value="setTab"
-    />
-    <label>
-      Wynik
-      <textarea
-        class="ui-textarea mono"
-        rows="14"
-        readonly
-        :value="current"
-      />
-    </label>
-    <CopyButton :text="current" />
-  </div>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <label>
+        Wynik
+        <textarea
+          class="ui-textarea mono"
+          rows="14"
+          readonly
+          :value="current"
+        />
+      </label>
+      <CopyButton :text="current" />
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style scoped src="./qa.css"></style>

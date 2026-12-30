@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import ToolBanner from '../../components/ui/ToolBanner.vue'
 import UiField from '../../components/ui/UiField.vue'
@@ -26,37 +28,47 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Adres IPv4 i prefiks"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model="input"
-        class="ui-input mono"
-        spellcheck="false"
-        placeholder="192.168.1.10/24"
+      <UiField
+        v-slot="{ id }"
+        label="Adres IPv4 i prefiks"
       >
-    </UiField>
-    <ToolBanner
-      v-if="!result.ok"
-      class="message-error"
-      tone="error"
+        <input
+          :id="id"
+          v-model="input"
+          class="ui-input mono"
+          spellcheck="false"
+          placeholder="192.168.1.10/24"
+        >
+      </UiField>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ result.error }}
-    </ToolBanner>
-    <dl
-      v-else
-      class="stats"
-    >
-      <div
-        v-for="[label, value] in rows"
-        :key="label"
+      <ToolBanner
+        v-if="!result.ok"
+        class="message-error"
+        tone="error"
       >
-        <dt>{{ label }}</dt>
-        <dd>{{ value }}</dd>
-      </div>
-    </dl>
-  </div>
+        {{ result.error }}
+      </ToolBanner>
+      <dl
+        v-else
+        class="stats"
+      >
+        <div
+          v-for="[label, value] in rows"
+          :key="label"
+        >
+          <dt>{{ label }}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+      </dl>
+    </ToolPanel>
+  </ToolLayout>
 </template>

@@ -6,7 +6,7 @@ const artifactDir = '/opt/cursor/artifacts'
 test('landing shows the product pitch, pillars and a live preview', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('78 narzędzi. Jedno miejsce.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('86 narzędzi. Jedno miejsce.')
   await expect(page.getByText('Bez logowania, zawsze za darmo')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Przeglądaj narzędzia' })).toHaveAttribute('href', '/narzedzia')
   await expect(page.getByRole('heading', { name: 'Popularne narzędzia' })).toBeVisible()
@@ -57,9 +57,11 @@ test('tool page uses the Linia frame', async ({ page }) => {
 
   await page.goto('/walidator-pesel')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Walidator PESEL')
-  await expect(page.getByLabel('Numer PESEL')).toHaveValue('44051401359')
+  await expect(page.getByLabel('Numer PESEL')).toHaveValue('')
+  await expect(page.getByText('Wpisz numer PESEL, żeby zobaczyć wynik.')).toBeVisible()
+  await expect(page.getByText('Przykład błędu')).toHaveCount(0)
+  await page.getByLabel('Numer PESEL').fill('44051401359')
   await expect(page.getByText('PESEL poprawny')).toBeVisible()
-  await expect(page.getByText('Przykład błędu')).toBeVisible()
   await saveShot(page, 'tool-walidator-pesel-1280')
 
   await page.setViewportSize({ width: 390, height: 844 })

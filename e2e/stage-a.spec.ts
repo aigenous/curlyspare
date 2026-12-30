@@ -21,7 +21,7 @@ for (const viewport of [
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
     await page.goto('/generator-pesel')
     await page.getByRole('button', { name: '10', exact: true }).click()
-    await page.getByRole('button', { name: 'Generuj' }).click()
+    await page.getByRole('button', { name: 'Generuj numery' }).click()
     await expect(page.locator('.data-table tbody tr')).toHaveCount(10)
     await expect(page.getByRole('button', { name: 'Pobierz NDJSON' })).toBeVisible()
 

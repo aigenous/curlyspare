@@ -43,7 +43,7 @@ watch(
     document.body.classList.toggle('catalog-page', catalog.value)
     document.body.classList.toggle('tool-page', toolPage.value)
     document.body.classList.toggle('pesel-generator', slug === 'generator-pesel')
-    document.body.classList.toggle('validator', slug === 'walidator-pesel')
+    document.body.classList.toggle('validator', slug.startsWith('walidator-') || slug === 'numer-dowodu-osobistego' || slug === 'numer-paszportu')
     document.body.id = 'start'
   },
   { immediate: true },

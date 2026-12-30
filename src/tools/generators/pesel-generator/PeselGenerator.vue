@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import ActionRow from '../../../components/tool/ActionRow.vue'
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import ToolBanner from '../../../components/ui/ToolBanner.vue'
 import {
   formatPolishDate,
@@ -173,185 +176,174 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
 </script>
 
 <template>
-  <div class="tool-layout">
-    <section class="panel settings pesel-options">
-      <div class="panel-top">
-        <h2>
-          <V2Icon name="sliders-horizontal" />
-          Parametry
-        </h2>
-        <button
-          class="reset"
-          type="button"
-          title="Przywróć ustawienia początkowe"
-          @click="resetOptions"
-        >
-          <V2Icon name="rotate-ccw" />
-          Resetuj
-        </button>
-      </div>
-      <div class="panel-body stack">
-        <BulkCount v-model="count" />
-        <fieldset class="field">
-          <legend>Płeć</legend>
-          <div class="segmented">
-            <label>
-              <input
-                v-model="sex"
-                class="sr-only"
-                type="radio"
-                value="losowo"
-              >
-              Dowolna
-            </label>
-            <label>
-              <input
-                v-model="sex"
-                class="sr-only"
-                type="radio"
-                value="kobieta"
-              >
-              Kobieta
-            </label>
-            <label>
-              <input
-                v-model="sex"
-                class="sr-only"
-                type="radio"
-                value="mezczyzna"
-              >
-              Mężczyzna
-            </label>
-          </div>
-        </fieldset>
-        <div class="birth">
-          <label class="field">
-            <span>Data urodzenia</span>
-            <span class="select-wrap">
-              <select
-                aria-label="Data urodzenia"
-                :value="dateMode === 'exact' ? '1' : '0'"
-                @change="dateMode = ($event.target as HTMLSelectElement).value === '1' ? 'exact' : 'range'"
-              >
-                <option value="0">Zakres dat</option>
-                <option value="1">Konkretna data</option>
-              </select>
-              <V2Icon name="chevron-down" />
-            </span>
+  <ToolLayout>
+    <ToolPanel
+      class="settings pesel-options"
+      title="Parametry"
+      icon="sliders-horizontal"
+      resettable
+      @reset="resetOptions"
+    >
+      <BulkCount v-model="count" />
+      <fieldset class="field">
+        <legend>Płeć</legend>
+        <div class="segmented">
+          <label>
+            <input
+              v-model="sex"
+              class="sr-only"
+              type="radio"
+              value="losowo"
+            >
+            Dowolna
           </label>
-          <div
-            v-if="dateMode === 'range'"
-            class="field-pair date-range"
-          >
-            <label class="field">
-              <span>Od</span>
-              <span class="control">
-                <input
-                  v-model="fromDate"
-                  aria-label="Od"
-                >
-              </span>
-            </label>
-            <label class="field">
-              <span>Do</span>
-              <span class="control">
-                <input
-                  v-model="toDate"
-                  aria-label="Do"
-                >
-              </span>
-            </label>
-          </div>
-          <label
-            v-else
-            class="field date-exact"
-          >
-            <span>Data</span>
-            <span class="control">
-              <input
-                v-model="exactDate"
-                aria-label="Data urodzenia"
-              >
-            </span>
+          <label>
+            <input
+              v-model="sex"
+              class="sr-only"
+              type="radio"
+              value="kobieta"
+            >
+            Kobieta
+          </label>
+          <label>
+            <input
+              v-model="sex"
+              class="sr-only"
+              type="radio"
+              value="mezczyzna"
+            >
+            Mężczyzna
           </label>
         </div>
-        <div class="extra-options stack">
-          <label class="toggle">
-            <span>Tylko unikalne numery</span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked
-              disabled
-            >
-          </label>
-          <label class="toggle details-switch">
-            <span>Pokaż datę i płeć w tabeli</span>
-            <input
-              v-model="showDetails"
-              type="checkbox"
-              role="switch"
-            >
-          </label>
-          <label class="toggle">
-            <span>Tryb niepoprawnych danych testowych (QA)</span>
-            <input
-              v-model="invalidMode"
-              type="checkbox"
-              role="switch"
-            >
-          </label>
-        </div>
-        <label
-          v-if="invalidMode"
-          class="field"
-        >
-          <span>Rodzaj błędu</span>
+      </fieldset>
+      <div class="birth">
+        <label class="field">
+          <span>Data urodzenia</span>
           <span class="select-wrap">
             <select
-              v-model="invalidKind"
-              aria-label="Rodzaj błędu"
+              aria-label="Data urodzenia"
+              :value="dateMode === 'exact' ? '1' : '0'"
+              @change="dateMode = ($event.target as HTMLSelectElement).value === '1' ? 'exact' : 'range'"
             >
-              <option value="checksum">Zła suma kontrolna</option>
-              <option value="length">Zła długość</option>
-              <option value="date">Nieistniejąca data</option>
+              <option value="0">Zakres dat</option>
+              <option value="1">Konkretna data</option>
             </select>
             <V2Icon name="chevron-down" />
           </span>
         </label>
-        <ToolBanner
-          v-if="invalidMode"
-          tone="warn"
+        <div
+          v-if="dateMode === 'range'"
+          class="field-pair date-range"
         >
-          {{ INVALID_FIXTURE_LABEL }}
-        </ToolBanner>
-        <button
-          class="btn btn-primary full generate-btn"
-          type="button"
-          @click="generate"
+          <label class="field">
+            <span>Od</span>
+            <span class="control">
+              <input
+                v-model="fromDate"
+                aria-label="Od"
+              >
+            </span>
+          </label>
+          <label class="field">
+            <span>Do</span>
+            <span class="control">
+              <input
+                v-model="toDate"
+                aria-label="Do"
+              >
+            </span>
+          </label>
+        </div>
+        <label
+          v-else
+          class="field date-exact"
         >
-          <V2Icon name="refresh-cw" />
-          Generuj
-        </button>
-        <p class="hint">
-          Skrót: Ctrl + Enter
-        </p>
-        <ToolBanner
-          v-if="error"
-          tone="error"
-        >
-          {{ error }}
-        </ToolBanner>
+          <span>Data</span>
+          <span class="control">
+            <input
+              v-model="exactDate"
+              aria-label="Data urodzenia"
+            >
+          </span>
+        </label>
       </div>
-    </section>
+      <div class="extra-options stack">
+        <label class="toggle">
+          <span>Tylko unikalne numery</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked
+            disabled
+          >
+        </label>
+        <label class="toggle details-switch">
+          <span>Pokaż datę i płeć w tabeli</span>
+          <input
+            v-model="showDetails"
+            type="checkbox"
+            role="switch"
+          >
+        </label>
+        <label class="toggle">
+          <span>Tryb niepoprawnych danych testowych (QA)</span>
+          <input
+            v-model="invalidMode"
+            type="checkbox"
+            role="switch"
+          >
+        </label>
+      </div>
+      <label
+        v-if="invalidMode"
+        class="field"
+      >
+        <span>Rodzaj błędu</span>
+        <span class="select-wrap">
+          <select
+            v-model="invalidKind"
+            aria-label="Rodzaj błędu"
+          >
+            <option value="checksum">Zła suma kontrolna</option>
+            <option value="length">Zła długość</option>
+            <option value="date">Nieistniejąca data</option>
+          </select>
+          <V2Icon name="chevron-down" />
+        </span>
+      </label>
+      <ToolBanner
+        v-if="invalidMode"
+        tone="warn"
+      >
+        {{ INVALID_FIXTURE_LABEL }}
+      </ToolBanner>
+      <button
+        class="btn btn-primary full generate-btn"
+        type="button"
+        @click="generate"
+      >
+        <V2Icon name="refresh-cw" />
+        Generuj numery
+      </button>
+      <p class="hint">
+        Skrót: Ctrl + Enter
+      </p>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
 
-    <section class="panel results pesel-results">
-      <div class="panel-top">
-        <h2>
-          <V2Icon name="table-2" />
-          Wyniki
-          <span class="total">{{ rows.length }}</span>
-        </h2>
+    <ToolPanel
+      class="results pesel-results"
+      title="Wyniki"
+      icon="table-2"
+      :count="rows.length"
+    >
+      <template #actions>
         <div class="downloads">
           <button
             class="btn save save-csv"
@@ -378,7 +370,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
             Pobierz TXT
           </button>
         </div>
-      </div>
+      </template>
       <div class="output-format">
         <fieldset class="segmented">
           <legend class="sr-only">
@@ -511,7 +503,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
           aria-label="Podgląd TXT"
         ><code>{{ previewTxt }}</code></pre>
       </div>
-      <div class="action-bar">
+      <ActionRow>
         <button
           class="btn"
           type="button"
@@ -533,11 +525,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onShortcut))
         >
           Pobierz SQL
         </button>
-      </div>
-      <p class="note">
-        <V2Icon name="info" />
-        Numery są przeznaczone do testów. Mogą pokrywać się z rzeczywistymi numerami PESEL. Eksport CSV/JSON/NDJSON/SQL dodaje pole dane_testowe: true do każdego rekordu.
-      </p>
-    </section>
-  </div>
+      </ActionRow>
+      <template #footer>
+        <p class="note">
+          <V2Icon name="info" />
+          Numery są przeznaczone do testów. Mogą pokrywać się z rzeczywistymi numerami PESEL. Eksport CSV/JSON/NDJSON/SQL dodaje pole dane_testowe: true do każdego rekordu.
+        </p>
+      </template>
+    </ToolPanel>
+  </ToolLayout>
 </template>

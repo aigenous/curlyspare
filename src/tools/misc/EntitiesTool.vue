@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
@@ -26,42 +28,52 @@ function onMode(value: string) {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Tekst"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="input"
-        class="ui-textarea mono"
-        rows="6"
-        spellcheck="false"
+      <UiField
+        v-slot="{ id }"
+        label="Tekst"
+      >
+        <textarea
+          :id="id"
+          v-model="input"
+          class="ui-textarea mono"
+          rows="6"
+          spellcheck="false"
+        />
+      </UiField>
+      <p class="hint">
+        Kierunek
+      </p>
+      <UiSegmented
+        :model-value="mode"
+        :options="modeOptions"
+        label="Kierunek"
+        @update:model-value="onMode"
       />
-    </UiField>
-    <p class="hint">
-      Kierunek
-    </p>
-    <UiSegmented
-      :model-value="mode"
-      :options="modeOptions"
-      label="Kierunek"
-      @update:model-value="onMode"
-    />
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="6"
-        readonly
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="6"
+          readonly
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>
