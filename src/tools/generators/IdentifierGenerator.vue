@@ -47,7 +47,7 @@ const error = ref('')
 const exportList = computed(() =>
   identifierRecords(
     props.exportKind || props.filenameStem,
-    rows.value.map((value) => value.replace(/^\[TEST\]\s*/, '')),
+    rows.value,
     invalidMode.value ? { niepoprawny: true, rodzaj_bledu: invalidKind.value } : {},
   ),
 )

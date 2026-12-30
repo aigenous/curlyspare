@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ResultStatus from '../../../components/tool/ResultStatus.vue'
 import ToolLayout from '../../../components/tool/ToolLayout.vue'
 import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
@@ -83,86 +84,84 @@ function useNow(): void {
           {{ item }}
         </option>
       </datalist>
-      <div class="cv-split">
-        <section class="cv">
-          <h2>Znacznik na datę</h2>
-          <UiField
-            v-slot="{ id }"
-            label="Znacznik Unix"
-          >
-            <input
-              :id="id"
-              v-model="unixInput"
-              class="ui-input"
-              type="text"
-              inputmode="decimal"
-              spellcheck="false"
-              autocomplete="off"
-              @keydown.enter.prevent="fromUnix"
-            >
-          </UiField>
-          <UiField
-            v-slot="{ id }"
-            label="Jednostka"
-          >
-            <select
-              :id="id"
-              v-model="unit"
-              class="ui-select cv-narrow"
-            >
-              <option value="auto">
-                automatycznie
-              </option>
-              <option value="seconds">
-                sekundy
-              </option>
-              <option value="milliseconds">
-                milisekundy
-              </option>
-            </select>
-          </UiField>
-          <ActionBar>
-            <UiButton
-              variant="primary"
-              @click="fromUnix"
-            >
-              Przelicz na datę
-            </UiButton>
-            <UiButton @click="useNow">
-              Bieżący czas
-            </UiButton>
-          </ActionBar>
-        </section>
-        <section class="cv">
-          <h2>Data na znacznik</h2>
-          <UiField
-            v-slot="{ id }"
-            label="Data lokalna"
-          >
-            <input
-              :id="id"
-              v-model="dateInput"
-              class="ui-input"
-              type="text"
-              spellcheck="false"
-              autocomplete="off"
-              placeholder="2024-01-15 12:00:00"
-              @keydown.enter.prevent="fromDate"
-            >
-          </UiField>
-          <p class="cv-note">
-            Bez strefy w tekście data jest liczona w wybranej strefie. Można podać też znacznik z Z albo przesunięciem, na przykład 2024-01-15T11:00:00Z.
-          </p>
-          <ActionBar>
-            <UiButton
-              variant="primary"
-              @click="fromDate"
-            >
-              Przelicz na Unix
-            </UiButton>
-          </ActionBar>
-        </section>
-      </div>
+      <p class="hint">
+        Znacznik na datę
+      </p>
+      <UiField
+        v-slot="{ id }"
+        label="Znacznik Unix"
+      >
+        <input
+          :id="id"
+          v-model="unixInput"
+          class="ui-input"
+          type="text"
+          inputmode="decimal"
+          spellcheck="false"
+          autocomplete="off"
+          @keydown.enter.prevent="fromUnix"
+        >
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Jednostka"
+      >
+        <select
+          :id="id"
+          v-model="unit"
+          class="ui-select"
+        >
+          <option value="auto">
+            automatycznie
+          </option>
+          <option value="seconds">
+            sekundy
+          </option>
+          <option value="milliseconds">
+            milisekundy
+          </option>
+        </select>
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="fromUnix"
+        >
+          Przelicz na datę
+        </UiButton>
+        <UiButton @click="useNow">
+          Bieżący czas
+        </UiButton>
+      </ActionBar>
+      <p class="hint">
+        Data na znacznik
+      </p>
+      <UiField
+        v-slot="{ id }"
+        label="Data lokalna"
+      >
+        <input
+          :id="id"
+          v-model="dateInput"
+          class="ui-input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="2024-01-15 12:00:00"
+          @keydown.enter.prevent="fromDate"
+        >
+      </UiField>
+      <p class="hint">
+        Bez strefy w tekście data jest liczona w wybranej strefie. Można podać też znacznik z Z albo przesunięciem, na przykład 2024-01-15T11:00:00Z.
+      </p>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="fromDate"
+        >
+          Przelicz na Unix
+        </UiButton>
+      </ActionBar>
       <ToolBanner
         v-if="error"
         tone="error"
@@ -174,6 +173,11 @@ function useNow(): void {
       title="Wynik"
       icon="table-2"
     >
+      <ResultStatus
+        v-if="!view"
+        tone="empty"
+        title="Podaj znacznik albo datę, żeby zobaczyć wynik."
+      />
       <dl
         v-if="view"
         class="cv-meta"

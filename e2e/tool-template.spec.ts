@@ -12,7 +12,7 @@ const shots: { path: string; name: string; prepare?: (page: Page) => Promise<voi
     path: '/walidator-pesel',
     name: 'pesel-val-list',
     prepare: async (page) => {
-      await page.getByRole('button', { name: 'Lista / plik' }).click()
+      await page.locator('.mode-switch').getByText('Lista / plik', { exact: true }).click()
       await page.getByLabel('Lista PESEL').fill('44051401359\n44051401358')
     },
   },
@@ -35,7 +35,7 @@ test('shared template covers representative tools', async ({ page }) => {
   await expect(page.getByText('Przykład błędu')).toHaveCount(0)
   await page.getByLabel('Numer PESEL').fill('44051401359')
   await expect(page.getByText('PESEL poprawny')).toBeVisible()
-  await page.getByRole('button', { name: 'Lista / plik' }).click()
+  await page.locator('.mode-switch').getByText('Lista / plik', { exact: true }).click()
   await expect(page.locator('.tool-layout')).toBeVisible()
   await expect(page.locator('.stack .ui-btn')).toHaveCount(0)
   await page.getByLabel('Lista PESEL').fill('44051401359\n44051401358')

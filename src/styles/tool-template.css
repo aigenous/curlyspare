@@ -131,9 +131,48 @@
   display: contents;
 }
 
+.panel-body .data,
+.panel-body .data-table-wrap,
 .output-table-wrap {
-  overflow-x: auto;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+}
+
+.panel-body fieldset.checks {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.panel-body fieldset.checks legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 560;
+}
+
+.tool-workspace .panel-body label.ui-check,
+.tool-workspace .panel-body label:has(> input[type='checkbox']:not(.sr-only)):not(.toggle) {
+  display: flex;
+  width: 100%;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-body > .action-bar {
+  display: grid;
+  gap: 10px;
+}
+
+.panel-body > .action-bar .ui-btn,
+.panel-body > .action-bar .btn,
+.panel-body > .action-bar .cv-file-label {
+  width: 100%;
 }
 
 .panel-body .stats,

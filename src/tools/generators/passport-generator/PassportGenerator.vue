@@ -15,7 +15,7 @@ function present(value: string): string {
 <template>
   <IdentifierGenerator
     filename-stem="numer-paszportu"
-    export-kind="paszport"
+    export-kind="numer"
     pair-to="/numer-paszportu"
     pair-label="Walidator numeru paszportu"
     :generate-many="generateMany"
