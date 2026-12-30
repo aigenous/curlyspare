@@ -26,7 +26,7 @@ for (const viewport of [
     await expect(page.getByRole('button', { name: 'Pobierz NDJSON' })).toBeVisible()
 
     await page.goto('/walidator-pesel')
-    await page.getByRole('button', { name: 'Lista / plik' }).click()
+    await page.locator('.mode-switch').getByText('Lista / plik', { exact: true }).click()
     await page.getByLabel('Lista PESEL').fill('44051401359\n44051401358')
     await expect(page.getByText('Poprawne: 1 · Niepoprawne: 1')).toBeVisible()
   })
