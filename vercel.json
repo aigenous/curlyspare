@@ -50,47 +50,47 @@
   "redirects": [
     {
       "source": "/generator-dowod-osobisty",
-      "destination": "/numer-dowodu-osobistego",
+      "destination": "/generator-numeru-dowodu",
       "statusCode": 301
     },
     {
       "source": "/generator-dowod-osobisty/",
-      "destination": "/numer-dowodu-osobistego",
+      "destination": "/generator-numeru-dowodu",
       "statusCode": 301
     },
     {
       "source": "/generator-dowod-osobisty.html",
-      "destination": "/numer-dowodu-osobistego",
+      "destination": "/generator-numeru-dowodu",
       "statusCode": 301
     },
     {
       "source": "/generator-paszport",
-      "destination": "/numer-paszportu",
+      "destination": "/generator-numeru-paszportu",
       "statusCode": 301
     },
     {
       "source": "/generator-paszport/",
-      "destination": "/numer-paszportu",
+      "destination": "/generator-numeru-paszportu",
       "statusCode": 301
     },
     {
       "source": "/generator-paszport.html",
-      "destination": "/numer-paszportu",
+      "destination": "/generator-numeru-paszportu",
       "statusCode": 301
     },
     {
       "source": "/generator-nrb",
-      "destination": "/walidator-iban",
+      "destination": "/generator-iban",
       "statusCode": 301
     },
     {
       "source": "/generator-nrb/",
-      "destination": "/walidator-iban",
+      "destination": "/generator-iban",
       "statusCode": 301
     },
     {
       "source": "/generator-nrb.html",
-      "destination": "/walidator-iban",
+      "destination": "/generator-iban",
       "statusCode": 301
     },
     {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ToolBanner from '../../components/ui/ToolBanner.vue'
@@ -58,65 +60,75 @@ function setTab(value: string): void {
 </script>
 
 <template>
-  <div class="dev">
-    <p class="dev-note">
-      Istniejące narzędzie JSON na TypeScript zostaje osobno. Tutaj powstają też Zod i JSON Schema.
-    </p>
-    <div class="dev-options">
-      <label class="dev-field">
-        Nazwa głównego typu
-        <input
-          v-model="rootName"
-          class="ui-input"
-          type="text"
-        >
-      </label>
-      <label class="dev-field">
-        JSON Schema
-        <select
-          v-model="draft"
-          class="ui-select dev-narrow"
-        >
-          <option value="draft-07">
-            draft-07
-          </option>
-          <option value="2020-12">
-            2020-12
-          </option>
-        </select>
-      </label>
-      <label class="ui-check"><input
-        v-model="strict"
-        type="checkbox"
-      > strict</label>
-      <label class="ui-check"><input
-        v-model="optional"
-        type="checkbox"
-      > pola opcjonalne</label>
-    </div>
-    <label class="dev-field">
-      Przykładowy JSON
-      <textarea
-        v-model="source"
-        class="ui-textarea dev-area"
-        spellcheck="false"
-      />
-    </label>
-    <ToolBanner
-      v-if="!result.ok"
-      tone="error"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      {{ result.error }}
-    </ToolBanner>
-    <UiSegmented
-      :model-value="tab"
-      :options="tabOptions"
-      label="Format wyniku"
-      @update:model-value="setTab"
-    />
-    <pre class="dev-code">{{ output }}</pre>
-    <CopyButton :text="output" />
-  </div>
+      <p class="dev-note">
+        Istniejące narzędzie JSON na TypeScript zostaje osobno. Tutaj powstają też Zod i JSON Schema.
+      </p>
+      <div class="dev-options">
+        <label class="dev-field">
+          Nazwa głównego typu
+          <input
+            v-model="rootName"
+            class="ui-input"
+            type="text"
+          >
+        </label>
+        <label class="dev-field">
+          JSON Schema
+          <select
+            v-model="draft"
+            class="ui-select dev-narrow"
+          >
+            <option value="draft-07">
+              draft-07
+            </option>
+            <option value="2020-12">
+              2020-12
+            </option>
+          </select>
+        </label>
+        <label class="ui-check"><input
+          v-model="strict"
+          type="checkbox"
+        > strict</label>
+        <label class="ui-check"><input
+          v-model="optional"
+          type="checkbox"
+        > pola opcjonalne</label>
+      </div>
+      <label class="dev-field">
+        Przykładowy JSON
+        <textarea
+          v-model="source"
+          class="ui-textarea dev-area"
+          spellcheck="false"
+        />
+      </label>
+      <ToolBanner
+        v-if="!result.ok"
+        tone="error"
+      >
+        {{ result.error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <UiSegmented
+        :model-value="tab"
+        :options="tabOptions"
+        label="Format wyniku"
+        @update:model-value="setTab"
+      />
+      <pre class="dev-code">{{ output }}</pre>
+      <CopyButton :text="output" />
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style

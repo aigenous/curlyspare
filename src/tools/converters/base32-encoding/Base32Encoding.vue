@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -34,63 +36,73 @@ async function encodeFile(event: Event): Promise<void> {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Tekst albo Base32"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="8"
-        spellcheck="false"
-        autocomplete="off"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="show({ ok: true, value: encodeBase32(source) })"
+      <UiField
+        v-slot="{ id }"
+        label="Tekst albo Base32"
       >
-        Koduj tekst
-      </UiButton>
-      <UiButton @click="show(decodeBase32(source))">
-        Dekoduj tekst
-      </UiButton>
-    </ActionBar>
-    <UiField
-      v-slot="{ id }"
-      label="Koduj plik"
-    >
-      <input
-        :id="id"
-        class="ui-input"
-        type="file"
-        @change="encodeFile"
+        <textarea
+          :id="id"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="8"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="show({ ok: true, value: encodeBase32(source) })"
+        >
+          Koduj tekst
+        </UiButton>
+        <UiButton @click="show(decodeBase32(source))">
+          Dekoduj tekst
+        </UiButton>
+      </ActionBar>
+      <UiField
+        v-slot="{ id }"
+        label="Koduj plik"
       >
-    </UiField>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <input
+          :id="id"
+          class="ui-input"
+          type="file"
+          @change="encodeFile"
+        >
+      </UiField>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="8"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="8"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

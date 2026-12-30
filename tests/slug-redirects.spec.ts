@@ -18,12 +18,12 @@ const destinationPattern = /^\/([a-z0-9]+(?:-[a-z0-9]+)*)$/
 const variants = ['', '/', '.html'] as const
 
 // Old -> new slugs. The #14 registry diff (8bcee21^1..8bcee21) supplied every row
-// except the two ID documents, and removed generator-nrb by merging it into
-// walidator-iban. Commit 570deb8 (#15) renamed the ID document tools.
+// except the two ID documents. After the generator/validator split, old generator
+// URLs land on the dedicated generators.
 const renamed: ReadonlyArray<readonly [string, string]> = [
-  ['generator-dowod-osobisty', 'numer-dowodu-osobistego'],
-  ['generator-paszport', 'numer-paszportu'],
-  ['generator-nrb', 'walidator-iban'],
+  ['generator-dowod-osobisty', 'generator-numeru-dowodu'],
+  ['generator-paszport', 'generator-numeru-paszportu'],
+  ['generator-nrb', 'generator-iban'],
   ['generator-osoby-testowej', 'generator-danych-testowych'],
   ['generator-skrotow', 'generator-sha256'],
   ['znacznik-czasu', 'unix-timestamp'],

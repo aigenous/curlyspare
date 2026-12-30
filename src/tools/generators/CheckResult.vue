@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ToolBanner from '../../components/ui/ToolBanner.vue'
+import ResultStatus from '../../components/tool/ResultStatus.vue'
 import { VALID_NUMBER_CAVEAT } from './verdicts'
 
 withDefaults(
@@ -13,22 +13,28 @@ withDefaults(
 </script>
 
 <template>
+  <ResultStatus
+    v-if="!message"
+    tone="empty"
+    title="Wpisz wartość, żeby zobaczyć wynik."
+  />
   <div
-    v-if="message"
+    v-else
     class="stack"
   >
-    <ToolBanner :tone="error ? 'error' : 'ok'">
-      {{ message }}
-    </ToolBanner>
+    <ResultStatus
+      :tone="error ? 'invalid' : 'valid'"
+      :title="message"
+    />
     <p
       v-if="!error"
-      class="muted"
+      class="hint"
     >
       {{ VALID_NUMBER_CAVEAT }}
     </p>
     <p
       v-if="!error && detail"
-      class="muted"
+      class="hint"
     >
       {{ detail }}
     </p>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -25,64 +27,74 @@ function run(): void {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Nazwa głównego typu"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model="rootName"
-        class="ui-input mono"
-        type="text"
-        spellcheck="false"
-        autocomplete="off"
+      <UiField
+        v-slot="{ id }"
+        label="Nazwa głównego typu"
       >
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Przykładowy JSON"
-    >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="10"
-        spellcheck="false"
-        autocomplete="off"
-        @keydown.ctrl.enter.prevent="run"
-        @keydown.meta.enter.prevent="run"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="run"
+        <input
+          :id="id"
+          v-model="rootName"
+          class="ui-input mono"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+        >
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Przykładowy JSON"
       >
-        Zbuduj interfejsy
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <textarea
+          :id="id"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="10"
+          spellcheck="false"
+          autocomplete="off"
+          @keydown.ctrl.enter.prevent="run"
+          @keydown.meta.enter.prevent="run"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="run"
+        >
+          Zbuduj interfejsy
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="TypeScript"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="12"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="TypeScript"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="12"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

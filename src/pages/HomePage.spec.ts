@@ -29,7 +29,7 @@ describe('home landing', () => {
     app.mount(host)
     await nextTick()
 
-    expect(host.querySelector('h1')?.textContent).toContain('78 narzędzi')
+    expect(host.querySelector('h1')?.textContent).toContain('86 narzędzi')
     expect(host.textContent).toContain('Jedno miejsce')
     expect(host.querySelector('a[href="/narzedzia"]')?.textContent).toContain('Przeglądaj narzędzia')
     expect(host.textContent).toContain('Popularne narzędzia')

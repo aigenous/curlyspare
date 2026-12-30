@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import {
   decodeBase64,
@@ -71,102 +73,112 @@ function saveBytes(): void {
 </script>
 
 <template>
-  <div class="cv">
-    <UiField
-      v-slot="{ id }"
-      label="Tekst albo Base64"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea cv-area"
-        spellcheck="false"
-        autocomplete="off"
-        autocapitalize="off"
-      />
-    </UiField>
-    <div class="form-grid cv-options">
       <UiField
         v-slot="{ id }"
-        label="Wariant"
+        label="Tekst albo Base64"
       >
-        <select
+        <textarea
           :id="id"
-          v-model="variant"
-          class="ui-select cv-narrow"
-        >
-          <option value="auto">
-            wykryj
-          </option>
-          <option value="standard">
-            standardowy
-          </option>
-          <option value="url">
-            URL-safe
-          </option>
-        </select>
+          v-model="source"
+          class="ui-textarea cv-area"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        />
       </UiField>
-      <label class="ui-check">
-        <input
-          v-model="wrap"
-          type="checkbox"
+      <div class="form-grid cv-options">
+        <UiField
+          v-slot="{ id }"
+          label="Wariant"
         >
-        Zawijaj linie po 76 znakach
-      </label>
-    </div>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="encodeText"
-      >
-        Koduj tekst
-      </UiButton>
-      <UiButton @click="decodeText">
-        Dekoduj tekst
-      </UiButton>
-      <label class="ui-btn ui-btn--secondary ui-btn--md cv-file-label">
-        Koduj plik
-        <input
-          class="cv-file"
-          type="file"
-          @change="encodeFile"
+          <select
+            :id="id"
+            v-model="variant"
+            class="ui-select cv-narrow"
+          >
+            <option value="auto">
+              wykryj
+            </option>
+            <option value="standard">
+              standardowy
+            </option>
+            <option value="url">
+              URL-safe
+            </option>
+          </select>
+        </UiField>
+        <label class="ui-check">
+          <input
+            v-model="wrap"
+            type="checkbox"
+          >
+          Zawijaj linie po 76 znakach
+        </label>
+      </div>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="encodeText"
         >
-      </label>
-      <UiButton
-        v-if="binary"
-        @click="saveBytes"
+          Koduj tekst
+        </UiButton>
+        <UiButton @click="decodeText">
+          Dekoduj tekst
+        </UiButton>
+        <label class="ui-btn ui-btn--secondary ui-btn--md cv-file-label">
+          Koduj plik
+          <input
+            class="cv-file"
+            type="file"
+            @change="encodeFile"
+          >
+        </label>
+        <UiButton
+          v-if="binary"
+          @click="saveBytes"
+        >
+          Pobierz bajty
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
       >
-        Pobierz bajty
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        {{ error }}
+      </ToolBanner>
+      <ToolBanner
+        v-if="status"
+        tone="ok"
+      >
+        {{ status }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <ToolBanner
-      v-if="status"
-      tone="ok"
-    >
-      {{ status }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea cv-area cv-output"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea cv-area cv-output"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style

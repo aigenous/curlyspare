@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
@@ -51,100 +53,110 @@ function download(format: 'json' | 'csv' | 'txt') {
 </script>
 
 <template>
-  <div class="stack qa-tool">
-    <p class="muted">
-      Katalog wartości do testów granicznych. Długie napisy i niewidoczne znaki kopiujesz jednym kliknięciem. Nic nie jest wysyłane.
-    </p>
-    <ToolBanner tone="warn">
-      {{ SECURITY_NOTICE }}
-    </ToolBanner>
-    <div class="row">
-      <label>
-        Kategoria
-        <select
-          v-model="active"
-          class="ui-select"
-        >
-          <option value="wszystkie">
-            Wszystkie
-          </option>
-          <option
-            v-for="category in BOUNDARY_CATEGORIES"
-            :key="category"
-            :value="category"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
+    >
+      <p class="muted">
+        Katalog wartości do testów granicznych. Długie napisy i niewidoczne znaki kopiujesz jednym kliknięciem. Nic nie jest wysyłane.
+      </p>
+      <ToolBanner tone="warn">
+        {{ SECURITY_NOTICE }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <div class="row">
+        <label>
+          Kategoria
+          <select
+            v-model="active"
+            class="ui-select"
           >
-            {{ BOUNDARY_CATEGORY_LABELS[category] }}
-          </option>
-        </select>
-      </label>
-      <ActionBar>
-        <UiButton @click="selectVisible(false)">
-          Zaznacz widoczne
-        </UiButton>
-        <UiButton @click="selectVisible(true)">
-          Zaznacz także ciągi QA
-        </UiButton>
-        <UiButton @click="clearVisible">
-          Odznacz widoczne
-        </UiButton>
-      </ActionBar>
-    </div>
-    <p class="muted">
-      Zaznaczono {{ chosen.length }} z {{ catalogue.length }}.
-    </p>
-    <div>
-      <article
-        v-for="entry in visible"
-        :key="entry.id"
-        class="qa-item"
-      >
-        <label class="ui-check">
-          <input
-            type="checkbox"
-            :checked="selected.includes(entry.id)"
-            @change="toggle(entry.id, ($event.target as HTMLInputElement).checked)"
-          >
-          <span class="sr-only">Zaznacz {{ entry.label }}</span>
+            <option value="wszystkie">
+              Wszystkie
+            </option>
+            <option
+              v-for="category in BOUNDARY_CATEGORIES"
+              :key="category"
+              :value="category"
+            >
+              {{ BOUNDARY_CATEGORY_LABELS[category] }}
+            </option>
+          </select>
         </label>
-        <div>
-          <strong>{{ entry.label }}</strong>
-          <span
-            v-if="entry.sensitive"
-            class="qa-badge qa-badge--warn"
-          >tylko autoryzowane QA</span>
-          <p class="qa-preview mono">
-            {{ previewValue(entry.value) }}
-          </p>
-          <p class="muted small">
-            {{ entry.note }}
-          </p>
-        </div>
-        <CopyButton :text="entry.value" />
-      </article>
-    </div>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        :disabled="chosen.length === 0"
-        @click="download('json')"
-      >
-        Pobierz JSON
-      </UiButton>
-      <UiButton
-        :disabled="chosen.length === 0"
-        @click="download('csv')"
-      >
-        Pobierz CSV
-      </UiButton>
-      <UiButton
-        :disabled="chosen.length === 0"
-        @click="download('txt')"
-      >
-        Pobierz TXT
-      </UiButton>
-      <CopyButton :text="exportBoundary(chosen, 'txt')" />
-    </ActionBar>
-  </div>
+        <ActionBar>
+          <UiButton @click="selectVisible(false)">
+            Zaznacz widoczne
+          </UiButton>
+          <UiButton @click="selectVisible(true)">
+            Zaznacz także ciągi QA
+          </UiButton>
+          <UiButton @click="clearVisible">
+            Odznacz widoczne
+          </UiButton>
+        </ActionBar>
+      </div>
+      <p class="muted">
+        Zaznaczono {{ chosen.length }} z {{ catalogue.length }}.
+      </p>
+      <div>
+        <article
+          v-for="entry in visible"
+          :key="entry.id"
+          class="qa-item"
+        >
+          <label class="ui-check">
+            <input
+              type="checkbox"
+              :checked="selected.includes(entry.id)"
+              @change="toggle(entry.id, ($event.target as HTMLInputElement).checked)"
+            >
+            <span class="sr-only">Zaznacz {{ entry.label }}</span>
+          </label>
+          <div>
+            <strong>{{ entry.label }}</strong>
+            <span
+              v-if="entry.sensitive"
+              class="qa-badge qa-badge--warn"
+            >tylko autoryzowane QA</span>
+            <p class="qa-preview mono">
+              {{ previewValue(entry.value) }}
+            </p>
+            <p class="muted small">
+              {{ entry.note }}
+            </p>
+          </div>
+          <CopyButton :text="entry.value" />
+        </article>
+      </div>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          :disabled="chosen.length === 0"
+          @click="download('json')"
+        >
+          Pobierz JSON
+        </UiButton>
+        <UiButton
+          :disabled="chosen.length === 0"
+          @click="download('csv')"
+        >
+          Pobierz CSV
+        </UiButton>
+        <UiButton
+          :disabled="chosen.length === 0"
+          @click="download('txt')"
+        >
+          Pobierz TXT
+        </UiButton>
+        <CopyButton :text="exportBoundary(chosen, 'txt')" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style scoped src="./qa.css"></style>

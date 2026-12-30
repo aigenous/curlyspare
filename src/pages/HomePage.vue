@@ -10,7 +10,7 @@ import { legacyAnchorRedirect } from '../registry/catalogue'
 const router = useRouter()
 
 usePageMeta({
-  title: `CurlySpare – 78 narzędzi dla programistów i testerów`,
+  title: `CurlySpare – 86 narzędzi dla programistów i testerów`,
   description: homeDescription,
   path: '/',
 })
@@ -28,7 +28,7 @@ onMounted(() => {
   >
     <div class="hero-copy">
       <h1 id="headline">
-        78 narzędzi.
+        86 narzędzi.
         <br>
         <span>Jedno miejsce.</span>
       </h1>

@@ -1,0 +1,169 @@
+/* Shared tool workspace. Tokens come from v2.css. */
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.panel-footer {
+  padding: 0 var(--pad) var(--pad);
+}
+
+.pesel-results .panel-body {
+  padding: 0;
+}
+
+.pesel-results .output-format,
+.pesel-results .action-row {
+  padding-inline: var(--pad);
+}
+
+.pesel-results .action-row {
+  padding-block: 16px 8px;
+}
+
+.digit-group.is-invalid dd {
+  background: var(--light-red);
+  color: var(--red);
+}
+
+.digit-group.is-valid dd {
+  background: var(--light-green);
+  color: var(--green);
+}
+
+.panel-body > .btn.full,
+.panel-body > .ui-btn.full,
+.panel-body .btn-primary.full {
+  width: 100%;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.action-row .btn,
+.action-row .ui-btn {
+  flex: none;
+}
+
+.mode-switch {
+  margin: 0;
+}
+
+.pair-link {
+  margin: 0;
+}
+
+.pair-link .tool-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-weight: 540;
+}
+
+.result-empty {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 11px;
+  background: var(--tint);
+}
+
+.tool-layout textarea,
+.panel-body textarea {
+  width: 100%;
+  min-height: 8rem;
+  padding: 12px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 440 14px/1.5 var(--mono);
+  resize: vertical;
+}
+
+.tool-layout .drop-zone,
+.panel-body .drop-zone {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px dashed var(--edge);
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tool-layout .file-picker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 0 16px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 560;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.tool-layout .file-picker-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.bulk-validate {
+  display: contents;
+}
+
+.output-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.panel-body .stats,
+.panel-body dl.stats {
+  display: grid;
+  gap: 0;
+}
+
+.tool-workspace {
+  min-width: 0;
+}
+
+.tool-layout,
+.qr-form {
+  min-width: 0;
+}
+
+.panel,
+.panel-body,
+.panel-top {
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .panel-top {
+    align-items: flex-start;
+  }
+
+  .downloads {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import ActionBar from '../../components/ui/ActionBar.vue'
-import UiButton from '../../components/ui/UiButton.vue'
-import UiField from '../../components/ui/UiField.vue'
+import ActionRow from '../../components/tool/ActionRow.vue'
 import { exportRecords, type BulkExportFormat } from '../../lib/generators'
 import { downloadText } from './download'
 
@@ -27,33 +25,47 @@ function download(format: BulkExportFormat) {
 <template>
   <div
     v-if="records.length > 0"
-    class="bulk-export"
+    class="bulk-export stack"
   >
-    <UiField
-      v-slot="{ id }"
-      label="Tabela SQL"
-    >
-      <input
-        :id="id"
-        v-model="tableName"
-        class="ui-input mono"
-        type="text"
-        aria-label="Nazwa tabeli SQL"
+    <label class="field">
+      <span>Tabela SQL</span>
+      <span class="control">
+        <input
+          v-model="tableName"
+          type="text"
+          aria-label="Nazwa tabeli SQL"
+        >
+      </span>
+    </label>
+    <ActionRow>
+      <button
+        class="btn"
+        type="button"
+        @click="download('csv')"
       >
-    </UiField>
-    <ActionBar>
-      <UiButton @click="download('csv')">
         Pobierz CSV
-      </UiButton>
-      <UiButton @click="download('json')">
+      </button>
+      <button
+        class="btn"
+        type="button"
+        @click="download('json')"
+      >
         Pobierz JSON
-      </UiButton>
-      <UiButton @click="download('ndjson')">
+      </button>
+      <button
+        class="btn"
+        type="button"
+        @click="download('ndjson')"
+      >
         Pobierz NDJSON
-      </UiButton>
-      <UiButton @click="download('sql')">
+      </button>
+      <button
+        class="btn"
+        type="button"
+        @click="download('sql')"
+      >
         Pobierz SQL
-      </UiButton>
-    </ActionBar>
+      </button>
+    </ActionRow>
   </div>
 </template>

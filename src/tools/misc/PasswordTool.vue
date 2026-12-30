@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
@@ -46,71 +48,81 @@ function generate() {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      :label="`Długość (${passwordMinLength}–${passwordMaxLength})`"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model.number="length"
-        class="ui-input"
-        type="number"
-        :min="passwordMinLength"
-        :max="passwordMaxLength"
-        step="1"
+      <UiField
+        v-slot="{ id }"
+        :label="`Długość (${passwordMinLength}–${passwordMaxLength})`"
       >
-    </UiField>
-    <fieldset class="checks">
-      <legend>Zestawy znaków</legend>
-      <label class="ui-check"><input
-        v-model="classes.lower"
-        type="checkbox"
-      > Małe litery</label>
-      <label class="ui-check"><input
-        v-model="classes.upper"
-        type="checkbox"
-      > Wielkie litery</label>
-      <label class="ui-check"><input
-        v-model="classes.digits"
-        type="checkbox"
-      > Cyfry</label>
-      <label class="ui-check"><input
-        v-model="classes.symbols"
-        type="checkbox"
-      > Znaki specjalne</label>
-    </fieldset>
-    <p class="hint">
-      Szacunek entropii: {{ bits }} bitów ({{ levelLabel[level] }}). Losowanie używa crypto.getRandomValues i zostaje w przeglądarce.
-    </p>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="generate"
+        <input
+          :id="id"
+          v-model.number="length"
+          class="ui-input"
+          type="number"
+          :min="passwordMinLength"
+          :max="passwordMaxLength"
+          step="1"
+        >
+      </UiField>
+      <fieldset class="checks">
+        <legend>Zestawy znaków</legend>
+        <label class="ui-check"><input
+          v-model="classes.lower"
+          type="checkbox"
+        > Małe litery</label>
+        <label class="ui-check"><input
+          v-model="classes.upper"
+          type="checkbox"
+        > Wielkie litery</label>
+        <label class="ui-check"><input
+          v-model="classes.digits"
+          type="checkbox"
+        > Cyfry</label>
+        <label class="ui-check"><input
+          v-model="classes.symbols"
+          type="checkbox"
+        > Znaki specjalne</label>
+      </fieldset>
+      <p class="hint">
+        Szacunek entropii: {{ bits }} bitów ({{ levelLabel[level] }}). Losowanie używa crypto.getRandomValues i zostaje w przeglądarce.
+      </p>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="generate"
+        >
+          Generuj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        class="message-error"
+        tone="error"
       >
-        Generuj
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      class="message-error"
-      tone="error"
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Hasło"
-    >
-      <input
-        :id="id"
-        class="ui-input mono"
-        readonly
-        :value="password"
+      <UiField
+        v-slot="{ id }"
+        label="Hasło"
       >
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="password" />
-    </ActionBar>
-  </div>
+        <input
+          :id="id"
+          class="ui-input mono"
+          readonly
+          :value="password"
+        >
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="password" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

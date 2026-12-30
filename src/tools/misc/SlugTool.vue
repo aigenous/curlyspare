@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
@@ -10,32 +12,42 @@ const output = computed(() => slugifyPolish(input.value))
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Tekst"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model="input"
-        class="ui-input"
-        type="text"
+      <UiField
+        v-slot="{ id }"
+        label="Tekst"
       >
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Slug"
+        <input
+          :id="id"
+          v-model="input"
+          class="ui-input"
+          type="text"
+        >
+      </UiField>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      <input
-        :id="id"
-        class="ui-input mono"
-        type="text"
-        readonly
-        :value="output"
+      <UiField
+        v-slot="{ id }"
+        label="Slug"
       >
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+        <input
+          :id="id"
+          class="ui-input mono"
+          type="text"
+          readonly
+          :value="output"
+        >
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

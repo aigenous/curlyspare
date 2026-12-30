@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -32,99 +34,109 @@ async function run(): Promise<void> {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Algorytm"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <select
-        :id="id"
-        class="ui-select"
-        :value="alg"
-        @change="onAlg"
+      <UiField
+        v-slot="{ id }"
+        label="Algorytm"
       >
-        <option value="HS256">
-          HS256
-        </option>
-        <option value="HS384">
-          HS384
-        </option>
-        <option value="HS512">
-          HS512
-        </option>
-      </select>
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Sekret"
-    >
-      <input
-        :id="id"
-        v-model="secret"
-        class="ui-input mono"
-        type="password"
-        autocomplete="off"
-        spellcheck="false"
+        <select
+          :id="id"
+          class="ui-select"
+          :value="alg"
+          @change="onAlg"
+        >
+          <option value="HS256">
+            HS256
+          </option>
+          <option value="HS384">
+            HS384
+          </option>
+          <option value="HS512">
+            HS512
+          </option>
+        </select>
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Sekret"
       >
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Nagłówek JSON (opcjonalnie)"
-    >
-      <textarea
-        :id="id"
-        v-model="header"
-        class="ui-textarea mono"
-        rows="3"
-        spellcheck="false"
-        autocomplete="off"
-        placeholder="opcjonalnie, na przykład kid"
-      />
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Payload JSON"
-    >
-      <textarea
-        :id="id"
-        v-model="payload"
-        class="ui-textarea mono"
-        rows="8"
-        spellcheck="false"
-        autocomplete="off"
-        @keydown.ctrl.enter.prevent="run"
-        @keydown.meta.enter.prevent="run"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="run"
+        <input
+          :id="id"
+          v-model="secret"
+          class="ui-input mono"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Nagłówek JSON (opcjonalnie)"
       >
-        Podpisz
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <textarea
+          :id="id"
+          v-model="header"
+          class="ui-textarea mono"
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="opcjonalnie, na przykład kid"
+        />
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Payload JSON"
+      >
+        <textarea
+          :id="id"
+          v-model="payload"
+          class="ui-textarea mono"
+          rows="8"
+          spellcheck="false"
+          autocomplete="off"
+          @keydown.ctrl.enter.prevent="run"
+          @keydown.meta.enter.prevent="run"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="run"
+        >
+          Podpisz
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Token"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="5"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Token"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="5"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

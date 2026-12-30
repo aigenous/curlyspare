@@ -68,12 +68,15 @@ describe('tool registry', () => {
       'generator-nip',
       'generator-regon',
       'generator-krs',
-      'walidator-iban',
+      'generator-iban',
     ])
     const own: Record<string, string> = {
       'numer-dowodu-osobistego': idDocumentDisclaimer,
+      'generator-numeru-dowodu': idDocumentDisclaimer,
       'numer-paszportu': idDocumentDisclaimer,
+      'generator-numeru-paszportu': idDocumentDisclaimer,
       'generator-ean': gtinDisclaimer,
+      'walidator-ean': gtinDisclaimer,
       'walidator-vat-ue': vatValidatorDisclaimer,
       'walidator-vin': vinValidatorDisclaimer,
       'konwerter-isbn': isbnValidatorDisclaimer,
@@ -96,7 +99,7 @@ describe('tool registry', () => {
       'Numer testowy o poprawnym formacie i sumie kontrolnej – nie jest to dokument ani jego wzór. Serwis nie tworzy obrazów, skanów ani danych dokumentów tożsamości. Numer może przypadkowo należeć do istniejącego dokumentu. Używanie go do podszywania się pod inną osobę, w formularzach urzędowych, bankowych lub przy weryfikacji tożsamości jest zabronione i może stanowić przestępstwo (m.in. art. 190a § 2, 270, 275, 286 i 297 Kodeksu karnego).'
     expect(dedicated).toHaveLength(438)
     expect(idDocumentDisclaimer).toBe(dedicated)
-    for (const slug of ['numer-dowodu-osobistego', 'numer-paszportu']) {
+    for (const slug of ['numer-dowodu-osobistego', 'numer-paszportu', 'generator-numeru-dowodu', 'generator-numeru-paszportu']) {
       const tool = findTool(slug)
       expect(tool, slug).toBeDefined()
       if (!tool) return

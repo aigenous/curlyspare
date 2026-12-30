@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -25,66 +27,76 @@ function run(): void {
 </script>
 
 <template>
-  <div class="stack">
-    <p class="hint">
-      Zapytanie zostaje w przeglądarce. Obsługiwane są ścieżki, filtry, wycinki i zejście rekurencyjne.
-    </p>
-    <UiField
-      v-slot="{ id }"
-      label="JSON"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="data"
-        class="ui-textarea mono"
-        rows="8"
-        spellcheck="false"
-        autocomplete="off"
-      />
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="JSONPath"
-    >
-      <input
-        :id="id"
-        v-model="path"
-        class="ui-input mono"
-        type="text"
-        spellcheck="false"
-        autocomplete="off"
-        @keydown.enter.prevent="run"
+      <p class="hint">
+        Zapytanie zostaje w przeglądarce. Obsługiwane są ścieżki, filtry, wycinki i zejście rekurencyjne.
+      </p>
+      <UiField
+        v-slot="{ id }"
+        label="JSON"
       >
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="run"
+        <textarea
+          :id="id"
+          v-model="data"
+          class="ui-textarea mono"
+          rows="8"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="JSONPath"
       >
-        Szukaj
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <input
+          :id="id"
+          v-model="path"
+          class="ui-input mono"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          @keydown.enter.prevent="run"
+        >
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="run"
+        >
+          Szukaj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Trafienia"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="8"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Trafienia"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="8"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

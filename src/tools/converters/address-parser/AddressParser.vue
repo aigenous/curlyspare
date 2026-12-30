@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -56,123 +58,133 @@ function rebuild(): void {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Adres URL albo parametry"
-    >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="4"
-        spellcheck="false"
-        autocomplete="off"
-        placeholder="https://example.com/szukaj?q=ala"
-        @keydown.ctrl.enter.prevent="parse"
-        @keydown.meta.enter.prevent="parse"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="parse"
-      >
-        Rozłóż
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
-    >
-      {{ error }}
-    </ToolBanner>
-    <dl
-      v-if="parts"
-      class="stats"
-    >
-      <div>
-        <dt>Protokół</dt>
-        <dd>{{ parts.protocol }}</dd>
-      </div>
-      <div>
-        <dt>Host</dt>
-        <dd>{{ parts.hostname }}</dd>
-      </div>
-      <div>
-        <dt>Port</dt>
-        <dd>{{ parts.port || '—' }}</dd>
-      </div>
-      <div>
-        <dt>Ścieżka</dt>
-        <dd>{{ parts.pathname }}</dd>
-      </div>
-      <div>
-        <dt>Fragment</dt>
-        <dd>{{ parts.hash || '—' }}</dd>
-      </div>
-    </dl>
-    <div
-      v-for="(param, index) in params"
-      :key="index"
-      class="form-grid cv-param-row"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
       <UiField
         v-slot="{ id }"
-        label="Nazwa"
+        label="Adres URL albo parametry"
       >
-        <input
+        <textarea
           :id="id"
-          v-model="param.key"
-          class="ui-input mono"
-          type="text"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="4"
           spellcheck="false"
-        >
+          autocomplete="off"
+          placeholder="https://example.com/szukaj?q=ala"
+          @keydown.ctrl.enter.prevent="parse"
+          @keydown.meta.enter.prevent="parse"
+        />
       </UiField>
-      <UiField
-        v-slot="{ id }"
-        label="Wartość"
-      >
-        <input
-          :id="id"
-          v-model="param.value"
-          class="ui-input mono"
-          type="text"
-          spellcheck="false"
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="parse"
         >
-      </UiField>
-      <UiButton @click="removeParam(index)">
-        Usuń
-      </UiButton>
-    </div>
-    <ActionBar v-if="kind">
-      <UiButton @click="addParam">
-        Dodaj parametr
-      </UiButton>
-      <UiButton
-        variant="primary"
-        @click="rebuild"
+          Rozłóż
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
       >
-        Złóż adres
-      </UiButton>
-    </ActionBar>
-    <UiField
-      v-if="rebuilt"
-      v-slot="{ id }"
-      label="Wynik"
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      <input
-        :id="id"
-        class="ui-input mono"
-        readonly
-        spellcheck="false"
-        :value="rebuilt"
+      <dl
+        v-if="parts"
+        class="stats"
       >
-    </UiField>
-    <ActionBar v-if="rebuilt">
-      <CopyButton :text="rebuilt" />
-    </ActionBar>
-  </div>
+        <div>
+          <dt>Protokół</dt>
+          <dd>{{ parts.protocol }}</dd>
+        </div>
+        <div>
+          <dt>Host</dt>
+          <dd>{{ parts.hostname }}</dd>
+        </div>
+        <div>
+          <dt>Port</dt>
+          <dd>{{ parts.port || '—' }}</dd>
+        </div>
+        <div>
+          <dt>Ścieżka</dt>
+          <dd>{{ parts.pathname }}</dd>
+        </div>
+        <div>
+          <dt>Fragment</dt>
+          <dd>{{ parts.hash || '—' }}</dd>
+        </div>
+      </dl>
+      <div
+        v-for="(param, index) in params"
+        :key="index"
+        class="form-grid cv-param-row"
+      >
+        <UiField
+          v-slot="{ id }"
+          label="Nazwa"
+        >
+          <input
+            :id="id"
+            v-model="param.key"
+            class="ui-input mono"
+            type="text"
+            spellcheck="false"
+          >
+        </UiField>
+        <UiField
+          v-slot="{ id }"
+          label="Wartość"
+        >
+          <input
+            :id="id"
+            v-model="param.value"
+            class="ui-input mono"
+            type="text"
+            spellcheck="false"
+          >
+        </UiField>
+        <UiButton @click="removeParam(index)">
+          Usuń
+        </UiButton>
+      </div>
+      <ActionBar v-if="kind">
+        <UiButton @click="addParam">
+          Dodaj parametr
+        </UiButton>
+        <UiButton
+          variant="primary"
+          @click="rebuild"
+        >
+          Złóż adres
+        </UiButton>
+      </ActionBar>
+      <UiField
+        v-if="rebuilt"
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <input
+          :id="id"
+          class="ui-input mono"
+          readonly
+          spellcheck="false"
+          :value="rebuilt"
+        >
+      </UiField>
+      <ActionBar v-if="rebuilt">
+        <CopyButton :text="rebuilt" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style scoped>

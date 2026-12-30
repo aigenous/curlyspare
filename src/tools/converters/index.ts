@@ -40,10 +40,18 @@ export const converterTools: ToolDefinition[] = [
   {
     slug: 'generator-uuid',
     title: 'Generator UUID',
-    description: 'Generuj UUID v4 i v7, także hurtowo, i sprawdź wersję identyfikatora.',
+    description: 'Generuj UUID v4 i v7, także hurtowo.',
     category: 'generatory',
-    keywords: ['uuid', 'guid', 'uuidv4', 'uuidv7', 'identyfikator', 'walidator'],
+    keywords: ['uuid', 'guid', 'uuidv4', 'uuidv7', 'identyfikator'],
     component: () => import('./uuid-generator/UuidGenerator.vue'),
+  },
+  {
+    slug: 'walidator-uuid',
+    title: 'Walidator UUID',
+    description: 'Sprawdza format UUID i odczytuje wersję oraz wariant identyfikatora.',
+    category: 'walidatory',
+    keywords: ['uuid', 'guid', 'walidator uuid', 'uuidv4', 'uuidv7'],
+    component: () => import('./uuid-validator/UuidValidator.vue'),
   },
   {
     slug: 'kodowanie-url',

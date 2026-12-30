@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import {
   COMMON_TIME_ZONES,
@@ -53,144 +55,154 @@ function useNow(): void {
 </script>
 
 <template>
-  <div class="cv">
-    <UiField
-      v-slot="{ id }"
-      label="Strefa czasowa"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <input
-        :id="id"
-        v-model="zone"
-        class="ui-input"
-        type="text"
-        list="strefy-czasu"
-        spellcheck="false"
-        autocomplete="off"
+      <UiField
+        v-slot="{ id }"
+        label="Strefa czasowa"
       >
-    </UiField>
-    <datalist id="strefy-czasu">
-      <option
-        v-for="item in COMMON_TIME_ZONES"
-        :key="item"
-        :value="item"
+        <input
+          :id="id"
+          v-model="zone"
+          class="ui-input"
+          type="text"
+          list="strefy-czasu"
+          spellcheck="false"
+          autocomplete="off"
+        >
+      </UiField>
+      <datalist id="strefy-czasu">
+        <option
+          v-for="item in COMMON_TIME_ZONES"
+          :key="item"
+          :value="item"
+        >
+          {{ item }}
+        </option>
+      </datalist>
+      <div class="cv-split">
+        <section class="cv">
+          <h2>Znacznik na datę</h2>
+          <UiField
+            v-slot="{ id }"
+            label="Znacznik Unix"
+          >
+            <input
+              :id="id"
+              v-model="unixInput"
+              class="ui-input"
+              type="text"
+              inputmode="decimal"
+              spellcheck="false"
+              autocomplete="off"
+              @keydown.enter.prevent="fromUnix"
+            >
+          </UiField>
+          <UiField
+            v-slot="{ id }"
+            label="Jednostka"
+          >
+            <select
+              :id="id"
+              v-model="unit"
+              class="ui-select cv-narrow"
+            >
+              <option value="auto">
+                automatycznie
+              </option>
+              <option value="seconds">
+                sekundy
+              </option>
+              <option value="milliseconds">
+                milisekundy
+              </option>
+            </select>
+          </UiField>
+          <ActionBar>
+            <UiButton
+              variant="primary"
+              @click="fromUnix"
+            >
+              Przelicz na datę
+            </UiButton>
+            <UiButton @click="useNow">
+              Bieżący czas
+            </UiButton>
+          </ActionBar>
+        </section>
+        <section class="cv">
+          <h2>Data na znacznik</h2>
+          <UiField
+            v-slot="{ id }"
+            label="Data lokalna"
+          >
+            <input
+              :id="id"
+              v-model="dateInput"
+              class="ui-input"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="2024-01-15 12:00:00"
+              @keydown.enter.prevent="fromDate"
+            >
+          </UiField>
+          <p class="cv-note">
+            Bez strefy w tekście data jest liczona w wybranej strefie. Można podać też znacznik z Z albo przesunięciem, na przykład 2024-01-15T11:00:00Z.
+          </p>
+          <ActionBar>
+            <UiButton
+              variant="primary"
+              @click="fromDate"
+            >
+              Przelicz na Unix
+            </UiButton>
+          </ActionBar>
+        </section>
+      </div>
+      <ToolBanner
+        v-if="error"
+        tone="error"
       >
-        {{ item }}
-      </option>
-    </datalist>
-    <div class="cv-split">
-      <section class="cv">
-        <h2>Znacznik na datę</h2>
-        <UiField
-          v-slot="{ id }"
-          label="Znacznik Unix"
-        >
-          <input
-            :id="id"
-            v-model="unixInput"
-            class="ui-input"
-            type="text"
-            inputmode="decimal"
-            spellcheck="false"
-            autocomplete="off"
-            @keydown.enter.prevent="fromUnix"
-          >
-        </UiField>
-        <UiField
-          v-slot="{ id }"
-          label="Jednostka"
-        >
-          <select
-            :id="id"
-            v-model="unit"
-            class="ui-select cv-narrow"
-          >
-            <option value="auto">
-              automatycznie
-            </option>
-            <option value="seconds">
-              sekundy
-            </option>
-            <option value="milliseconds">
-              milisekundy
-            </option>
-          </select>
-        </UiField>
-        <ActionBar>
-          <UiButton
-            variant="primary"
-            @click="fromUnix"
-          >
-            Przelicz na datę
-          </UiButton>
-          <UiButton @click="useNow">
-            Bieżący czas
-          </UiButton>
-        </ActionBar>
-      </section>
-      <section class="cv">
-        <h2>Data na znacznik</h2>
-        <UiField
-          v-slot="{ id }"
-          label="Data lokalna"
-        >
-          <input
-            :id="id"
-            v-model="dateInput"
-            class="ui-input"
-            type="text"
-            spellcheck="false"
-            autocomplete="off"
-            placeholder="2024-01-15 12:00:00"
-            @keydown.enter.prevent="fromDate"
-          >
-        </UiField>
-        <p class="cv-note">
-          Bez strefy w tekście data jest liczona w wybranej strefie. Można podać też znacznik z Z albo przesunięciem, na przykład 2024-01-15T11:00:00Z.
-        </p>
-        <ActionBar>
-          <UiButton
-            variant="primary"
-            @click="fromDate"
-          >
-            Przelicz na Unix
-          </UiButton>
-        </ActionBar>
-      </section>
-    </div>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <dl
-      v-if="view"
-      class="cv-meta"
-    >
-      <div>
-        <dt>UTC</dt>
-        <dd>{{ view.isoUtc }}</dd>
-      </div>
-      <div>
-        <dt>Czas lokalny</dt>
-        <dd>{{ view.local }}</dd>
-      </div>
-      <div>
-        <dt>Sekundy</dt>
-        <dd>{{ view.seconds }}</dd>
-      </div>
-      <div>
-        <dt>Milisekundy</dt>
-        <dd>{{ view.milliseconds }}</dd>
-      </div>
-    </dl>
-    <p
-      v-if="view?.ambiguous"
-      class="cv-note"
-    >
-      Ta godzina wypada dwa razy. Wybrano wcześniejszą chwilę.
-    </p>
-  </div>
+      <dl
+        v-if="view"
+        class="cv-meta"
+      >
+        <div>
+          <dt>UTC</dt>
+          <dd>{{ view.isoUtc }}</dd>
+        </div>
+        <div>
+          <dt>Czas lokalny</dt>
+          <dd>{{ view.local }}</dd>
+        </div>
+        <div>
+          <dt>Sekundy</dt>
+          <dd>{{ view.seconds }}</dd>
+        </div>
+        <div>
+          <dt>Milisekundy</dt>
+          <dd>{{ view.milliseconds }}</dd>
+        </div>
+      </dl>
+      <p
+        v-if="view?.ambiguous"
+        class="cv-note"
+      >
+        Ta godzina wypada dwa razy. Wybrano wcześniejszą chwilę.
+      </p>
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style

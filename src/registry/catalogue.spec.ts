@@ -13,7 +13,7 @@ describe('landing catalogue', () => {
       'formatery',
       'kodowanie',
     ])
-    expect(tools).toHaveLength(78)
+    expect(tools).toHaveLength(86)
     for (const tool of tools) {
       expect(categories).toContain(tool.category)
       expect(primaryGroupFor(tool.slug).anchor).toBe(tool.category)

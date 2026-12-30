@@ -34,7 +34,7 @@ describe('tool page frame', () => {
       expect(host.querySelector('section.tool')).not.toBeNull()
       expect(host.querySelector('.disclaimer')?.textContent?.trim()).toBe(generatorDisclaimer)
       expect(host.textContent).toContain('Powiązane narzędzia')
-      expect(host.querySelector('a[href="/generator-ean"]')?.textContent).toContain('Generator EAN i GTIN')
+      expect(host.querySelector('a[href="/walidator-pesel"]')?.textContent).toContain('Walidator PESEL')
     } finally {
       app.unmount()
       host.remove()

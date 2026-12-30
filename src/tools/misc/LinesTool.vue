@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../components/CopyButton.vue'
 import ActionBar from '../../components/ui/ActionBar.vue'
@@ -32,60 +34,70 @@ function onOrder(value: string) {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Linie"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="input"
-        class="ui-textarea"
-        rows="8"
-        spellcheck="false"
+      <UiField
+        v-slot="{ id }"
+        label="Linie"
+      >
+        <textarea
+          :id="id"
+          v-model="input"
+          class="ui-textarea"
+          rows="8"
+          spellcheck="false"
+        />
+      </UiField>
+      <p class="hint">
+        Kolejność
+      </p>
+      <UiSegmented
+        :model-value="order"
+        :options="orderOptions"
+        label="Kolejność"
+        @update:model-value="onOrder"
       />
-    </UiField>
-    <p class="hint">
-      Kolejność
-    </p>
-    <UiSegmented
-      :model-value="order"
-      :options="orderOptions"
-      label="Kolejność"
-      @update:model-value="onOrder"
-    />
-    <fieldset class="checks">
-      <legend>Opcje</legend>
-      <label class="ui-check"><input
-        v-model="unique"
-        type="checkbox"
-      > Usuń duplikaty</label>
-      <label class="ui-check"><input
-        v-model="trim"
-        type="checkbox"
-      > Przytnij końce</label>
-      <label class="ui-check"><input
-        v-model="dropEmpty"
-        type="checkbox"
-      > Pomiń puste</label>
-    </fieldset>
-    <p class="hint">
-      {{ result.inputCount }} linii na wejściu, {{ result.outputCount }} na wyjściu.
-    </p>
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
+      <fieldset class="checks">
+        <legend>Opcje</legend>
+        <label class="ui-check"><input
+          v-model="unique"
+          type="checkbox"
+        > Usuń duplikaty</label>
+        <label class="ui-check"><input
+          v-model="trim"
+          type="checkbox"
+        > Przytnij końce</label>
+        <label class="ui-check"><input
+          v-model="dropEmpty"
+          type="checkbox"
+        > Pomiń puste</label>
+      </fieldset>
+      <p class="hint">
+        {{ result.inputCount }} linii na wejściu, {{ result.outputCount }} na wyjściu.
+      </p>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      <textarea
-        :id="id"
-        class="ui-textarea"
-        rows="8"
-        readonly
-        :value="result.text"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="result.text" />
-    </ActionBar>
-  </div>
+      <UiField
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea"
+          rows="8"
+          readonly
+          :value="result.text"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="result.text" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

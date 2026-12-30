@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -78,12 +80,15 @@ function line(person: TestPerson): string {
 </script>
 
 <template>
-  <div class="stack">
-    <p class="muted">
-      Imiona, nazwiska, telefony, e-maile, NIP i IBAN są syntetyczne. Kod pocztowy ma tylko poprawny format,
-      a PESEL tylko sumę kontrolną. To nie są dane żadnej osoby. Nic nie jest zapisywane.
-    </p>
-    <section class="stack">
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
+    >
+      <p class="muted">
+        Imiona, nazwiska, telefony, e-maile, NIP i IBAN są syntetyczne. Kod pocztowy ma tylko poprawny format,
+        a PESEL tylko sumę kontrolną. To nie są dane żadnej osoby. Nic nie jest zapisywane.
+      </p>
       <h2>Generowanie</h2>
       <div class="form-grid">
         <UiField
@@ -141,6 +146,11 @@ function line(person: TestPerson): string {
       >
         {{ GENERATED_NUMBER_LABEL }}
       </p>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
       <UiField
         v-if="people.length > 0"
         v-slot="{ id }"
@@ -161,6 +171,6 @@ function line(person: TestPerson): string {
         :records="exportList"
         filename-stem="osoby-testowe"
       />
-    </section>
-  </div>
+    </ToolPanel>
+  </ToolLayout>
 </template>

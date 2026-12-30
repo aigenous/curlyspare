@@ -10,6 +10,7 @@ const slugs = [
   'kodowanie-base64',
   'dekoder-jwt',
   'generator-uuid',
+  'walidator-uuid',
   'kodowanie-url',
   'generator-sha256',
   'unix-timestamp',

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { computed, ref } from 'vue'
 import CopyButton from '../../../components/CopyButton.vue'
 import ActionBar from '../../../components/ui/ActionBar.vue'
@@ -44,98 +46,108 @@ function unescape(): void {
 </script>
 
 <template>
-  <div class="stack">
-    <UiField
-      v-slot="{ id }"
-      label="Tekst"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="source"
-        class="ui-textarea mono"
-        rows="6"
-        spellcheck="false"
-        autocomplete="off"
-      />
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Zapis ucieczki"
-    >
-      <select
-        :id="id"
-        class="ui-select"
-        :value="style"
-        @change="onStyle"
+      <UiField
+        v-slot="{ id }"
+        label="Tekst"
       >
-        <option value="uXXXX">
-          \uXXXX (pary zastępcze)
-        </option>
-        <option value="codepoint">
-          \u{punkt kodowy}
-        </option>
-      </select>
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="escape"
+        <textarea
+          :id="id"
+          v-model="source"
+          class="ui-textarea mono"
+          rows="6"
+          spellcheck="false"
+          autocomplete="off"
+        />
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Zapis ucieczki"
       >
-        Ucieknij
-      </UiButton>
-      <UiButton @click="unescape">
-        Odczytaj
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
-    >
-      {{ error }}
-    </ToolBanner>
-    <UiField
-      v-slot="{ id }"
-      label="Wynik"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="5"
-        readonly
-        spellcheck="false"
-        :value="output"
-      />
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="output" />
-    </ActionBar>
-    <UiField
-      v-slot="{ id }"
-      label="Punkty kodowe (U+, liczba, bajty UTF-8, znak)"
-    >
-      <textarea
-        :id="id"
-        class="ui-textarea mono"
-        rows="6"
-        readonly
-        spellcheck="false"
-        :value="points"
-      />
-    </UiField>
-    <UiField
-      v-slot="{ id }"
-      label="Cały tekst jako bajty UTF-8"
-    >
-      <input
-        :id="id"
-        class="ui-input mono"
-        readonly
-        spellcheck="false"
-        :value="utf8"
+        <select
+          :id="id"
+          class="ui-select"
+          :value="style"
+          @change="onStyle"
+        >
+          <option value="uXXXX">
+            \uXXXX (pary zastępcze)
+          </option>
+          <option value="codepoint">
+            \u{punkt kodowy}
+          </option>
+        </select>
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="escape"
+        >
+          Ucieknij
+        </UiButton>
+        <UiButton @click="unescape">
+          Odczytaj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
       >
-    </UiField>
-    <ActionBar>
-      <CopyButton :text="utf8" />
-    </ActionBar>
-  </div>
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
+    >
+      <UiField
+        v-slot="{ id }"
+        label="Wynik"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="5"
+          readonly
+          spellcheck="false"
+          :value="output"
+        />
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="output" />
+      </ActionBar>
+      <UiField
+        v-slot="{ id }"
+        label="Punkty kodowe (U+, liczba, bajty UTF-8, znak)"
+      >
+        <textarea
+          :id="id"
+          class="ui-textarea mono"
+          rows="6"
+          readonly
+          spellcheck="false"
+          :value="points"
+        />
+      </UiField>
+      <UiField
+        v-slot="{ id }"
+        label="Cały tekst jako bajty UTF-8"
+      >
+        <input
+          :id="id"
+          class="ui-input mono"
+          readonly
+          spellcheck="false"
+          :value="utf8"
+        >
+      </UiField>
+      <ActionBar>
+        <CopyButton :text="utf8" />
+      </ActionBar>
+    </ToolPanel>
+  </ToolLayout>
 </template>

@@ -43,19 +43,18 @@ const copyStep = 'Skopiuj wynik albo pobierz plik CSV lub JSON.'
 
 export const idCardPage: IdDocumentPage = {
   slug: 'numer-dowodu-osobistego',
-  h1: 'Testowy numer dowodu osobistego – walidator i generator',
-  lead: 'Sprawdź, czy seria i numer dowodu mają poprawny format i cyfrę kontrolną, albo wygeneruj numer testowy.',
+  h1: 'Testowy numer dowodu osobistego – walidator',
+  lead: 'Sprawdź, czy seria i numer dowodu mają poprawny format i cyfrę kontrolną.',
   metaTitlePhrase: 'Testowy numer dowodu osobistego – walidator',
   metaTitleFallback: 'Testowy numer dowodu osobistego – walidator',
   metaDescription:
-    'Sprawdza format i cyfrę kontrolną serii i numeru dowodu osobistego oraz tworzy numery testowe. Działa w przeglądarce, nie wysyłamy danych na serwer.',
+    'Sprawdza format i cyfrę kontrolną serii i numeru dowodu osobistego. Działa w przeglądarce, nie wysyłamy danych na serwer.',
   keywords: ['dowód', 'dowód osobisty', 'seria', 'numer dowodu', 'walidator', 'cyfra kontrolna'],
   intro:
-    'Walidator sprawdza serię i numer polskiego dowodu osobistego: trzy litery, sześć cyfr i cyfrę kontrolną na czwartej pozycji. Generator tworzy losowe numery testowe o tym samym formacie, przydatne do testów walidacji pól w oprogramowaniu. Poprawny wynik oznacza tylko zgodność formatu i sumy kontrolnej. Nie potwierdza, że dokument o takim numerze istnieje.',
+    'Walidator sprawdza serię i numer polskiego dowodu osobistego: trzy litery, sześć cyfr i cyfrę kontrolną na czwartej pozycji. Poprawny wynik oznacza tylko zgodność formatu i sumy kontrolnej. Nie potwierdza, że dokument o takim numerze istnieje.',
   steps: [
     'Wklej serię i numer w pole sprawdzania.',
     'Odczytaj wynik: poprawny albo powód błędu.',
-    'Aby dostać numer testowy, kliknij „Generuj”.',
     copyStep,
   ],
   examples: [
@@ -78,28 +77,27 @@ export const idCardPage: IdDocumentPage = {
     },
   ],
   related: [
+    { href: '/generator-numeru-dowodu', label: 'Testowe numery dowodu osobistego' },
     { href: '/numer-paszportu', label: 'Testowy numer paszportu' },
     { href: '/generator-pesel', label: 'Generator PESEL' },
-    { href: '/generator-danych-testowych', label: 'Generator danych testowych (osoba)' },
   ],
   breadcrumb: ['Strona główna', 'Dane testowe PL', 'Testowy numer dowodu osobistego'],
 }
 
 export const passportPage: IdDocumentPage = {
   slug: 'numer-paszportu',
-  h1: 'Testowy numer paszportu – walidator i generator',
-  lead: 'Sprawdź, czy numer paszportu ma poprawny format i cyfrę kontrolną, albo wygeneruj numer testowy.',
-  metaTitlePhrase: 'Testowy numer paszportu – walidator i generator',
+  h1: 'Testowy numer paszportu – walidator',
+  lead: 'Sprawdź, czy numer paszportu ma poprawny format i cyfrę kontrolną.',
+  metaTitlePhrase: 'Testowy numer paszportu – walidator',
   metaTitleFallback: 'Testowy numer paszportu – walidator',
   metaDescription:
-    'Sprawdza format i cyfrę kontrolną numeru polskiego paszportu oraz tworzy numery testowe. Działa w przeglądarce, nie wysyłamy danych na serwer.',
+    'Sprawdza format i cyfrę kontrolną numeru polskiego paszportu. Działa w przeglądarce, nie wysyłamy danych na serwer.',
   keywords: ['paszport', 'numer paszportu', 'walidator paszportu', 'cyfra kontrolna'],
   intro:
-    'Walidator sprawdza numer polskiego paszportu: dwie litery i siedem cyfr, z cyfrą kontrolną na trzeciej pozycji. Generator tworzy losowe numery testowe o tym samym formacie, przydatne do testów walidacji pól w oprogramowaniu. Poprawny wynik oznacza tylko zgodność formatu i sumy kontrolnej. Nie potwierdza, że paszport o takim numerze istnieje.',
+    'Walidator sprawdza numer polskiego paszportu: dwie litery i siedem cyfr, z cyfrą kontrolną na trzeciej pozycji. Poprawny wynik oznacza tylko zgodność formatu i sumy kontrolnej. Nie potwierdza, że paszport o takim numerze istnieje.',
   steps: [
     'Wklej numer w pole sprawdzania.',
     'Odczytaj wynik: poprawny albo powód błędu.',
-    'Aby dostać numer testowy, kliknij „Generuj”.',
     copyStep,
   ],
   examples: [
@@ -122,9 +120,9 @@ export const passportPage: IdDocumentPage = {
     },
   ],
   related: [
+    { href: '/generator-numeru-paszportu', label: 'Testowe numery paszportu' },
     { href: '/numer-dowodu-osobistego', label: 'Testowy numer dowodu osobistego' },
     { href: '/generator-pesel', label: 'Generator PESEL' },
-    { href: '/generator-danych-testowych', label: 'Generator danych testowych (osoba)' },
   ],
   breadcrumb: ['Strona główna', 'Dane testowe PL', 'Testowy numer paszportu'],
 }

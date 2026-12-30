@@ -33,7 +33,7 @@ describe('ID document page copy', () => {
     const suffix = ` — ${brand.name}`
     const title = documentTitleFor({
       ...passportPage,
-      metaTitlePhrase: `${passportPage.metaTitlePhrase} dodatkowo`,
+      metaTitlePhrase: `${passportPage.metaTitlePhrase} oraz dodatkowy opis`,
     })
     expect(title).toBe(`${passportPage.metaTitleFallback}${suffix}`)
     expect(title.length).toBeLessThanOrEqual(META_TITLE_LIMIT)

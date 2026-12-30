@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ToolLayout from '../../../components/tool/ToolLayout.vue'
+import ToolPanel from '../../../components/tool/ToolPanel.vue'
 import { ref } from 'vue'
 import { decodeJwt, JWT_NOTICE, type DecodedJwt, type JwtDate } from '../../../lib/converters/jwt'
 import CopyButton from '../../../components/CopyButton.vue'
@@ -29,112 +31,122 @@ function run(): void {
 </script>
 
 <template>
-  <div class="cv">
-    <p class="cv-note">
-      {{ JWT_NOTICE }}
-    </p>
-    <UiField
-      v-slot="{ id }"
-      label="Token JWT"
+  <ToolLayout>
+    <ToolPanel
+      title="Dane wejściowe"
+      icon="sliders-horizontal"
     >
-      <textarea
-        :id="id"
-        v-model="token"
-        class="ui-textarea cv-area"
-        spellcheck="false"
-        autocomplete="off"
-        autocapitalize="off"
-        placeholder="wklej token"
-        @keydown.ctrl.enter.prevent="run"
-        @keydown.meta.enter.prevent="run"
-      />
-    </UiField>
-    <ActionBar>
-      <UiButton
-        variant="primary"
-        @click="run"
+      <p class="cv-note">
+        {{ JWT_NOTICE }}
+      </p>
+      <UiField
+        v-slot="{ id }"
+        label="Token JWT"
       >
-        Dekoduj
-      </UiButton>
-    </ActionBar>
-    <ToolBanner
-      v-if="error"
-      tone="error"
+        <textarea
+          :id="id"
+          v-model="token"
+          class="ui-textarea cv-area"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          placeholder="wklej token"
+          @keydown.ctrl.enter.prevent="run"
+          @keydown.meta.enter.prevent="run"
+        />
+      </UiField>
+      <ActionBar>
+        <UiButton
+          variant="primary"
+          @click="run"
+        >
+          Dekoduj
+        </UiButton>
+      </ActionBar>
+      <ToolBanner
+        v-if="error"
+        tone="error"
+      >
+        {{ error }}
+      </ToolBanner>
+    </ToolPanel>
+    <ToolPanel
+      title="Wynik"
+      icon="table-2"
     >
-      {{ error }}
-    </ToolBanner>
-    <template v-if="decoded">
-      <dl class="cv-meta">
-        <div>
-          <dt>Algorytm</dt>
-          <dd>{{ decoded.algorithm ?? 'brak' }}</dd>
-        </div>
-        <div>
-          <dt>Typ</dt>
-          <dd>{{ decoded.type ?? 'brak' }}</dd>
-        </div>
-        <div>
-          <dt>Wygasa (exp)</dt>
-          <dd>{{ claim(decoded.exp) }}</dd>
-        </div>
-        <div>
-          <dt>Wystawiono (iat)</dt>
-          <dd>{{ claim(decoded.iat) }}</dd>
-        </div>
-        <div>
-          <dt>Nie wcześniej niż (nbf)</dt>
-          <dd>{{ claim(decoded.nbf) }}</dd>
-        </div>
-        <div>
-          <dt>Ważność</dt>
-          <dd>
-            {{
-              decoded.expired === true
-                ? 'wygasł według zegara przeglądarki'
-                : decoded.notYetValid === true
-                  ? 'jeszcze nieważny według zegara przeglądarki'
-                  : 'brak przeszkody w datach exp i nbf'
-            }}
-          </dd>
-        </div>
-        <div>
-          <dt
-            id="jwt-podpis"
-            v-text="'Podpis'"
-          />
-          <dd aria-labelledby="jwt-podpis">
-            nie zweryfikowano{{ decoded.signature ? `: ${decoded.signature}` : '' }}
-          </dd>
-        </div>
-      </dl>
-      <h2 id="jwt-naglowek">
-        Nagłówek
-      </h2>
-      <textarea
-        class="ui-textarea cv-area cv-output"
-        readonly
-        spellcheck="false"
-        aria-labelledby="jwt-naglowek"
-        :value="decoded.headerText"
-      />
-      <ActionBar>
-        <CopyButton :text="decoded.headerText" />
-      </ActionBar>
-      <h2 id="jwt-payload">
-        Payload
-      </h2>
-      <textarea
-        class="ui-textarea cv-area cv-output"
-        readonly
-        spellcheck="false"
-        aria-labelledby="jwt-payload"
-        :value="decoded.payloadText"
-      />
-      <ActionBar>
-        <CopyButton :text="decoded.payloadText" />
-      </ActionBar>
-    </template>
-  </div>
+      <template v-if="decoded">
+        <dl class="cv-meta">
+          <div>
+            <dt>Algorytm</dt>
+            <dd>{{ decoded.algorithm ?? 'brak' }}</dd>
+          </div>
+          <div>
+            <dt>Typ</dt>
+            <dd>{{ decoded.type ?? 'brak' }}</dd>
+          </div>
+          <div>
+            <dt>Wygasa (exp)</dt>
+            <dd>{{ claim(decoded.exp) }}</dd>
+          </div>
+          <div>
+            <dt>Wystawiono (iat)</dt>
+            <dd>{{ claim(decoded.iat) }}</dd>
+          </div>
+          <div>
+            <dt>Nie wcześniej niż (nbf)</dt>
+            <dd>{{ claim(decoded.nbf) }}</dd>
+          </div>
+          <div>
+            <dt>Ważność</dt>
+            <dd>
+              {{
+                decoded.expired === true
+                  ? 'wygasł według zegara przeglądarki'
+                  : decoded.notYetValid === true
+                    ? 'jeszcze nieważny według zegara przeglądarki'
+                    : 'brak przeszkody w datach exp i nbf'
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt
+              id="jwt-podpis"
+              v-text="'Podpis'"
+            />
+            <dd aria-labelledby="jwt-podpis">
+              nie zweryfikowano{{ decoded.signature ? `: ${decoded.signature}` : '' }}
+            </dd>
+          </div>
+        </dl>
+        <h2 id="jwt-naglowek">
+          Nagłówek
+        </h2>
+        <textarea
+          class="ui-textarea cv-area cv-output"
+          readonly
+          spellcheck="false"
+          aria-labelledby="jwt-naglowek"
+          :value="decoded.headerText"
+        />
+        <ActionBar>
+          <CopyButton :text="decoded.headerText" />
+        </ActionBar>
+        <h2 id="jwt-payload">
+          Payload
+        </h2>
+        <textarea
+          class="ui-textarea cv-area cv-output"
+          readonly
+          spellcheck="false"
+          aria-labelledby="jwt-payload"
+          :value="decoded.payloadText"
+        />
+        <ActionBar>
+          <CopyButton :text="decoded.payloadText" />
+        </ActionBar>
+      </template>
+    </ToolPanel>
+  </ToolLayout>
 </template>
 
 <style
